@@ -37,8 +37,7 @@ const nextConfig: NextConfig = {
     "/**": ["supabase/**/*"],
   },
   images: {
-    loader: "custom",
-    loaderFile: "./src/lib/image-loader.ts",
+    unoptimized: true,
     deviceSizes: [640, 828, 1080, 1200, 1920],
     imageSizes: [64, 128, 256, 384],
     remotePatterns: [
