@@ -31,10 +31,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
       {pathname !== "/book" && (
         <div className="border-b border-[var(--hairline)] bg-[var(--black)]">
           <Reveal className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-center lg:px-8 lg:py-16">
-            <div className="max-w-xl space-y-2">
-              <p className="font-mono-meta text-[11px] uppercase tracking-[0.22em] text-[var(--cyan)]">
-                Accra &middot; Kumasi &middot; Destination
-              </p>
+            <div className="max-w-xl">
               <h2 className="font-serif-display text-3xl font-medium tracking-[-0.02em] text-[var(--white)] sm:text-4xl lg:text-5xl">
                 Have a date in mind? Let&rsquo;s craft something timeless.
               </h2>
