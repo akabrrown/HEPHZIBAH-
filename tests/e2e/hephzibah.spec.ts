@@ -45,10 +45,10 @@ async function signInAdmin(page: Page, email: string, password: string, totpSecr
   await page.goto("/admin/sign-in");
   await page.getByLabel(/Email/i).fill(email);
   await page.getByLabel(/Password/i).fill(password);
-  await page.getByRole("button", { name: /Continue to authenticator/i }).click();
-  await expect(page.getByRole("heading", { name: /Authenticator verification/i })).toBeVisible();
+  await page.getByRole("button", { name: /Continue to authenticator|Sign in to desk/i }).click();
+  await expect(page.getByRole("heading", { name: /Verify identity|Authenticator verification/i })).toBeVisible();
   await page.getByLabel(/6-digit authenticator code/i).fill(generateTotp(totpSecret));
-  await page.getByRole("button", { name: /Verify and enter desk/i }).click();
+  await page.getByRole("button", { name: /Verify.*enter desk/i }).click();
   await page.waitForURL("**/admin");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }
@@ -56,7 +56,7 @@ async function signInAdmin(page: Page, email: string, password: string, totpSecr
 test.describe("Hephzibah Media End-to-End Verification", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
-      window.sessionStorage.setItem("hm_welcome_splash_seen_v1", "1");
+      window.sessionStorage.setItem("hm_welcome_splash_seen_v3", "1");
     });
   });
 
@@ -103,9 +103,9 @@ test.describe("Hephzibah Media End-to-End Verification", () => {
     expect(page.url()).toContain("kind=photography");
     await expect(page.getByRole("heading", { name: "Portfolio" })).toBeVisible();
 
-    // Pricing white band shows GHS packages from DB
+    // Pricing shows GHS packages from DB
     await page.goto("/pricing");
-    await expect(page.getByRole("heading", { name: /Packages and pricing/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Packages.*pricing/i })).toBeVisible();
     await expect(page.locator("body")).toContainText("GHS");
 
     // General contact enquiry submission with privacy consent

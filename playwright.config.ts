@@ -39,11 +39,12 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "node ./node_modules/next/dist/bin/next start -p 3100",
+    command: "node ./node_modules/next/dist/bin/next dev -p 3100",
     url: "http://127.0.0.1:3100/api/health",
     reuseExistingServer: false,
     timeout: 120000,
     env: {
+      DATABASE_URL: process.env.E2E_DATABASE_URL ?? "",
       SESSION_SECRET:
         process.env.SESSION_SECRET ??
         "hephzibah-e2e-test-session-secret-minimum-32-chars-2026",
@@ -52,6 +53,15 @@ export default defineConfig({
       CRON_SECRET: process.env.CRON_SECRET ?? "hephzibah-e2e-cron-secret-2026",
       NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3100",
       PGLITE_DATA_DIR: "./.pglite/e2e-run",
+      ...(process.env.E2E_ADMIN_PASSWORD
+        ? { SEED_ADMIN_PASSWORD: process.env.E2E_ADMIN_PASSWORD }
+        : {}),
+      ...(process.env.E2E_OWNER_TOTP_SECRET
+        ? { SEED_OWNER_TOTP_SECRET: process.env.E2E_OWNER_TOTP_SECRET }
+        : {}),
+      ...(process.env.E2E_CONTENT_TOTP_SECRET
+        ? { SEED_CONTENT_TOTP_SECRET: process.env.E2E_CONTENT_TOTP_SECRET }
+        : {}),
     },
   },
 });
