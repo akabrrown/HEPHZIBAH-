@@ -633,7 +633,7 @@ export function HeroSlidesClient({ initialSlides }: { initialSlides: HeroSlide[]
                 className={INPUT_CLASSES}
                 value={manualEyebrowRight}
                 onChange={(e) => setManualEyebrowRight(e.target.value)}
-                placeholder="ACCRA / GHANA / WORLDWIDE"
+                placeholder="Optional top-right label"
               />
             </FormField>
             <FormField label="Headline override (optional)" id="hero-headline">
@@ -886,7 +886,7 @@ export function HeroSlidesClient({ initialSlides }: { initialSlides: HeroSlide[]
                             className={INPUT_CLASSES}
                             value={editEyebrowRight}
                             onChange={(e) => setEditEyebrowRight(e.target.value)}
-                            placeholder="ACCRA / GHANA / WORLDWIDE"
+                            placeholder="Optional top-right label"
                           />
                         </FormField>
                         <FormField label="Headline override (optional)" id={`edit-hl-${slide.id}`}>

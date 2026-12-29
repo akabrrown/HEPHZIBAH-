@@ -36,7 +36,7 @@ export interface HeroSlideshowProps {
 export function HeroSlideshow({
   slides,
   defaultEyebrowLeft = "PHOTOGRAPHY · FILM · DESIGN",
-  defaultEyebrowRight = "ACCRA / GHANA / WORLDWIDE",
+  defaultEyebrowRight = "",
   defaultHeadline = "Discover stories\nmade to last.",
   defaultSubcopy = "We capture celebrations, build visual identities and create films that feel unmistakably yours.",
   compactPreview = false,
@@ -140,12 +140,16 @@ export function HeroSlideshow({
 
           {/* Top corner editorial metadata */}
           <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 pt-6 sm:px-8 sm:pt-9 lg:px-10">
-            <p className="font-mono-meta text-[10px] uppercase tracking-[0.24em] text-[#F7F4EE]/85 sm:text-xs">
-              {leftEyebrow}
-            </p>
-            <p className="text-right font-mono-meta text-[10px] uppercase tracking-[0.24em] text-[#F7F4EE]/85 sm:text-xs">
-              {rightEyebrow}
-            </p>
+            {leftEyebrow && (
+              <p className="font-mono-meta text-[10px] uppercase tracking-[0.24em] text-[#F7F4EE]/85 sm:text-xs">
+                {leftEyebrow}
+              </p>
+            )}
+            {rightEyebrow && (
+              <p className="text-right font-mono-meta text-[10px] uppercase tracking-[0.24em] text-[#F7F4EE]/85 sm:text-xs">
+                {rightEyebrow}
+              </p>
+            )}
           </div>
 
           {/* Bottom editorial headline + right copy, circular Champagne Gold Book seal & controls */}
