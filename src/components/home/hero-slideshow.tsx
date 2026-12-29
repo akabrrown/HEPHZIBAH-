@@ -75,12 +75,10 @@ export function HeroSlideshow({
   const subcopyText = activeSlide.subcopy || defaultSubcopy;
 
   const stageHeightClass = compactPreview
-    ? "min-h-[340px] sm:min-h-[400px]"
-    : "min-h-[500px] sm:min-h-[580px] lg:min-h-[650px]";
+    ? "min-h-[340px] sm:min-h-[400px] rounded-[24px] border border-white/10 shadow-[0_32px_80px_-32px_rgba(0,0,0,0.75)]"
+    : "min-h-[calc(100dvh-68px)] sm:min-h-[calc(100dvh-76px)] w-full";
 
-  const wrapperClass = compactPreview
-    ? "w-full"
-    : "mx-auto max-w-[1440px] px-3 pt-2 pb-10 sm:px-6 sm:pt-3 sm:pb-12 lg:px-8";
+  const wrapperClass = "w-full";
 
   return (
     <div className="bg-[var(--black)]">
@@ -118,7 +116,7 @@ export function HeroSlideshow({
               goPrev();
             }
           }}
-          className={`relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/10 bg-[#0B0A09] text-[#F7F4EE] shadow-[0_32px_80px_-32px_rgba(0,0,0,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] sm:rounded-[32px] ${stageHeightClass}`}
+          className={`relative flex flex-col justify-between overflow-hidden bg-[#0B0A09] text-[#F7F4EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] ${stageHeightClass}`}
         >
           {/* Crossfading Ken Burns slides */}
           <div className="absolute inset-0 z-0 overflow-hidden">
@@ -141,7 +139,7 @@ export function HeroSlideshow({
           </div>
 
           {/* Top corner editorial metadata */}
-          <div className="relative z-10 flex items-center justify-between gap-4 px-5 pt-5 sm:px-10 sm:pt-8">
+          <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 pt-6 sm:px-8 sm:pt-9 lg:px-10">
             <p className="font-mono-meta text-[10px] uppercase tracking-[0.24em] text-[#F7F4EE]/85 sm:text-xs">
               {leftEyebrow}
             </p>
@@ -151,7 +149,7 @@ export function HeroSlideshow({
           </div>
 
           {/* Bottom editorial headline + right copy, circular Champagne Gold Book seal & controls */}
-          <div className="relative z-10 flex flex-col gap-7 px-5 pb-6 pt-16 sm:px-10 sm:pb-10 lg:flex-row lg:items-end lg:justify-between">
+          <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-7 px-5 pb-8 pt-16 sm:px-8 sm:pb-12 lg:flex-row lg:items-end lg:justify-between lg:px-10 lg:pb-14">
             <motion.div
               key={`copy-${activeSlide.id}`}
               initial={{ opacity: 0, y: 14 }}
