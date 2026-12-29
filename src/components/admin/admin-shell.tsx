@@ -63,22 +63,19 @@ export function AdminShell({
     <div className="flex min-h-screen flex-col bg-[var(--black)] text-[var(--white)]">
       <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--header-bg)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2.5">
             <Link
               href="/admin"
-              className="inline-flex min-h-[44px] items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
             >
               <BrandLogo variant="auto" size="sm" />
-              <span className="hidden rounded-full border border-[var(--hairline)] bg-[var(--ink-2)] px-2.5 py-0.5 font-mono-meta text-[10px] uppercase tracking-[0.18em] text-[var(--cyan)] sm:inline">
+              <span className="hidden whitespace-nowrap rounded-full border border-[var(--hairline)] bg-[var(--ink-2)] px-2.5 py-0.5 font-mono-meta text-[10px] uppercase tracking-[0.18em] text-[var(--cyan)] sm:inline-flex">
                 Desk
               </span>
             </Link>
-            <span className="hidden font-mono-meta text-xs text-[var(--grey)] xl:inline">
-             , {displayName}
-            </span>
           </div>
 
-          <nav aria-label="Admin sections" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Admin sections" className="hidden items-center gap-0.5 lg:flex">
             {visibleNav.map((item) => {
               const active =
                 item.href === "/admin"
@@ -89,7 +86,7 @@ export function AdminShell({
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative inline-flex min-h-[44px] items-center px-3 text-xs font-medium uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                  className={`relative inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center px-2.5 text-xs font-medium uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
                     active
                       ? "text-[var(--cyan)]"
                       : "text-[var(--grey)] hover:text-[var(--white)]"
@@ -100,7 +97,7 @@ export function AdminShell({
                     <motion.span
                       layoutId="admin-nav-active"
                       transition={LUXURY_SPRINGS.slider}
-                      className="absolute bottom-2 left-3 right-3 h-[1.5px] rounded-full bg-[var(--cyan)]"
+                      className="absolute bottom-2 left-2.5 right-2.5 h-[1.5px] rounded-full bg-[var(--cyan)]"
                     />
                   )}
                 </Link>
@@ -108,22 +105,23 @@ export function AdminShell({
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
             <Link
               href="/"
               target="_blank"
-              className="hidden min-h-[44px] items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)]/70 px-3.5 text-xs font-medium text-[var(--grey)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] sm:inline-flex"
+              className="hidden min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)]/70 px-3.5 text-xs font-medium text-[var(--grey)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] sm:inline-flex"
             >
               <span>Site</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <button
               type="button"
-              aria-label="Sign out"
+              aria-label={`Sign out (${displayName})`}
+              title={`Signed in as ${displayName}`}
               disabled={signingOut}
               onClick={handleSignOut}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)]/70 px-3.5 text-xs font-medium text-[var(--white)] transition-colors hover:border-[var(--red)] hover:text-[var(--red)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)]/70 px-3.5 text-xs font-medium text-[var(--white)] transition-colors hover:border-[var(--red)] hover:text-[var(--red)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{signingOut ? "Signing out..." : "Sign out"}</span>
