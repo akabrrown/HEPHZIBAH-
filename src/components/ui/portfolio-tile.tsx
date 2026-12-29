@@ -49,7 +49,7 @@ export function PortfolioTile({ item }: { item: PortfolioItem }) {
           />
           {item.kind === "videography" && (
             <div className="absolute left-3.5 top-3.5 rounded-full border border-white/15 bg-black/75 px-3 py-1 backdrop-blur-md">
-              <RecDot label="FILM" />
+              <RecDot label="FILM" onDark />
             </div>
           )}
         </div>

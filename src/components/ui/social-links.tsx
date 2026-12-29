@@ -55,13 +55,13 @@ export function SocialLinks({
           rel="noopener noreferrer"
           aria-label={item.label}
           title={item.title}
-          className="hm-social-btn"
+          className="hm-social-btn group"
         >
-          <span className="hm-social-svg-container">
+          <span className="hm-social-svg-container text-[var(--white)] transition-colors group-hover:text-[var(--cyan)]">
             <svg
-              fill="white"
+              fill="currentColor"
               viewBox="0 0 448 512"
-              height="1.5em"
+              height="1.25em"
               xmlns="http://www.w3.org/2000/svg"
               aria-hidden="true"
             >

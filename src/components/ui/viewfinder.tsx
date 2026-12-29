@@ -20,9 +20,19 @@ export function FramingCorners({
   );
 }
 
-export function RecDot({ label = "REC" }: { label?: string }) {
+export function RecDot({
+  label = "REC",
+  onDark = false,
+}: {
+  label?: string;
+  onDark?: boolean;
+}) {
   return (
-    <span className="font-mono-meta text-xs font-bold uppercase tracking-widest text-[var(--white)]">
+    <span
+      className={`font-mono-meta text-xs font-bold uppercase tracking-widest ${
+        onDark ? "text-[#F7F4EE]" : "text-[var(--white)]"
+      }`}
+    >
       {label}
     </span>
   );
