@@ -147,6 +147,7 @@ export function AdminCalendarClient({
         <section className="lg:col-span-5 space-y-6">
           <form
             onSubmit={handleAddBlocked}
+            noValidate
             className="border border-[var(--hairline)] bg-[var(--ink-2)] p-5 space-y-4"
           >
             <h2 className="font-display text-xl font-bold">Block dates</h2>

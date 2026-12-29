@@ -108,8 +108,12 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6 text-xs">
-          <p>
-            &copy; {new Date().getFullYear()} {settings.business_name}. Commissioned work copyright governed by contract and Act 690.
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>
+              &copy; {new Date().getFullYear()} {settings.business_name}. Commissioned work copyright governed by contract and Act 690.
+            </span>
+            <span className="text-[var(--hairline)]" aria-hidden="true">·</span>
+            <span className="text-[var(--grey)]">Powered by Codey Dev</span>
           </p>
           <div className="flex items-center gap-4">
             <Link

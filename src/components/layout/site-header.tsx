@@ -195,7 +195,7 @@ export function SiteHeader({
                         href={item.href}
                         aria-current={active ? "page" : undefined}
                         onClick={() => setMenuOpen(false)}
-                        className={`group flex min-h-[44px] items-center justify-between border-b border-black/15 py-2.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                        className={`group flex min-h-[44px] items-center justify-between border-b border-black/15 py-2.5 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
                           active ? "opacity-100" : "opacity-85 hover:opacity-100"
                         }`}
                       >
@@ -230,7 +230,7 @@ export function SiteHeader({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setMenuOpen(false)}
-                    className="flex min-h-[44px] items-center justify-between rounded-[2px] border-2 border-black/30 bg-black/10 px-3.5 py-2.5 font-mono text-xs font-black uppercase tracking-wider text-black transition-all hover:border-black hover:bg-black/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                    className="flex min-h-[44px] items-center justify-between rounded-[2px] border-2 border-black/30 bg-black/10 px-3.5 py-2.5 font-mono text-xs font-black uppercase tracking-wider text-black transition-colors hover:border-black hover:bg-black/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
                   >
                     <span className="flex items-center gap-2">
                       <MessageCircle className="h-4 w-4" aria-hidden="true" />
@@ -262,7 +262,7 @@ export function SiteHeader({
                 <Link
                   href="/book"
                   onClick={() => setMenuOpen(false)}
-                  className="inline-flex min-h-[50px] w-full items-center justify-center rounded-[2px] border-2 border-black bg-black px-6 py-3.5 font-archivo font-black text-sm uppercase tracking-wider !text-[#00E5FF] shadow-xl hover:bg-neutral-900 hover:!text-white transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                  className="inline-flex min-h-[50px] w-full items-center justify-center rounded-[2px] border-2 border-black bg-black px-6 py-3.5 font-archivo font-black text-sm uppercase tracking-wider !text-[#00E5FF] shadow-xl hover:bg-neutral-900 hover:!text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
                 >
                   Request a booking
                 </Link>

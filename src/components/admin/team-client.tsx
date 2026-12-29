@@ -328,6 +328,7 @@ export function TeamClient({
 
         <form
           onSubmit={handleCreateAdmin}
+          noValidate
           className="space-y-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6 self-start"
         >
           <div className="flex items-center gap-2">

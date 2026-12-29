@@ -130,6 +130,7 @@ export function BookingsListClient({
 
       <form
         onSubmit={applyFilters}
+        noValidate
         className="grid gap-3 border border-[var(--hairline)] bg-[var(--ink-2)] p-4 sm:grid-cols-2 lg:grid-cols-6"
       >
         <div className="lg:col-span-2">

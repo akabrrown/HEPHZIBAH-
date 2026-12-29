@@ -317,7 +317,7 @@ export function ClientBookingStatusClient({
                     <button
                       type="button"
                       onClick={() => handleCopy(safeGalleryUrl, "link")}
-                      className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-[2px] border-2 border-[var(--hairline)] bg-[var(--black)] px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[var(--white)] hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-all cursor-pointer active:scale-[0.98]"
+                      className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-[2px] border-2 border-[var(--hairline)] bg-[var(--black)] px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[var(--white)] hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-[border-color,color,transform] cursor-pointer active:scale-[0.98]"
                     >
                       {copiedLink ? (
                         <>
@@ -572,7 +572,7 @@ export function ClientBookingStatusClient({
                   </Button>
                 </div>
               ) : (
-                <form onSubmit={handleCancelBooking} className="space-y-4">
+                <form onSubmit={handleCancelBooking} noValidate className="space-y-4">
                   <FormField
                     id="cancel-reason"
                     label="Reason for cancelling"

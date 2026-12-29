@@ -879,7 +879,7 @@ export function BookingDetailClient({
               </ul>
             )}
 
-            <form onSubmit={handleRecordPayment} className="grid gap-3 sm:grid-cols-2">
+            <form onSubmit={handleRecordPayment} noValidate className="grid gap-3 sm:grid-cols-2">
               <FormField id="pay-method" label="Method" required>
                 <select
                   id="pay-method"
@@ -968,7 +968,7 @@ export function BookingDetailClient({
               Attach the client&apos;s finished gallery download link (Google Drive, Pixieset, Dropbox, WeTransfer). Once saved, it immediately activates the dedicated Gallery Download Card on the client&apos;s status page.
             </p>
 
-            <form onSubmit={handleSaveGallery} className="space-y-4">
+            <form onSubmit={handleSaveGallery} noValidate className="space-y-4">
               <FormField
                 id="gallery-url"
                 label="Private Gallery / Download URL"

@@ -210,7 +210,7 @@ export function HeroSlideshow({
                         className="inline-flex min-h-[32px] min-w-[18px] items-center justify-center px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full cursor-pointer"
                       >
                         <span
-                          className={`block h-1.5 rounded-full transition-all duration-300 ${
+                          className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${
                             active
                               ? "w-6 bg-[#DDF852]"
                               : "w-1.5 bg-white/55 hover:bg-white/85"

@@ -618,6 +618,7 @@ export function ContentManagerClient({
 
           <form
             onSubmit={submitService}
+            noValidate
             className="space-y-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6 self-start"
           >
             <div className="flex items-center justify-between gap-2">
@@ -813,6 +814,7 @@ export function ContentManagerClient({
 
           <form
             onSubmit={submitPackage}
+            noValidate
             className="space-y-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6 self-start"
           >
             <div className="flex items-center justify-between gap-2">
@@ -1017,6 +1019,7 @@ export function ContentManagerClient({
 
           <form
             onSubmit={submitTestimonial}
+            noValidate
             className="space-y-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6 self-start"
           >
             <div className="flex items-center justify-between gap-2">
@@ -1186,6 +1189,7 @@ export function ContentManagerClient({
 
           <form
             onSubmit={submitFaq}
+            noValidate
             className="space-y-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6 self-start"
           >
             <div className="flex items-center justify-between gap-2">

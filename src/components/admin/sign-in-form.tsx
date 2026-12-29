@@ -23,6 +23,11 @@ export function AdminSignInForm({
   const [totpCode, setTotpCode] = useState("");
   const [adminDisplay, setAdminDisplay] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    email?: string;
+    password?: string;
+    code?: string;
+  }>({});
   const [loading, setLoading] = useState(false);
 
   async function handlePasswordSubmit(e: React.FormEvent) {
@@ -30,12 +35,17 @@ export function AdminSignInForm({
     const clientParsed = adminSignInSchema.safeParse({ email: email.trim(), password });
     if (!clientParsed.success) {
       const errs = clientParsed.error.flatten().fieldErrors;
+      setFieldErrors({
+        email: errs.email?.[0],
+        password: errs.password?.[0],
+      });
       setError(errs.email?.[0] ?? errs.password?.[0] ?? "Enter a valid email and password.");
       return;
     }
 
     setLoading(true);
     setError(null);
+    setFieldErrors({});
     try {
       const res = await fetch("/api/admin/auth/sign-in", {
         method: "POST",
@@ -45,8 +55,15 @@ export function AdminSignInForm({
       const body = (await res.json().catch(() => ({}))) as {
         detail?: string;
         displayName?: string;
+        fieldErrors?: Record<string, string[]>;
       };
       if (!res.ok) {
+        if (body.fieldErrors) {
+          setFieldErrors({
+            email: body.fieldErrors.email?.[0],
+            password: body.fieldErrors.password?.[0],
+          });
+        }
         setError(body.detail ?? "Sign in failed.");
         return;
       }
@@ -63,20 +80,31 @@ export function AdminSignInForm({
     e.preventDefault();
     const clientParsed = adminVerifyTotpSchema.safeParse({ code: totpCode.trim() });
     if (!clientParsed.success) {
-      setError(clientParsed.error.flatten().fieldErrors.code?.[0] ?? "Enter the 6-digit authenticator code.");
+      const codeErr =
+        clientParsed.error.flatten().fieldErrors.code?.[0] ??
+        "Enter the 6-digit authenticator code.";
+      setFieldErrors({ code: codeErr });
+      setError(codeErr);
       return;
     }
 
     setLoading(true);
     setError(null);
+    setFieldErrors({});
     try {
       const res = await fetch("/api/admin/auth/verify-totp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(clientParsed.data),
       });
-      const body = (await res.json().catch(() => ({}))) as { detail?: string };
+      const body = (await res.json().catch(() => ({}))) as {
+        detail?: string;
+        fieldErrors?: Record<string, string[]>;
+      };
       if (!res.ok) {
+        if (body.fieldErrors?.code?.[0]) {
+          setFieldErrors({ code: body.fieldErrors.code[0] });
+        }
         setError(body.detail ?? "Authenticator code rejected.");
         return;
       }
@@ -120,29 +148,39 @@ export function AdminSignInForm({
         )}
 
         {step === "password" ? (
-          <form onSubmit={handlePasswordSubmit} className="space-y-4">
-            <FormField id="admin-email" label="Email" required>
+          <form onSubmit={handlePasswordSubmit} noValidate className="space-y-4">
+            <FormField id="admin-email" label="Email" required error={fieldErrors.email}>
               <input
                 id="admin-email"
                 type="email"
                 autoComplete="email"
                 required
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "admin-email-error" : undefined}
                 className={INPUT_CLASSES}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
+                }}
                 placeholder="name@hephzibahmedia.com"
               />
             </FormField>
 
-            <FormField id="admin-password" label="Password" required>
+            <FormField id="admin-password" label="Password" required error={fieldErrors.password}>
               <input
                 id="admin-password"
                 type="password"
                 autoComplete="current-password"
                 required
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? "admin-password-error" : undefined}
                 className={INPUT_CLASSES}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }));
+                }}
               />
             </FormField>
 
@@ -151,11 +189,12 @@ export function AdminSignInForm({
             </Button>
           </form>
         ) : (
-          <form onSubmit={handleTotpSubmit} className="space-y-4">
+          <form onSubmit={handleTotpSubmit} noValidate className="space-y-4">
             <FormField
               id="admin-totp"
               label="6-digit authenticator code"
               required
+              error={fieldErrors.code}
               helpText="Open your TOTP authenticator app and enter the current 6-digit code."
             >
               <input
@@ -166,9 +205,14 @@ export function AdminSignInForm({
                 pattern="[0-9]{6}"
                 maxLength={6}
                 required
+                aria-invalid={Boolean(fieldErrors.code)}
+                aria-describedby={fieldErrors.code ? "admin-totp-error" : "admin-totp-help"}
                 className={`${INPUT_CLASSES} font-mono-meta text-lg tracking-[0.25em]`}
                 value={totpCode}
-                onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))}
+                onChange={(e) => {
+                  setTotpCode(e.target.value.replace(/\D/g, ""));
+                  if (fieldErrors.code) setFieldErrors((p) => ({ ...p, code: undefined }));
+                }}
                 placeholder="000000"
               />
             </FormField>

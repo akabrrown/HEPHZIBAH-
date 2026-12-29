@@ -181,6 +181,7 @@ export function PortfolioListClient({
       {showCreate && (
         <form
           onSubmit={handleCreateDraft}
+          noValidate
           className="space-y-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6"
         >
           <h2 className="font-display text-lg font-bold">New portfolio item (starts as draft)</h2>
@@ -1089,6 +1090,7 @@ export function PortfolioDetailClient({
           {/* Add image */}
           <form
             onSubmit={handleAddImage}
+            noValidate
             className="space-y-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6"
           >
             <div className="flex items-center gap-2">
@@ -1232,6 +1234,7 @@ export function PortfolioDetailClient({
           {/* Add Video Embed */}
           <form
             onSubmit={handleAddVideo}
+            noValidate
             className="space-y-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6"
           >
             <div className="flex items-center gap-2">

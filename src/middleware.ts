@@ -87,13 +87,12 @@ export function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Match all request paths except:
-     * - _next/static (static asset chunks)
-     * - _next/image (image optimization files)
-     * - media/ (static photography/film assets)
-     * - fonts/ (static font files)
-     * - favicon.ico, sitemap.xml, robots.txt
+     * Restrict middleware strictly to authenticated admin pages, APIs, and
+     * token-gated booking status pages so public ISR pages hit Edge CDN with
+     * zero middleware invocations. Static security headers live in next.config.ts.
      */
-    "/((?!_next/static|_next/image|media|fonts|favicon.ico|sitemap.xml|robots.txt).*)",
+    "/admin/:path*",
+    "/api/:path*",
+    "/booking/status/:path*",
   ],
 };

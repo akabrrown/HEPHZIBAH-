@@ -88,7 +88,7 @@ export function WelcomeSplash({ businessName }: { businessName: string }) {
       onClick={(e) => {
         if (e.target === e.currentTarget) dismiss();
       }}
-      className={`hm-splash-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md px-4 text-[var(--white)] transition-all duration-300 ${
+      className={`hm-splash-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md px-4 text-[var(--white)] transition-[opacity,transform] duration-300 ${
         phase === "exiting" ? "hm-splash-exit opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"
       }`}
     >
@@ -123,7 +123,7 @@ export function WelcomeSplash({ businessName }: { businessName: string }) {
               <Link
                 href="/services/photography"
                 onClick={dismiss}
-                className="group flex flex-col items-center justify-center p-2.5 rounded-[2px] border border-[var(--hairline)] bg-[var(--black)] hover:border-[var(--cyan)] hover:bg-[var(--cyan)]/10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-all cursor-pointer"
+                className="group flex flex-col items-center justify-center p-2.5 rounded-[2px] border border-[var(--hairline)] bg-[var(--black)] hover:border-[var(--cyan)] hover:bg-[var(--cyan)]/10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-colors cursor-pointer"
               >
                 <Camera className="h-5 w-5 text-[var(--cyan)] group-hover:scale-110 transition-transform mb-1.5" aria-hidden="true" />
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--white)] group-hover:text-[var(--cyan)]">
@@ -133,7 +133,7 @@ export function WelcomeSplash({ businessName }: { businessName: string }) {
               <Link
                 href="/services/videography"
                 onClick={dismiss}
-                className="group flex flex-col items-center justify-center p-2.5 rounded-[2px] border border-[var(--hairline)] bg-[var(--black)] hover:border-[var(--cyan)] hover:bg-[var(--cyan)]/10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-all cursor-pointer"
+                className="group flex flex-col items-center justify-center p-2.5 rounded-[2px] border border-[var(--hairline)] bg-[var(--black)] hover:border-[var(--cyan)] hover:bg-[var(--cyan)]/10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-colors cursor-pointer"
               >
                 <Film className="h-5 w-5 text-[var(--cyan)] group-hover:scale-110 transition-transform mb-1.5" aria-hidden="true" />
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--white)] group-hover:text-[var(--cyan)]">
@@ -143,7 +143,7 @@ export function WelcomeSplash({ businessName }: { businessName: string }) {
               <Link
                 href="/services/design"
                 onClick={dismiss}
-                className="group flex flex-col items-center justify-center p-2.5 rounded-[2px] border border-[var(--hairline)] bg-[var(--black)] hover:border-[var(--cyan)] hover:bg-[var(--cyan)]/10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-all cursor-pointer"
+                className="group flex flex-col items-center justify-center p-2.5 rounded-[2px] border border-[var(--hairline)] bg-[var(--black)] hover:border-[var(--cyan)] hover:bg-[var(--cyan)]/10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-colors cursor-pointer"
               >
                 <Layers className="h-5 w-5 text-[var(--cyan)] group-hover:scale-110 transition-transform mb-1.5" aria-hidden="true" />
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--white)] group-hover:text-[var(--cyan)]">

@@ -537,6 +537,7 @@ export function HeroSlidesClient({ initialSlides }: { initialSlides: HeroSlide[]
       {showManual && (
         <form
           onSubmit={handleAddManualSlide}
+          noValidate
           className="space-y-5 border border-[var(--hairline)] bg-[var(--ink-2)] p-6"
         >
           <h2 className="font-display text-lg font-bold">Add hero slide by studio preset or Cloudinary ID</h2>

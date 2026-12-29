@@ -23,7 +23,7 @@ export function PortfolioTile({ item }: { item: PortfolioItem }) {
         : null;
 
   return (
-    <FramingCorners className="group bg-[var(--ink-2)] border border-[var(--hairline)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[var(--cyan)]/50">
+    <FramingCorners className="group bg-[var(--ink-2)] border border-[var(--hairline)] transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[var(--cyan)]/50">
       <Link
         href={`/portfolio/${item.slug}`}
         className={`block p-3 focus-visible:outline-none ${item.kind === "videography" ? "vf-rec-tile" : ""}`}

@@ -14,7 +14,9 @@ import {
   safeCompare,
 } from "@/lib/tokens";
 import { generateTotpCode, verifyTotpCode } from "@/lib/auth";
+import hephzibahImageLoader from "@/lib/image-loader";
 import { resolveImageUrl } from "@/lib/media";
+import robots from "@/app/robots";
 import { canTransitionBooking } from "@/modules/booking/schema";
 import { verifyBookingAccessToken } from "@/modules/booking/service";
 import { mediaAssetPatchSchema } from "@/modules/portfolio/schema";
@@ -122,5 +124,30 @@ describe("media helpers and booking token verification", () => {
     expect(verifyBookingAccessToken({ access_token_hash: hash, updated_at: recent }, "short")).toBe(false);
     expect(verifyBookingAccessToken({ access_token_hash: "revoked", updated_at: recent }, raw)).toBe(false);
     expect(verifyBookingAccessToken({ access_token_hash: hash, updated_at: expired }, raw)).toBe(false);
+  });
+
+  it("offloads Cloudinary URLs and serves local /media assets with zero Vercel transforms", () => {
+    expect(
+      hephzibahImageLoader({
+        src: "https://res.cloudinary.com/demo/image/upload/v1/hero.jpg",
+        width: 1200,
+        quality: 85,
+      })
+    ).toBe("https://res.cloudinary.com/demo/image/upload/f_auto,q_85,w_1200,c_limit/v1/hero.jpg");
+    expect(hephzibahImageLoader({ src: "/media/logo-hephzibah-photography.jpg", width: 800 })).toBe(
+      "/media/logo-hephzibah-photography.jpg"
+    );
+  });
+
+  it("blocks aggressive AI crawlers and query-string URLs in robots.ts", () => {
+    const cfg = robots();
+    const rules = Array.isArray(cfg.rules) ? cfg.rules : [cfg.rules];
+    const wildcard = rules.find((r) => r.userAgent === "*");
+    const aiBots = rules.find((r) => Array.isArray(r.userAgent));
+    expect(wildcard?.disallow).toContain("/*?*");
+    expect(wildcard?.disallow).toContain("/admin/");
+    expect(aiBots?.userAgent).toContain("GPTBot");
+    expect(aiBots?.userAgent).toContain("PerplexityBot");
+    expect(aiBots?.userAgent).toContain("meta-externalagent");
   });
 });

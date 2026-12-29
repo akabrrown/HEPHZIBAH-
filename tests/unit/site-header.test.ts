@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const EXPECTED_NAV_LINKS = [
@@ -35,5 +37,14 @@ describe("Mobile Navigation Configuration & Route Coverage", () => {
     expect(isNavItemActive("/services/photography", "/services")).toBe(true);
     expect(isNavItemActive("/portfolio?kind=photography", "/portfolio")).toBe(true);
     expect(isNavItemActive("/about", "/contact")).toBe(false);
+  });
+
+  it("includes the Powered by Codey Dev attribution in the public footer", () => {
+    const footerSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/components/layout/site-footer.tsx"),
+      "utf8"
+    );
+    expect(footerSrc).toContain("Powered by Codey Dev");
+    expect(footerSrc).not.toContain("Developed by Codey Dev");
   });
 });

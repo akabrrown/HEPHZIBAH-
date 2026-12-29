@@ -198,6 +198,7 @@ export function SettingsClient({
 
       <form
         onSubmit={handleSaveSettings}
+        noValidate
         className="space-y-6 border border-[var(--hairline)] bg-[var(--ink-2)] p-6"
       >
         <h2 className="font-display text-xl font-bold">Studio profile &amp; booking rules</h2>
@@ -383,6 +384,7 @@ export function SettingsClient({
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
         <form
           onSubmit={handlePublishLegal}
+          noValidate
           className="space-y-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6 self-start"
         >
           <h2 className="font-display text-xl font-bold">Publish new legal document version</h2>

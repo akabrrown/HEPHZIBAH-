@@ -7,7 +7,14 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/admin/", "/api/", "/booking/status/"],
+        disallow: [
+          "/admin",
+          "/admin/",
+          "/api/",
+          "/booking/status/",
+          "/book/confirmation/",
+          "/*?*",
+        ],
       },
       {
         userAgent: [
@@ -17,7 +24,9 @@ export default function robots(): MetadataRoute.Robots {
           "ClaudeBot",
           "anthropic-ai",
           "Google-Extended",
+          "PerplexityBot",
           "Amazonbot",
+          "meta-externalagent",
         ],
         disallow: "/",
       },
