@@ -1,180 +1,207 @@
 "use client";
 
-import { ArrowRight, Calendar, Camera, Film, Layers } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, X } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { LUXURY_EASE } from "@/components/motion/luxury-motion";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { FramingCorners, ShotCaption } from "@/components/ui/viewfinder";
 
-const SPLASH_SEEN_KEY = "hm_welcome_splash_seen_v2";
+const SPLASH_SEEN_KEY = "hm_welcome_splash_seen_v3";
+
+const DISCIPLINE_LINKS = [
+  { href: "/services/photography", label: "Photography", index: "01" },
+  { href: "/services/videography", label: "Videography", index: "02" },
+  { href: "/services/design", label: "Graphic Design", index: "03" },
+] as const;
 
 export function WelcomeSplash({ businessName }: { businessName: string }) {
-  // Start hidden on initial render to prevent SSR hydration flash, then check sessionStorage
   const [mounted, setMounted] = useState(false);
-  const [phase, setPhase] = useState<"visible" | "exiting" | "hidden">("hidden");
-  const exitTimerRef = useRef<number | null>(null);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     try {
       if (sessionStorage.getItem(SPLASH_SEEN_KEY) === "1") {
-        setPhase("hidden");
+        setVisible(false);
         return;
       }
     } catch {
-      // Proceed cleanly without storage persistence
+      // Proceed without sessionStorage persistence
     }
-    setPhase("visible");
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (exitTimerRef.current !== null) {
-        window.clearTimeout(exitTimerRef.current);
-      }
-    };
+    setVisible(true);
   }, []);
 
   const dismiss = useCallback(() => {
     try {
       sessionStorage.setItem(SPLASH_SEEN_KEY, "1");
     } catch {
-      // Ignore storage access restrictions
+      // Ignore storage restrictions
     }
-    setPhase("exiting");
-    if (exitTimerRef.current !== null) {
-      window.clearTimeout(exitTimerRef.current);
-    }
-    exitTimerRef.current = window.setTimeout(() => {
-      setPhase("hidden");
-    }, 450);
+    setVisible(false);
   }, []);
 
   useEffect(() => {
-    if (phase !== "visible") return;
+    if (!visible) return;
+    document.body.style.overflow = "hidden";
 
-    function handleKeyDown(e: KeyboardEvent) {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
         dismiss();
       }
-    }
+    };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      document.body.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [phase, dismiss]);
+  }, [visible, dismiss]);
 
-  // Lock body scroll while splash is active
-  useEffect(() => {
-    if (phase === "visible" || phase === "exiting") {
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = "";
-      };
-    }
-  }, [phase]);
-
-  if (!mounted || phase === "hidden") {
-    return null;
-  }
+  if (!mounted) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="welcome-splash-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) dismiss();
-      }}
-      className={`hm-splash-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md px-4 text-[var(--white)] transition-[opacity,transform] duration-300 ${
-        phase === "exiting" ? "hm-splash-exit opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"
-      }`}
-    >
-      <div className="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-[2px] shadow-2xl">
-        <FramingCorners active className="border border-[var(--hairline)] bg-[var(--ink-2)] p-6 sm:p-10">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] pb-4">
-            <ShotCaption parts={["HEPHZIBAH MEDIA", "ACCRA · GHANA", "STUDIO DESK"]} />
-          </div>
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="welcome-splash-title"
+          initial={{ opacity: 1, y: 0 }}
+          exit={{
+            y: "-100%",
+            opacity: 0.96,
+            transition: { duration: 0.72, ease: LUXURY_EASE },
+          }}
+          className="fixed inset-0 z-[120] flex h-dvh w-screen flex-col justify-between overflow-hidden bg-[#0B0A09] text-[#F7F4EE]"
+        >
+          {/* Subtle atmospheric studio backdrop */}
+          <div
+            className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.16] scale-105"
+            style={{ backgroundImage: "url('/media/hephzibah-hero-bg.jpg')" }}
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0B0A09]/85 via-[#0B0A09]/65 to-[#0B0A09]/95"
+            aria-hidden="true"
+          />
 
-          {/* Studio Brand & Tagline */}
-          <div className="py-6 sm:py-8 space-y-4 text-center">
-            <div className="flex justify-center pb-1">
-              <BrandLogo variant="auto" size="xl" priority />
-            </div>
-            <p className="font-mono-meta text-xs uppercase tracking-[0.25em] text-[var(--cyan)] font-bold">
-              Accra · Ghana · Visual Studio
-            </p>
-            <h2 id="welcome-splash-title" className="font-classica text-3xl font-extrabold tracking-tight text-[var(--white)] sm:text-5xl">
-              {businessName}
-            </h2>
-            <p className="font-serif-display mx-auto max-w-md text-sm italic leading-relaxed text-[var(--grey)] sm:text-base">
-              Every ceremony, film, and identity — framed to endure.
-            </p>
-          </div>
-
-          {/* Interactive Discipline Quick-Select Links */}
-          <div className="border-t border-[var(--hairline)] pt-4 pb-2">
-            <p className="text-center font-mono-meta text-[11px] font-bold uppercase tracking-wider text-[var(--grey)] mb-3">
-              Explore Our Disciplines
-            </p>
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <Link
-                href="/services/photography"
-                onClick={dismiss}
-                className="group flex flex-col items-center justify-center p-2.5 rounded-[2px] border border-[var(--hairline)] bg-[var(--black)] hover:border-[var(--cyan)] hover:bg-[var(--cyan)]/10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-colors cursor-pointer"
-              >
-                <Camera className="h-5 w-5 text-[var(--cyan)] group-hover:scale-110 transition-transform mb-1.5" aria-hidden="true" />
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--white)] group-hover:text-[var(--cyan)]">
-                  Photo
-                </span>
-              </Link>
-              <Link
-                href="/services/videography"
-                onClick={dismiss}
-                className="group flex flex-col items-center justify-center p-2.5 rounded-[2px] border border-[var(--hairline)] bg-[var(--black)] hover:border-[var(--cyan)] hover:bg-[var(--cyan)]/10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-colors cursor-pointer"
-              >
-                <Film className="h-5 w-5 text-[var(--cyan)] group-hover:scale-110 transition-transform mb-1.5" aria-hidden="true" />
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--white)] group-hover:text-[var(--cyan)]">
-                  Video
-                </span>
-              </Link>
-              <Link
-                href="/services/design"
-                onClick={dismiss}
-                className="group flex flex-col items-center justify-center p-2.5 rounded-[2px] border border-[var(--hairline)] bg-[var(--black)] hover:border-[var(--cyan)] hover:bg-[var(--cyan)]/10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-colors cursor-pointer"
-              >
-                <Layers className="h-5 w-5 text-[var(--cyan)] group-hover:scale-110 transition-transform mb-1.5" aria-hidden="true" />
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--white)] group-hover:text-[var(--cyan)]">
-                  Design
-                </span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Action CTAs: Enter Studio + Book Directly */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[var(--hairline)] pt-5 mt-3">
-            <Link
-              href="/book"
-              onClick={dismiss}
-              className="w-full sm:w-auto inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[2px] border border-[var(--control-border)] bg-[var(--black)] px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider text-[var(--white)] hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-colors"
-            >
-              <Calendar className="h-4 w-4" aria-hidden="true" />
-              <span>Book Session</span>
-            </Link>
-
+          {/* Top Bar: Minimal studio mark + Skip / Close */}
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.08, ease: LUXURY_EASE }}
+            className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 sm:py-7 lg:px-10"
+          >
+            <span className="font-mono-meta text-[10px] uppercase tracking-[0.26em] text-[#D4AF6A] sm:text-xs">
+              Visual Studio &middot; Accra
+            </span>
             <button
               type="button"
               onClick={dismiss}
-              className="w-full sm:w-auto font-display inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-[2px] border-2 border-[var(--cyan)] bg-[var(--cyan)] px-7 py-2.5 text-sm font-extrabold uppercase tracking-wider text-[var(--btn-action-text)] transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ink-2)] cursor-pointer active:scale-95"
+              aria-label="Enter website"
+              className="group inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-[11px] font-medium uppercase tracking-[0.18em] text-[#F7F4EE]/85 backdrop-blur-md transition-colors hover:border-[#D4AF6A] hover:text-[#D4AF6A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]"
             >
-              <span>Enter Studio</span>
-              <ArrowRight className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+              <span>Skip</span>
+              <X className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-90" aria-hidden="true" />
             </button>
+          </motion.div>
+
+          {/* Center Editorial Stage */}
+          <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 text-center sm:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.14, ease: LUXURY_EASE }}
+              className="mb-6 sm:mb-8"
+            >
+              <BrandLogo variant="dark" size="lg" priority />
+            </motion.div>
+
+            <motion.div
+              aria-hidden="true"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.85, delay: 0.24, ease: LUXURY_EASE }}
+              className="mb-6 h-[1px] w-20 origin-center bg-[#D4AF6A]/80 sm:w-28"
+            />
+
+            <motion.h2
+              id="welcome-splash-title"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.3, ease: LUXURY_EASE }}
+              className="font-serif-display text-4xl font-medium leading-[1.02] tracking-[-0.025em] text-[#F7F4EE] sm:text-6xl lg:text-7xl"
+            >
+              {businessName}
+            </motion.h2>
+
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.42, ease: LUXURY_EASE }}
+              className="mt-4 max-w-lg font-serif-display text-lg italic leading-relaxed text-[#A8A298] sm:mt-5 sm:text-2xl"
+            >
+              Every ceremony, film, and identity &mdash; framed to endure.
+            </motion.p>
+
+            {/* Actions */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.54, ease: LUXURY_EASE }}
+              className="mt-9 flex flex-wrap items-center justify-center gap-3.5 sm:mt-11"
+            >
+              <button
+                type="button"
+                onClick={dismiss}
+                className="group inline-flex min-h-[50px] cursor-pointer items-center gap-2 rounded-full bg-[#D4AF6A] px-8 text-xs font-semibold uppercase tracking-[0.18em] text-[#0B0A09] shadow-[0_14px_34px_-12px_rgba(212,175,106,0.6)] transition-[background-color,transform] duration-200 hover:bg-[#E6C78A] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0A09]"
+              >
+                <span>Enter Studio</span>
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+
+              <Link
+                href="/book"
+                onClick={dismiss}
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-white/25 bg-white/5 px-7 text-xs font-medium uppercase tracking-[0.16em] text-[#F7F4EE] backdrop-blur-md transition-colors duration-200 hover:border-[#D4AF6A] hover:text-[#D4AF6A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]"
+              >
+                Reserve a Date
+              </Link>
+            </motion.div>
           </div>
-        </FramingCorners>
-      </div>
-    </div>
+
+          {/* Bottom Discipline Rail */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.62, ease: LUXURY_EASE }}
+            className="relative z-10 border-t border-white/10"
+          >
+            <div className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-white/10 px-2 sm:px-8 lg:px-10">
+              {DISCIPLINE_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={dismiss}
+                  className="group flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-2 py-3.5 text-center transition-colors hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D4AF6A] sm:flex-row sm:gap-3 sm:py-5"
+                >
+                  <span className="font-mono-meta text-[10px] tracking-[0.2em] text-[#D4AF6A]">
+                    {item.index}
+                  </span>
+                  <span className="font-serif-display text-base font-medium text-[#F7F4EE]/90 transition-colors group-hover:text-[#D4AF6A] sm:text-xl">
+                    {item.label}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
