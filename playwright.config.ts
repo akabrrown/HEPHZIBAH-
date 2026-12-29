@@ -44,6 +44,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120000,
     env: {
+      NEXT_DIST_DIR: ".next-e2e",
       DATABASE_URL: process.env.E2E_DATABASE_URL ?? "",
       SESSION_SECRET:
         process.env.SESSION_SECRET ??
