@@ -55,6 +55,7 @@ export function AdminSignInForm({
         body: JSON.stringify(clientParsed.data),
       });
       const body = (await res.json().catch(() => ({}))) as {
+        nextStep?: "done" | "verify_totp";
         detail?: string;
         displayName?: string;
         fieldErrors?: Record<string, string[]>;
@@ -67,6 +68,11 @@ export function AdminSignInForm({
           });
         }
         setError(body.detail ?? "Sign in failed.");
+        return;
+      }
+      if (body.nextStep === "done") {
+        router.push(returnTo.startsWith("/admin") ? returnTo : "/admin");
+        router.refresh();
         return;
       }
       setAdminDisplay(body.displayName ?? email);
@@ -257,7 +263,11 @@ export function AdminSignInForm({
                   </FormField>
 
                   <Button type="submit" variant="primary" className="w-full" disabled={loading}>
-                    {loading ? "Checking credentials..." : "Continue to authenticator"}
+                    {loading
+                      ? "Checking credentials..."
+                      : showLocalHint
+                        ? "Sign in to desk"
+                        : "Continue to authenticator"}
                   </Button>
                 </motion.form>
               ) : (
@@ -321,7 +331,7 @@ export function AdminSignInForm({
 
             {showLocalHint && (
               <p className="mt-6 border-t border-[var(--hairline)] pt-4 text-xs text-[var(--muted-text)]">
-                Local development mode active. Seeded accounts use TOTP MFA.
+                Localhost mode: OTP verification is skipped locally and enforced in production.
               </p>
             )}
           </div>
