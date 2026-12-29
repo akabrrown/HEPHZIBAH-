@@ -1,8 +1,10 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { LUXURY_EASE, LUXURY_SPRINGS } from "@/components/motion/luxury-motion";
 import { resolveImageUrl } from "@/lib/media";
 import type { HeroSlide } from "@/modules/hero-slides/schema";
 
@@ -63,7 +65,7 @@ export function HeroSlideshow({
     }
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % totalSlides);
-    }, 6000);
+    }, 6500);
     return () => window.clearInterval(timer);
   }, [totalSlides, isPaused]);
 
@@ -74,11 +76,11 @@ export function HeroSlideshow({
 
   const stageHeightClass = compactPreview
     ? "min-h-[340px] sm:min-h-[400px]"
-    : "min-h-[470px] sm:min-h-[540px] lg:min-h-[600px]";
+    : "min-h-[500px] sm:min-h-[580px] lg:min-h-[650px]";
 
   const wrapperClass = compactPreview
     ? "w-full"
-    : "mx-auto max-w-[1440px] px-3 pt-3 pb-8 sm:px-6 sm:pt-4 sm:pb-10";
+    : "mx-auto max-w-[1440px] px-3 pt-2 pb-10 sm:px-6 sm:pt-3 sm:pb-12 lg:px-8";
 
   return (
     <div className="bg-[var(--black)]">
@@ -116,74 +118,86 @@ export function HeroSlideshow({
               goPrev();
             }
           }}
-          className={`relative overflow-hidden rounded-[22px] sm:rounded-[28px] bg-[#0A0A0B] text-white ${stageHeightClass} flex flex-col justify-between border border-white/10 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#DDF852]`}
+          className={`relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/10 bg-[#0B0A09] text-[#F7F4EE] shadow-[0_32px_80px_-32px_rgba(0,0,0,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] sm:rounded-[32px] ${stageHeightClass}`}
         >
-          {/* Crossfading background slides */}
+          {/* Crossfading Ken Burns slides */}
           <div className="absolute inset-0 z-0 overflow-hidden">
-            {effectiveSlides.map((slide, idx) => {
-              const isCurrent = idx === safeIndex;
-              return (
-                <img
-                  key={slide.id}
-                  src={resolveImageUrl(slide.image_public_id, { width: 1920 })}
-                  alt={isCurrent ? slide.alt_text : ""}
-                  aria-hidden={!isCurrent}
-                  loading={idx === 0 ? "eager" : "lazy"}
-                  fetchPriority={idx === 0 ? "high" : "auto"}
-                  style={{ objectPosition: `${slide.focal_x}% ${slide.focal_y}%` }}
-                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out motion-reduce:transition-none ${
-                    isCurrent ? "opacity-100" : "opacity-0 pointer-events-none"
-                  }`}
-                />
-              );
-            })}
+            <AnimatePresence initial={false} mode="sync">
+              <motion.img
+                key={activeSlide.id}
+                src={resolveImageUrl(activeSlide.image_public_id, { width: 1920 })}
+                alt={activeSlide.alt_text}
+                initial={{ opacity: 0, scale: 1.06 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1.1, ease: LUXURY_EASE }}
+                style={{ objectPosition: `${activeSlide.focal_x}% ${activeSlide.focal_y}%` }}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </AnimatePresence>
 
             <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/85" />
-            <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           </div>
 
-          {/* Top corner micro-metadata row */}
+          {/* Top corner editorial metadata */}
           <div className="relative z-10 flex items-center justify-between gap-4 px-5 pt-5 sm:px-10 sm:pt-8">
-            <p className="font-mono-meta text-[10px] sm:text-xs uppercase tracking-[0.22em] text-white/85">
+            <p className="font-mono-meta text-[10px] uppercase tracking-[0.24em] text-[#F7F4EE]/85 sm:text-xs">
               {leftEyebrow}
             </p>
-            <p className="font-mono-meta text-[10px] sm:text-xs uppercase tracking-[0.22em] text-white/85 text-right">
+            <p className="text-right font-mono-meta text-[10px] uppercase tracking-[0.24em] text-[#F7F4EE]/85 sm:text-xs">
               {rightEyebrow}
             </p>
           </div>
 
-          {/* Bottom editorial headline + right copy, circular Book CTA & slideshow controls */}
-          <div className="relative z-10 flex flex-col gap-7 px-5 pb-6 pt-16 sm:px-10 sm:pb-9 lg:flex-row lg:items-end lg:justify-between">
-            <div className="min-w-0">
+          {/* Bottom editorial headline + right copy, circular Champagne Gold Book seal & controls */}
+          <div className="relative z-10 flex flex-col gap-7 px-5 pb-6 pt-16 sm:px-10 sm:pb-10 lg:flex-row lg:items-end lg:justify-between">
+            <motion.div
+              key={`copy-${activeSlide.id}`}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: LUXURY_EASE }}
+              className="min-w-0"
+            >
               {compactPreview ? (
-                <p className="font-display font-bold text-[clamp(1.85rem,4.4vw,3.4rem)] leading-[0.96] tracking-[-0.03em] text-white whitespace-pre-line max-w-[13ch]">
+                <p className="max-w-[14ch] whitespace-pre-line font-serif-display text-[clamp(2rem,4.6vw,3.6rem)] font-medium leading-[0.96] tracking-[-0.025em] text-[#F7F4EE]">
                   {headlineText}
                 </p>
               ) : (
-                <h1 className="font-display font-bold text-[clamp(2.4rem,6.4vw,5.1rem)] leading-[0.96] tracking-[-0.03em] text-white whitespace-pre-line max-w-[13ch]">
+                <h1 className="max-w-[14ch] whitespace-pre-line font-serif-display text-[clamp(2.75rem,6.8vw,5.6rem)] font-medium leading-[0.94] tracking-[-0.025em] text-[#F7F4EE]">
                   {headlineText}
                 </h1>
               )}
-              <div
+              <motion.div
                 aria-hidden="true"
-                className="mt-4 h-[2px] w-full max-w-[300px] sm:max-w-[440px] bg-[#DDF852]"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.85, delay: 0.15, ease: LUXURY_EASE }}
+                className="mt-5 h-[1.5px] w-full max-w-[260px] origin-left bg-[#D4AF6A] sm:max-w-[400px]"
               />
-            </div>
+            </motion.div>
 
-            <div className="flex flex-col gap-5 sm:items-end lg:shrink-0">
-              <div className="flex items-end justify-between gap-5 sm:justify-end sm:gap-7">
-                <p className="max-w-[270px] text-sm sm:text-[15px] leading-relaxed text-white/90 text-left">
+            <div className="flex flex-col gap-6 sm:items-end lg:shrink-0">
+              <div className="flex items-end justify-between gap-5 sm:justify-end sm:gap-8">
+                <p className="max-w-[280px] text-left text-sm leading-relaxed text-[#F7F4EE]/90 sm:text-[15px]">
                   {subcopyText}
                 </p>
 
-                <Link
-                  href="/book"
-                  aria-label="Book a session or project"
-                  className="inline-flex shrink-0 flex-col items-center justify-center h-[92px] w-[92px] sm:h-[108px] sm:w-[108px] rounded-full bg-[#DDF852] text-[#0A0A0B] font-display font-bold text-sm sm:text-base shadow-lg transition-transform duration-200 hover:scale-105 hover:bg-[#E8FF6E] active:scale-95 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0B]"
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={LUXURY_SPRINGS.snappy}
+                  className="shrink-0"
                 >
-                  <span>Book</span>
-                  <ArrowUpRight className="mt-0.5 h-4 w-4 stroke-[2.2]" aria-hidden="true" />
-                </Link>
+                  <Link
+                    href="/book"
+                    aria-label="Book a session or project"
+                    className="inline-flex h-[94px] w-[94px] flex-col items-center justify-center rounded-full bg-[#D4AF6A] font-serif-display text-lg font-semibold italic tracking-wide text-[#0B0A09] shadow-[0_14px_34px_-10px_rgba(212,175,106,0.65)] transition-colors hover:bg-[#E6C78A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0A09] sm:h-[112px] sm:w-[112px] sm:text-xl"
+                  >
+                    <span>Book</span>
+                    <ArrowUpRight className="mt-0.5 h-4 w-4 stroke-[2]" aria-hidden="true" />
+                  </Link>
+                </motion.div>
               </div>
 
               <div className="flex items-center gap-2.5 self-end" role="group" aria-label="Slideshow controls">
@@ -192,12 +206,12 @@ export function HeroSlideshow({
                   onClick={goPrev}
                   disabled={totalSlides <= 1}
                   aria-label="Previous slide"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/35 bg-black/45 text-white backdrop-blur-sm transition-colors hover:border-white hover:bg-black/75 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition-colors hover:border-[#D4AF6A] hover:text-[#D4AF6A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
 
-                <div className="flex items-center gap-1 px-1" aria-label="Slide indicators">
+                <div className="flex items-center gap-1 px-1.5" aria-label="Slide indicators">
                   {effectiveSlides.map((slide, idx) => {
                     const active = idx === safeIndex;
                     return (
@@ -207,13 +221,13 @@ export function HeroSlideshow({
                         onClick={() => setActiveIndex(idx)}
                         aria-label={`Go to slide ${idx + 1} of ${totalSlides}`}
                         aria-current={active ? "true" : undefined}
-                        className="inline-flex min-h-[32px] min-w-[18px] items-center justify-center px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full cursor-pointer"
+                        className="inline-flex min-h-[32px] min-w-[18px] cursor-pointer items-center justify-center rounded-full px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]"
                       >
                         <span
                           className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${
                             active
-                              ? "w-6 bg-[#DDF852]"
-                              : "w-1.5 bg-white/55 hover:bg-white/85"
+                              ? "w-7 bg-[#D4AF6A]"
+                              : "w-1.5 bg-white/45 hover:bg-white/80"
                           }`}
                         />
                       </button>
@@ -226,17 +240,13 @@ export function HeroSlideshow({
                   onClick={goNext}
                   disabled={totalSlides <= 1}
                   aria-label="Next slide"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/35 bg-black/45 text-white backdrop-blur-sm transition-colors hover:border-white hover:bg-black/75 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition-colors hover:border-[#D4AF6A] hover:text-[#D4AF6A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
                 >
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
           </div>
-
-          <span className="sr-only" aria-live="polite">
-            Slide {safeIndex + 1} of {totalSlides}: {activeSlide.alt_text}
-          </span>
         </section>
       </div>
     </div>

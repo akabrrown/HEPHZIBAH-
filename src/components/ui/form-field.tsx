@@ -19,25 +19,28 @@ export function FormField({
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <label
         htmlFor={id}
-        className="block text-sm font-semibold text-[var(--white)]"
+        className="flex items-center justify-between gap-2 text-xs font-medium uppercase tracking-[0.12em] text-[var(--white)]/90"
       >
-        {label}
-        {required ? (
-          <span
-            className="ml-1 font-mono-meta text-xs text-[var(--red)]"
-          >
-            *
+        <span>
+          {label}
+          {required && (
+            <span className="ml-1 font-mono-meta text-[var(--cyan)]" aria-hidden="true">
+              *
+            </span>
+          )}
+        </span>
+        {!required && (
+          <span className="text-[11px] font-normal normal-case tracking-normal text-[var(--muted-text)]">
+            Optional
           </span>
-        ) : (
-          <span className="ml-2 text-xs font-normal text-[var(--grey)]">Optional</span>
         )}
       </label>
       {children}
       {helpText && !error && (
-        <p id={`${id}-help`} className="text-xs text-[var(--grey)]">
+        <p id={`${id}-help`} className="text-xs leading-relaxed text-[var(--grey)]">
           {helpText}
         </p>
       )}
@@ -49,7 +52,7 @@ export function FormField({
             light ? "text-[var(--red-on-light)]" : "text-[var(--red)]"
           }`}
         >
-          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </p>
       )}
@@ -58,10 +61,10 @@ export function FormField({
 }
 
 export const INPUT_CLASSES =
-  "w-full min-h-[48px] rounded-[2px] bg-[var(--ink-2)] border-2 border-[var(--control-border)] hover:border-[var(--cyan)]/50 px-3.5 py-2.5 text-sm text-[var(--white)] placeholder:text-[var(--grey)] focus:outline-none focus:border-[var(--cyan)] focus:ring-[3px] focus:ring-[var(--cyan)]/35 transition-colors";
+  "w-full min-h-[48px] rounded-xl bg-[var(--ink-2)] border border-[var(--control-border)] hover:border-[var(--cyan)]/60 px-4 py-3 text-base sm:text-sm text-[var(--white)] placeholder:text-[var(--muted-text)] focus:outline-none focus:border-[var(--cyan)] focus:ring-2 focus:ring-[var(--cyan)]/25 transition-[border-color,box-shadow,background-color] duration-200";
 
 export const SELECT_CLASSES =
-  "w-full min-h-[48px] rounded-[2px] bg-[var(--ink-2)] border-2 border-[var(--control-border)] hover:border-[var(--cyan)]/50 px-3.5 py-2.5 text-sm text-[var(--white)] focus:outline-none focus:border-[var(--cyan)] focus:ring-[3px] focus:ring-[var(--cyan)]/35 transition-colors";
+  "w-full min-h-[48px] rounded-xl bg-[var(--ink-2)] border border-[var(--control-border)] hover:border-[var(--cyan)]/60 px-4 py-3 text-base sm:text-sm text-[var(--white)] focus:outline-none focus:border-[var(--cyan)] focus:ring-2 focus:ring-[var(--cyan)]/25 transition-[border-color,box-shadow,background-color] duration-200";
 
 export const TEXTAREA_CLASSES =
-  "w-full rounded-[2px] bg-[var(--ink-2)] border-2 border-[var(--control-border)] hover:border-[var(--cyan)]/50 px-3.5 py-3 text-sm text-[var(--white)] placeholder:text-[var(--grey)] focus:outline-none focus:border-[var(--cyan)] focus:ring-[3px] focus:ring-[var(--cyan)]/35 transition-colors";
+  "w-full rounded-xl bg-[var(--ink-2)] border border-[var(--control-border)] hover:border-[var(--cyan)]/60 px-4 py-3 text-base sm:text-sm text-[var(--white)] placeholder:text-[var(--muted-text)] focus:outline-none focus:border-[var(--cyan)] focus:ring-2 focus:ring-[var(--cyan)]/25 transition-[border-color,box-shadow,background-color] duration-200";

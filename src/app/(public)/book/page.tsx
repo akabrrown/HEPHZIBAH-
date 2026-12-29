@@ -46,17 +46,17 @@ export default async function BookPage() {
   );
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-      <header className="mb-8">
+    <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:py-20">
+      <header className="mb-10">
         <PageHeading
+          eyebrow="Studio Inquiry · Replies in 1 Working Day"
           title="Request a booking"
-          ghostTitle="BOOKING"
-          description="Complete the four short frames below. We check availability and send an itemised Ghana Cedi quote within one working day."
+          description="Complete the four short steps below. We check crew availability and send an itemised Ghana Cedi quote within one working day."
         />
       </header>
 
       <noscript>
-        <div className="mb-8 border-2 border-[var(--cyan)] bg-[var(--ink-2)] p-6 text-sm">
+        <div className="mb-8 rounded-2xl border border-[var(--cyan)] bg-[var(--ink-2)] p-6 text-sm">
           <p className="font-semibold text-[var(--white)]">
             JavaScript is turned off in your browser.
           </p>
@@ -82,7 +82,11 @@ export default async function BookPage() {
 
       <Suspense
         fallback={
-          <div className="h-96 rounded-[2px] border border-[var(--hairline)] bg-[var(--ink-2)] p-6" role="status" aria-label="Loading booking form" />
+          <div
+            className="h-96 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6"
+            role="status"
+            aria-label="Loading booking form"
+          />
         }
       >
         <BookingWizard

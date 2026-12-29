@@ -58,7 +58,7 @@ export function ThemeToggle({
     return (
       <div
         className={twMerge(
-          "h-10 w-10 min-h-[44px] min-w-[44px] rounded-[2px] border border-[var(--hairline)] bg-[var(--ink-2)]/60 opacity-60",
+          "h-11 w-11 min-h-[44px] min-w-[44px] rounded-full border border-[var(--hairline)] bg-[var(--ink-2)]/60 opacity-60",
           className
         )}
         aria-hidden="true"
@@ -75,7 +75,7 @@ export function ThemeToggle({
       aria-label={isLight ? "Switch to dark studio theme" : "Switch to light gallery theme"}
       title={isLight ? "Switch to Dark Theme" : "Switch to Light Theme"}
       className={twMerge(
-        "group relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-[2px] border border-[var(--control-border)] bg-[var(--ink-2)] px-3 py-2 text-xs font-mono font-bold tracking-wider text-[var(--white)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] cursor-pointer",
+        "group relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)]/80 px-3 py-2 font-mono-meta text-[11px] font-medium tracking-[0.14em] text-[var(--white)] transition-colors duration-200 hover:border-[var(--cyan)] hover:text-[var(--cyan)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] cursor-pointer",
         className
       )}
     >

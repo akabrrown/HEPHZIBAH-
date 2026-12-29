@@ -1,9 +1,11 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, ArrowLeft, ArrowRight, Check, MessageCircle, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { LUXURY_EASE } from "@/components/motion/luxury-motion";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
@@ -13,7 +15,6 @@ import {
   TEXTAREA_CLASSES,
 } from "@/components/ui/form-field";
 import { OfflineBanner } from "@/components/ui/offline-banner";
-import { FramingCorners, ShotCaption } from "@/components/ui/viewfinder";
 import {
   addDaysIso,
   buildWhatsAppUrl,
@@ -507,47 +508,61 @@ export function BookingWizard({
     <div className="space-y-8">
       <OfflineBanner />
 
-      {/* Frame counter stepper */}
-      <nav aria-label="Booking steps" className="border border-[var(--hairline)] bg-[var(--ink-2)] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--hairline)]">
-          <p className="font-mono-meta text-xs uppercase tracking-[0.14em] text-[var(--cyan)]">
-            Frame {draft.step} of 4
+      {/* Luxury progress stepper */}
+      <nav
+        aria-label="Booking steps"
+        className="overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-5 shadow-[var(--card-shadow)] sm:p-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+          <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
+            Step 0{draft.step} of 04
           </p>
           <p className="text-xs text-[var(--grey)]">
-            This is a request, not a commitment. We reply within one working day.
+            Request only &mdash; no payment required today.
           </p>
         </div>
-        <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+
+        <div className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--hairline)]">
+          <motion.div
+            className="h-full bg-[var(--cyan)]"
+            initial={false}
+            animate={{ width: `${(draft.step / 4) * 100}%` }}
+            transition={{ duration: 0.4, ease: LUXURY_EASE }}
+          />
+        </div>
+
+        <ol className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {STEPS.map((st) => {
             const isCurrent = draft.step === st.num;
             const isPast = draft.step > st.num;
             return (
               <li key={st.num}>
-                <FramingCorners active={isCurrent}>
-                  <button
-                    type="button"
-                    disabled={!isPast && !isCurrent}
-                    aria-current={isCurrent ? "step" : undefined}
-                    onClick={() => {
-                      if (isPast) {
-                        setStepErrors({});
-                        updateDraft("step", st.num);
-                      }
-                    }}
-                    className={`flex min-h-[44px] w-full items-center justify-between border px-3 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] ${
-                      isCurrent
-                        ? "border-[var(--cyan)] bg-[var(--black)] text-[var(--white)]"
-                        : isPast
-                          ? "border-[var(--control-border)] bg-[var(--black)] text-[var(--cyan)] hover:border-[var(--cyan)] cursor-pointer"
-                          : "border-[var(--hairline)] bg-[var(--ink-2)] text-[var(--grey)] cursor-not-allowed"
-                    }`}
-                  >
-                    <span>
-                      {st.num}. {st.label}
+                <button
+                  type="button"
+                  disabled={!isPast && !isCurrent}
+                  aria-current={isCurrent ? "step" : undefined}
+                  onClick={() => {
+                    if (isPast) {
+                      setStepErrors({});
+                      updateDraft("step", st.num);
+                    }
+                  }}
+                  className={`flex min-h-[46px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                    isCurrent
+                      ? "border-[var(--cyan)] bg-[var(--black)] text-[var(--white)] shadow-[0_8px_20px_-14px_rgba(212,175,106,0.5)]"
+                      : isPast
+                        ? "cursor-pointer border-[var(--hairline)] bg-[var(--black)]/70 text-[var(--cyan)] hover:border-[var(--cyan)]"
+                        : "cursor-not-allowed border-transparent bg-[var(--black)]/35 text-[var(--muted-text)]"
+                  }`}
+                >
+                  <span className="truncate">
+                    <span className="mr-1.5 font-mono-meta text-[10px] opacity-80">
+                      0{st.num}
                     </span>
-                    {isPast && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-                  </button>
-                </FramingCorners>
+                    {st.label}
+                  </span>
+                  {isPast && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                </button>
               </li>
             );
           })}
@@ -558,7 +573,7 @@ export function BookingWizard({
       {(Object.keys(stepErrors).length > 0 || submitError) && (
         <div
           role="alert"
-          className="border-2 border-[var(--red)] bg-[var(--ink-2)] p-4 text-sm"
+          className="rounded-2xl border border-[var(--red)]/70 bg-[var(--ink-2)] p-5 text-sm"
         >
           <div className="flex items-start gap-2.5 text-[var(--red)] font-semibold">
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
@@ -601,15 +616,30 @@ export function BookingWizard({
         </div>
 
         {/* FRAME 1: SERVICE AND OCCASION */}
+        <AnimatePresence mode="wait">
         {draft.step === 1 && (
-          <div key="frame-1" className="vf-step-slide space-y-6 border border-[var(--hairline)] bg-[var(--ink-2)] p-5 sm:p-7">
-            <ShotCaption parts={["FRAME 1 OF 4", "SERVICE AND OCCASION"]} />
+          <motion.div
+            key="frame-1"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.35, ease: LUXURY_EASE }}
+            className="space-y-7 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 shadow-[var(--card-shadow)] sm:p-9"
+          >
+            <div className="border-b border-[var(--hairline)] pb-4">
+              <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
+                Step 01 &middot; Discipline &amp; Occasion
+              </p>
+              <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
+                What are we creating together?
+              </h2>
+            </div>
 
             <div>
-              <span className="block text-sm font-semibold text-[var(--white)]">
-                What do you need? <span className="text-[var(--red)]">*</span>
+              <span className="block text-xs font-medium uppercase tracking-[0.12em] text-[var(--white)]/90">
+                Choose a discipline <span className="text-[var(--cyan)]">*</span>
               </span>
-              <div className="mt-2 grid gap-3 sm:grid-cols-3">
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 {(
                   [
                     { k: "photography", label: "Photography", sub: "Events, portraits, products" },
@@ -635,16 +665,24 @@ export function BookingWizard({
                         }));
                         setStepErrors({});
                       }}
-                      className={`min-h-[68px] border-2 p-3.5 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] ${
+                      className={`group relative min-h-[84px] cursor-pointer rounded-2xl border p-4 text-left transition-[border-color,background-color,transform] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
                         selected
-                          ? "border-[var(--cyan)] bg-[var(--black)]"
-                          : "border-[var(--control-border)] bg-[var(--black)] hover:border-[var(--white)]"
+                          ? "border-[var(--cyan)] bg-[var(--black)] shadow-[0_12px_28px_-18px_rgba(212,175,106,0.55)]"
+                          : "border-[var(--hairline)] bg-[var(--black)]/60 hover:border-[var(--control-border)]"
                       }`}
                     >
-                      <p className="font-display text-base font-bold text-[var(--white)]">
-                        {item.label}
-                      </p>
-                      <p className="mt-0.5 text-xs text-[var(--grey)]">{item.sub}</p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-serif-display text-2xl font-medium text-[var(--white)]">
+                          {item.label}
+                        </p>
+                        <span
+                          className={`h-2 w-2 rounded-full transition-colors ${
+                            selected ? "bg-[var(--cyan)]" : "bg-[var(--hairline)]"
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <p className="mt-1 text-xs text-[var(--grey)]">{item.sub}</p>
                     </button>
                   );
                 })}
@@ -756,24 +794,33 @@ export function BookingWizard({
               </select>
             </FormField>
 
-            <div className="flex justify-end pt-2">
+            <div className="flex justify-end pt-3">
               <Button type="button" variant="primary" onClick={() => handleNext(1)}>
-                <span>Continue to {draft.kind === "design" ? "deadline" : "when and where"}</span>
+                <span>Continue to {draft.kind === "design" ? "deadline" : "when & where"}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* FRAME 2: WHEN AND WHERE / DEADLINE */}
         {draft.step === 2 && (
-          <div key="frame-2" className="vf-step-slide space-y-6 border border-[var(--hairline)] bg-[var(--ink-2)] p-5 sm:p-7">
-            <ShotCaption
-              parts={[
-                "FRAME 2 OF 4",
-                draft.kind === "design" ? "TARGET DEADLINE & FORMATS" : "WHEN AND WHERE",
-              ]}
-            />
+          <motion.div
+            key="frame-2"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.35, ease: LUXURY_EASE }}
+            className="space-y-7 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 shadow-[var(--card-shadow)] sm:p-9"
+          >
+            <div className="border-b border-[var(--hairline)] pb-4">
+              <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
+                Step 02 &middot; {draft.kind === "design" ? "Target Deadline & Formats" : "When & Where"}
+              </p>
+              <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
+                {draft.kind === "design" ? "When do you need final files?" : "Reserve your preferred date"}
+              </h2>
+            </div>
 
             {draft.kind === "design" ? (
               <>
@@ -942,7 +989,7 @@ export function BookingWizard({
               </>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
               <Button
                 type="button"
                 variant="secondary"
@@ -956,13 +1003,27 @@ export function BookingWizard({
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* FRAME 3: DETAILS */}
         {draft.step === 3 && (
-          <div key="frame-3" className="vf-step-slide space-y-6 border border-[var(--hairline)] bg-[var(--ink-2)] p-5 sm:p-7">
-            <ShotCaption parts={["FRAME 3 OF 4", "BRIEF AND REFERENCES"]} />
+          <motion.div
+            key="frame-3"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.35, ease: LUXURY_EASE }}
+            className="space-y-7 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 shadow-[var(--card-shadow)] sm:p-9"
+          >
+            <div className="border-b border-[var(--hairline)] pb-4">
+              <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
+                Step 03 &middot; Brief &amp; Visual References
+              </p>
+              <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
+                Share the vision for your day
+              </h2>
+            </div>
 
             <FormField
               id="booking-brief"
@@ -1073,7 +1134,7 @@ export function BookingWizard({
               </FormField>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
               <Button
                 type="button"
                 variant="secondary"
@@ -1087,13 +1148,27 @@ export function BookingWizard({
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* FRAME 4: CONTACT AND CONSENT */}
         {draft.step === 4 && (
-          <div key="frame-4" className="vf-step-slide space-y-6 border border-[var(--hairline)] bg-[var(--ink-2)] p-5 sm:p-7">
-            <ShotCaption parts={["FRAME 4 OF 4", "CONTACT AND CONSENT"]} />
+          <motion.div
+            key="frame-4"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.35, ease: LUXURY_EASE }}
+            className="space-y-7 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 shadow-[var(--card-shadow)] sm:p-9"
+          >
+            <div className="border-b border-[var(--hairline)] pb-4">
+              <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
+                Step 04 &middot; Contact &amp; Confirmation
+              </p>
+              <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
+                Where should we send your quote?
+              </h2>
+            </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
@@ -1184,7 +1259,7 @@ export function BookingWizard({
               </FormField>
             </div>
 
-            <div className="border border-[var(--hairline)] bg-[var(--black)] p-4 space-y-2">
+            <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--black)] p-5 space-y-2">
               <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--white)]">
                 <input
                   id="booking-consent"
@@ -1223,7 +1298,7 @@ export function BookingWizard({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
               <Button
                 type="button"
                 variant="secondary"
@@ -1237,8 +1312,9 @@ export function BookingWizard({
                 {submitting ? "Sending request..." : "Send booking request"}
               </Button>
             </div>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
       </form>
     </div>
   );

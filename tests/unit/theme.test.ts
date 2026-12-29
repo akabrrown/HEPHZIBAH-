@@ -21,22 +21,22 @@ function contrastRatio(hex1: string, hex2: string): number {
 
 describe("Theme System & Color Contrast Compliance (WCAG 2.1 AA / AAA)", () => {
   const DARK_THEME = {
-    background: "#0A0A0B",
-    surface: "#16171A",
-    textPrimary: "#FFFFFF",
-    textSecondary: "#9AA0A6",
-    cyan: "#00E5FF",
-    red: "#FF1F2E",
-    btnActionText: "#0A0A0B",
+    background: "#0B0A09",
+    surface: "#141311",
+    textPrimary: "#F7F4EE",
+    textSecondary: "#A8A298",
+    cyan: "#D4AF6A",
+    red: "#E04F4F",
+    btnActionText: "#0B0A09",
   };
 
   const LIGHT_THEME = {
-    background: "#F8F9FA",
+    background: "#FAF8F4",
     surface: "#FFFFFF",
-    textPrimary: "#0A0A0B",
-    textSecondary: "#4A5056",
-    cyan: "#007C8A",
-    red: "#E0101F",
+    textPrimary: "#141210",
+    textSecondary: "#57524B",
+    cyan: "#876424",
+    red: "#B91C1C",
     btnActionText: "#FFFFFF",
   };
 

@@ -1,12 +1,13 @@
 "use client";
 
-import { MessageCircle, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, MessageCircle, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { buildWhatsAppUrl } from "@/lib/dates";
+import { LUXURY_EASE, LUXURY_SPRINGS } from "@/components/motion/luxury-motion";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { ButtonLink } from "@/components/ui/button";
 import { SocialLinks } from "@/components/ui/social-links";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
@@ -40,13 +41,19 @@ export function SiteHeader({
 }) {
   const pathname = usePathname() || "/";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  // Close drawer on route change
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
 
-  // Lock body scroll and handle Escape key when mobile side nav is open
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     if (menuOpen) {
       document.body.style.overflow = "hidden";
@@ -58,9 +65,8 @@ export function SiteHeader({
         document.body.style.overflow = "";
         window.removeEventListener("keydown", handleKeyDown);
       };
-    } else {
-      document.body.style.overflow = "";
     }
+    document.body.style.overflow = "";
   }, [menuOpen]);
 
   const whatsappUrl = buildWhatsAppUrl(
@@ -69,17 +75,27 @@ export function SiteHeader({
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--black)]">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header
+      className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-colors duration-300 ${
+        scrolled
+          ? "border-[var(--hairline)] bg-[var(--header-bg)] shadow-[0_12px_36px_-20px_rgba(0,0,0,0.65)]"
+          : "border-transparent bg-[var(--black)]/85"
+      }`}
+    >
+      <div
+        className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 transition-[padding] duration-300 sm:px-6 lg:px-8 ${
+          scrolled ? "py-2.5" : "py-3.5 sm:py-4"
+        }`}
+      >
         <Link
           href="/"
           aria-label={businessName}
-          className="inline-flex min-h-[44px] items-center text-[var(--white)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)]"
+          className="inline-flex min-h-[44px] items-center text-[var(--white)] transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--black)]"
         >
           <BrandLogo variant="auto" size="md" priority />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex xl:gap-2">
           {NAV_LINKS.map((item) => {
             const active = isNavItemActive(pathname, item.href);
             return (
@@ -87,41 +103,52 @@ export function SiteHeader({
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`min-h-[44px] inline-flex items-center text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] ${
+                className={`relative inline-flex min-h-[44px] items-center px-3.5 text-[12px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
                   active
-                    ? "text-[var(--cyan)] underline decoration-2 underline-offset-4"
-                    : "text-[var(--white)] hover:text-[var(--cyan)]"
+                    ? "text-[var(--cyan)]"
+                    : "text-[var(--grey)] hover:text-[var(--white)]"
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="nav-active-underline"
+                    transition={LUXURY_SPRINGS.slider}
+                    className="absolute bottom-2 left-3.5 right-3.5 h-[1.5px] rounded-full bg-[var(--cyan)]"
+                  />
+                )}
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <ThemeToggle />
 
           <a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden min-h-[44px] items-center gap-1.5 rounded-[2px] border border-[var(--control-border)] px-3.5 text-sm font-medium text-[var(--white)] hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] transition-colors sm:inline-flex"
+            aria-label="WhatsApp studio desk"
+            className="hidden min-h-[44px] items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)]/70 px-4 text-xs font-medium uppercase tracking-[0.12em] text-[var(--white)] transition-colors duration-200 hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] sm:inline-flex"
           >
-            <MessageCircle className="h-4 w-4 text-[var(--cyan)]" aria-hidden="true" />
-            <span>WhatsApp</span>
+            <MessageCircle className="h-3.5 w-3.5 text-[var(--cyan)]" aria-hidden="true" />
+            <span className="hidden md:inline">WhatsApp</span>
           </a>
 
           {pathname !== "/book" && (
-            <ButtonLink
+            <Link
               href="/book"
-              variant={pathname === "/" || pathname === "/contact" ? "secondary" : "cyan"}
-              className="px-3 py-1.5 text-xs sm:px-5 sm:py-2.5 sm:text-sm"
               aria-label="Request a booking"
+              className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--cyan)] px-4 text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--btn-action-text)] transition-transform duration-200 hover:bg-[var(--cyan-hover)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--black)] sm:px-5"
             >
               <span className="sm:hidden">Book</span>
-              <span className="hidden sm:inline">Request a booking</span>
-            </ButtonLink>
+              <span className="hidden sm:inline">Reserve Date</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </Link>
           )}
 
           <button
@@ -137,151 +164,148 @@ export function SiteHeader({
         </div>
       </div>
 
-      {/* Activated Mobile Side Navigation Drawer */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" id="mobile-side-nav">
-          {/* Backdrop Scrim with dark blur */}
-          <div
-            className="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity"
-            onClick={() => setMenuOpen(false)}
-            aria-hidden="true"
-          />
+      {/* Luxury Obsidian Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {menuOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden" id="mobile-side-nav">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.28, ease: LUXURY_EASE }}
+              className="fixed inset-0 bg-black/75 backdrop-blur-md"
+              onClick={() => setMenuOpen(false)}
+              aria-hidden="true"
+            />
 
-          {/* Angled Electric Cyan Navigation Drawer */}
-          <aside
-            role="dialog"
-            aria-modal="true"
-            aria-label="Studio Navigation"
-            className="rh-menu-drawer rh-drawer-animated"
-          >
-            {/* Drawer Top Bar: Brand Logo, Studio Tag & High-Contrast Close Button */}
-            <div className="flex items-center justify-between border-b-2 border-black/15 bg-black/10 px-5 py-4 pl-8">
-              <Link
-                href="/"
-                onClick={() => setMenuOpen(false)}
-                aria-label={businessName}
-                className="inline-flex min-h-[44px] items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
-              >
-                <BrandLogo variant="light" size="sm" priority />
-              </Link>
-              <div className="flex items-center gap-2">
-                <span className="hidden sm:inline-block rounded bg-black/15 px-2 py-0.5 font-mono text-[10px] font-black tracking-widest text-black">
-                  STUDIO NAV
-                </span>
+            <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Studio Navigation"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.38, ease: LUXURY_EASE }}
+              className="fixed bottom-0 right-0 top-0 z-[1003] flex h-dvh w-full max-w-[390px] flex-col border-l border-[var(--hairline)] bg-[var(--black)] shadow-[-24px_0_60px_rgba(0,0,0,0.65)]"
+            >
+              <div className="flex items-center justify-between border-b border-[var(--hairline)] px-6 py-4">
+                <Link
+                  href="/"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label={businessName}
+                  className="inline-flex min-h-[44px] items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                >
+                  <BrandLogo variant="auto" size="sm" priority />
+                </Link>
                 <button
                   type="button"
                   aria-label="Close navigation menu"
                   onClick={() => setMenuOpen(false)}
-                  className="group flex h-10 w-10 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-black text-[#00E5FF] shadow-lg transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black cursor-pointer"
+                  className="group flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--ink-2)] text-[var(--white)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
                 >
-                  <X className="h-5 w-5 stroke-[2.5] text-[#00E5FF] transition-transform duration-200 group-hover:rotate-90" aria-hidden="true" />
+                  <X
+                    className="h-5 w-5 transition-transform duration-200 group-hover:rotate-90"
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
-            </div>
 
-            {/* Navigation Links Column with Archivo Typography */}
-            <nav className="flex-1 overflow-y-auto px-6 py-5 pl-8" aria-label="Mobile Navigation Drawer">
-              <ul className="space-y-1.5">
-                {NAV_LINKS.map((item, idx) => {
-                  const active = isNavItemActive(pathname, item.href);
-                  const num = String(idx + 1).padStart(2, "0");
-                  return (
-                    <li
-                      key={item.href}
-                      className="rh-link-stagger"
-                      style={{ animationDelay: `${idx * 35}ms` }}
-                    >
-                      <Link
-                        href={item.href}
-                        aria-current={active ? "page" : undefined}
-                        onClick={() => setMenuOpen(false)}
-                        className={`group flex min-h-[44px] items-center justify-between border-b border-black/15 py-2.5 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                          active ? "opacity-100" : "opacity-85 hover:opacity-100"
-                        }`}
+              <nav className="flex-1 overflow-y-auto px-6 py-6" aria-label="Mobile Navigation Drawer">
+                <ul className="divide-y divide-[var(--hairline)]">
+                  {NAV_LINKS.map((item, idx) => {
+                    const active = isNavItemActive(pathname, item.href);
+                    const num = String(idx + 1).padStart(2, "0");
+                    return (
+                      <motion.li
+                        key={item.href}
+                        initial={{ opacity: 0, x: 18 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          duration: 0.34,
+                          delay: 0.06 + idx * 0.04,
+                          ease: LUXURY_EASE,
+                        }}
                       >
-                        <div className="flex items-baseline gap-3">
-                          <span className="font-mono text-xs font-black tracking-widest text-black/80 group-hover:text-black">
-                            {num}
-                          </span>
-                          <span className="font-archivo font-black text-2xl uppercase tracking-wider text-black transition-transform group-hover:translate-x-1.5">
-                            {item.label}
-                          </span>
-                        </div>
-                        {active ? (
-                          <span className="rounded bg-black px-2 py-0.5 font-mono text-[10px] font-black uppercase tracking-widest text-[#00E5FF] shadow-sm">
-                            ACTIVE
-                          </span>
-                        ) : (
-                          <span className="font-mono text-xs font-bold text-black/65 transition-transform group-hover:translate-x-1 group-hover:text-black">
-                            &rarr;
-                          </span>
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })}
+                        <Link
+                          href={item.href}
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setMenuOpen(false)}
+                          className="group flex min-h-[54px] items-center justify-between py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                        >
+                          <div className="flex items-baseline gap-4">
+                            <span className="font-mono-meta text-[11px] tracking-[0.18em] text-[var(--cyan)]">
+                              {num}
+                            </span>
+                            <span
+                              className={`font-serif-display text-3xl font-medium tracking-[-0.015em] transition-transform duration-200 group-hover:translate-x-1.5 ${
+                                active
+                                  ? "italic text-[var(--cyan)]"
+                                  : "text-[var(--white)] group-hover:text-[var(--cyan)]"
+                              }`}
+                            >
+                              {item.label}
+                            </span>
+                          </div>
+                          <ArrowUpRight
+                            className={`h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                              active ? "text-[var(--cyan)]" : "text-[var(--grey)]"
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </motion.li>
+                    );
+                  })}
+                </ul>
 
-                <li
-                  className="rh-link-stagger pt-4"
-                  style={{ animationDelay: `${NAV_LINKS.length * 35}ms` }}
-                >
+                <div className="mt-6 space-y-3">
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setMenuOpen(false)}
-                    className="flex min-h-[44px] items-center justify-between rounded-[2px] border-2 border-black/30 bg-black/10 px-3.5 py-2.5 font-mono text-xs font-black uppercase tracking-wider text-black transition-colors hover:border-black hover:bg-black/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                    className="flex min-h-[48px] items-center justify-between rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] px-4 py-3 text-sm text-[var(--white)] transition-colors hover:border-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
                   >
-                    <span className="flex items-center gap-2">
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      <span>WhatsApp Studio Desk</span>
+                    <span className="flex items-center gap-2.5 font-medium">
+                      <MessageCircle className="h-4 w-4 text-[var(--cyan)]" aria-hidden="true" />
+                      WhatsApp Studio Desk
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-black/80">
-                      Mon&ndash;Sat &middot; Replies in 1 day
+                    <span className="font-mono-meta text-[11px] text-[var(--grey)]">
+                      Mon&ndash;Sat
                     </span>
                   </a>
-                </li>
 
-                <li
-                  className="rh-link-stagger pt-2"
-                  style={{ animationDelay: `${(NAV_LINKS.length + 1) * 35}ms` }}
-                >
-                  <div className="flex items-center justify-between rounded-[2px] border-2 border-black/30 bg-black/10 px-3.5 py-2">
-                    <span className="font-mono text-xs font-black uppercase tracking-wider text-black">
-                      THEME
+                  <div className="flex items-center justify-between rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] px-4 py-2.5">
+                    <span className="font-mono-meta text-xs uppercase tracking-[0.14em] text-[var(--grey)]">
+                      Appearance
                     </span>
-                    <ThemeToggle showLabel className="border-black/40 bg-black text-[#00E5FF] hover:bg-black/90 hover:text-white" />
+                    <ThemeToggle showLabel />
                   </div>
-                </li>
-              </ul>
-            </nav>
+                </div>
+              </nav>
 
-            {/* Bottom Dock: Action CTA & Socials */}
-            <div className="border-t-2 border-black/15 bg-black/10 p-5 pl-8 space-y-3.5">
-              {pathname !== "/book" && (
-                <Link
-                  href="/book"
-                  onClick={() => setMenuOpen(false)}
-                  className="inline-flex min-h-[50px] w-full items-center justify-center rounded-[2px] border-2 border-black bg-black px-6 py-3.5 font-archivo font-black text-sm uppercase tracking-wider !text-[#00E5FF] shadow-xl hover:bg-neutral-900 hover:!text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
-                >
-                  Request a booking
-                </Link>
-              )}
-
-              <div className="flex items-center justify-between pt-1">
-                <span className="font-mono text-xs font-black tracking-widest text-black">
-                  CONNECT
-                </span>
-                <SocialLinks instagramUrl={instagramUrl} tiktokUrl={tiktokUrl} />
+              <div className="border-t border-[var(--hairline)] bg-[var(--ink-2)]/70 px-6 py-5 space-y-4">
+                {pathname !== "/book" && (
+                  <Link
+                    href="/book"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[var(--cyan)] px-6 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--btn-action-text)] transition-colors hover:bg-[var(--cyan-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                  >
+                    <span>Request a booking</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                )}
+                <div className="flex items-center justify-between">
+                  <span className="font-mono-meta text-[11px] uppercase tracking-[0.16em] text-[var(--grey)]">
+                    Accra &middot; Ghana
+                  </span>
+                  <SocialLinks instagramUrl={instagramUrl} tiktokUrl={tiktokUrl} />
+                </div>
               </div>
-
-              <div className="text-center font-mono text-[10px] font-bold tracking-widest text-black/80 uppercase pt-1">
-                ACCRA · GHANA · HEPHZIBAH MEDIA
-              </div>
-            </div>
-          </aside>
-        </div>
-      )}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

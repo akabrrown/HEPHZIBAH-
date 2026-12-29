@@ -1,9 +1,11 @@
 "use client";
 
-import { LogOut, Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, LogOut, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { LUXURY_EASE, LUXURY_SPRINGS } from "@/components/motion/luxury-motion";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import type { AdminScope } from "@/lib/auth";
@@ -58,25 +60,25 @@ export function AdminShell({
   }
 
   return (
-    <div className="min-h-screen bg-[var(--black)] text-[var(--white)] flex flex-col">
-      <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--ink-2)]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <div className="flex min-h-screen flex-col bg-[var(--black)] text-[var(--white)]">
+      <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--header-bg)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
               href="/admin"
-              className="inline-flex min-h-[44px] items-center gap-2.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)]"
+              className="inline-flex min-h-[44px] items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
             >
               <BrandLogo variant="auto" size="sm" />
-              <span className="font-display text-sm font-extrabold uppercase tracking-wider text-[var(--white)] hidden sm:inline">
+              <span className="hidden rounded-full border border-[var(--hairline)] bg-[var(--ink-2)] px-2.5 py-0.5 font-mono-meta text-[10px] uppercase tracking-[0.18em] text-[var(--cyan)] sm:inline">
                 Desk
               </span>
             </Link>
-            <span className="hidden font-mono-meta text-xs text-[var(--grey)] md:inline">
-              · {displayName}
+            <span className="hidden font-mono-meta text-xs text-[var(--grey)] xl:inline">
+              &middot; {displayName}
             </span>
           </div>
 
-          <nav aria-label="Admin sections" className="hidden items-center gap-4 lg:flex">
+          <nav aria-label="Admin sections" className="hidden items-center gap-1 lg:flex">
             {visibleNav.map((item) => {
               const active =
                 item.href === "/admin"
@@ -87,13 +89,20 @@ export function AdminShell({
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`inline-flex min-h-[44px] items-center px-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] ${
+                  className={`relative inline-flex min-h-[44px] items-center px-3 text-xs font-medium uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
                     active
-                      ? "text-[var(--cyan)] underline decoration-2 underline-offset-4"
-                      : "text-[var(--white)] hover:text-[var(--cyan)]"
+                      ? "text-[var(--cyan)]"
+                      : "text-[var(--grey)] hover:text-[var(--white)]"
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="admin-nav-active"
+                      transition={LUXURY_SPRINGS.slider}
+                      className="absolute bottom-2 left-3 right-3 h-[1.5px] rounded-full bg-[var(--cyan)]"
+                    />
+                  )}
                 </Link>
               );
             })}
@@ -104,18 +113,19 @@ export function AdminShell({
             <Link
               href="/"
               target="_blank"
-              className="hidden min-h-[44px] items-center border border-[var(--control-border)] px-3 text-xs font-medium text-[var(--grey)] hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] sm:inline-flex"
+              className="hidden min-h-[44px] items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)]/70 px-3.5 text-xs font-medium text-[var(--grey)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] sm:inline-flex"
             >
-              Public site
+              <span>Site</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <button
               type="button"
               aria-label="Sign out"
               disabled={signingOut}
               onClick={handleSignOut}
-              className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--control-border)] px-3 text-xs font-medium text-[var(--white)] hover:border-[var(--red)] hover:text-[var(--red)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)]/70 px-3.5 text-xs font-medium text-[var(--white)] transition-colors hover:border-[var(--red)] hover:text-[var(--red)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{signingOut ? "Signing out..." : "Sign out"}</span>
             </button>
             <button
@@ -123,33 +133,52 @@ export function AdminShell({
               aria-expanded={navOpen}
               aria-label="Toggle admin menu"
               onClick={() => setNavOpen((v) => !v)}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[var(--control-border)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] lg:hidden cursor-pointer"
+              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--ink-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] lg:hidden"
             >
-              {navOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+              {navOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
             </button>
           </div>
         </div>
 
-        {navOpen && (
-          <nav aria-label="Mobile admin sections" className="border-t border-[var(--hairline)] px-4 py-3 lg:hidden">
-            <ul className="grid grid-cols-2 gap-1">
-              {visibleNav.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setNavOpen(false)}
-                    className="flex min-h-[44px] items-center px-2 text-sm font-medium text-[var(--white)] hover:text-[var(--cyan)]"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        <AnimatePresence>
+          {navOpen && (
+            <motion.nav
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.28, ease: LUXURY_EASE }}
+              aria-label="Mobile admin sections"
+              className="overflow-hidden border-t border-[var(--hairline)] bg-[var(--ink-2)] px-4 py-4 lg:hidden"
+            >
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {visibleNav.map((item) => {
+                  const active =
+                    item.href === "/admin"
+                      ? pathname === "/admin"
+                      : pathname.startsWith(item.href);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        onClick={() => setNavOpen(false)}
+                        className={`flex min-h-[44px] items-center justify-center rounded-xl border px-3 text-xs font-medium uppercase tracking-[0.12em] transition-colors ${
+                          active
+                            ? "border-[var(--cyan)] bg-[var(--black)] text-[var(--cyan)]"
+                            : "border-[var(--hairline)] bg-[var(--black)]/50 text-[var(--white)] hover:border-[var(--cyan)]"
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         {children}
       </main>
     </div>
