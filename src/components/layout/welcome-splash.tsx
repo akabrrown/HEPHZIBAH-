@@ -95,7 +95,7 @@ export function WelcomeSplash({ businessName }: { businessName: string }) {
             className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 sm:py-7 lg:px-10"
           >
             <span className="font-mono-meta text-[10px] uppercase tracking-[0.26em] text-[#D4AF6A] sm:text-xs">
-              Visual Studio &middot; Accra
+              Visual Studio, Accra
             </span>
             <button
               type="button"
@@ -143,7 +143,7 @@ export function WelcomeSplash({ businessName }: { businessName: string }) {
               transition={{ duration: 0.75, delay: 0.42, ease: LUXURY_EASE }}
               className="mt-4 max-w-lg font-serif-display text-lg italic leading-relaxed text-[#A8A298] sm:mt-5 sm:text-2xl"
             >
-              Every ceremony, film, and identity &mdash; framed to endure.
+              Every ceremony, film, and identity, framed to endure.
             </motion.p>
 
             {/* Actions */}

@@ -27,7 +27,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Hephzibah Media — Photography, Videography & Graphic Design in Ghana",
+    default: "Hephzibah Media, Photography, Videography & Graphic Design in Ghana",
     template: "%s | Hephzibah Media",
   },
   description:
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_GH",
     siteName: "Hephzibah Media",
-    title: "Hephzibah Media — Photography, Videography & Graphic Design",
+    title: "Hephzibah Media, Photography, Videography & Graphic Design",
     description:
       "Photography, videography and graphic design across Ghana. View client work and send a booking request.",
     images: ["/media/hephzibah-hero-bg.jpg"],

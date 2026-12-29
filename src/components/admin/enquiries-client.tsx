@@ -111,7 +111,7 @@ export function EnquiriesClient({ initialItems }: { initialItems: EnquiryRecord[
                   </h2>
                   <p className="font-mono-meta text-xs text-[var(--grey)]">
                     {item.email}
-                    {item.phone ? ` · ${item.phone}` : ""} · Received {formatAccraDateTime(item.created_at)} · Privacy v{item.privacy_version}
+                    {item.phone ? `, ${item.phone}` : ""}, Received {formatAccraDateTime(item.created_at)}, Privacy v{item.privacy_version}
                   </p>
                 </div>
                 <span className="font-mono-meta text-xs uppercase text-[var(--cyan)]">

@@ -124,7 +124,7 @@ export function AdminCalendarClient({
                       {b.client_name}
                     </Link>
                     <p className="text-xs text-[var(--grey)]">
-                      {b.service_name} · {b.venue_city ?? "—"}
+                      {b.service_name}, {b.venue_city ?? "-"}
                     </p>
                   </div>
                   <div className="text-right">
@@ -207,7 +207,7 @@ export function AdminCalendarClient({
                   <li key={range.id} className="flex items-center justify-between gap-2 py-2.5 text-sm">
                     <div>
                       <p className="font-mono-meta text-xs text-[var(--white)]">
-                        {formatDisplayDate(range.from_date)} &ndash;{" "}
+                        {formatDisplayDate(range.from_date)} -{" "}
                         {formatDisplayDate(range.to_date_inclusive)}
                       </p>
                       <p className="text-xs text-[var(--grey)]">{range.reason}</p>

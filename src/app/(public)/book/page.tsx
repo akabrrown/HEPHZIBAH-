@@ -49,7 +49,7 @@ export default async function BookPage() {
     <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:py-20">
       <header className="mb-10">
         <PageHeading
-          eyebrow="Studio Inquiry · Replies in 1 Working Day"
+          eyebrow="Studio Inquiry, Replies in 1 Working Day"
           title="Request a booking"
           description="Complete the four short steps below. We check crew availability and send an itemised Ghana Cedi quote within one working day."
         />

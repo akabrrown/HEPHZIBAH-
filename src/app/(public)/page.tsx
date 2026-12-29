@@ -12,7 +12,7 @@ import { getPublicPortfolioList, getPublicTestimonials } from "@/modules/portfol
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Hephzibah Media — Photography, Videography & Graphic Design",
+  title: "Hephzibah Media, Photography, Videography & Graphic Design",
   description:
     "Event and commercial photography, videography, and graphic design across Ghana. Judge the work and send a booking request in under three minutes.",
 };
@@ -30,7 +30,7 @@ const SERVICE_PANELS = [
       "Mixed venue lighting mastery",
       "Private client consent policy",
     ],
-    caption: "EVENT & PORTRAIT · ACCRA",
+    caption: "EVENT & PORTRAIT, ACCRA",
   },
   {
     kind: "videography" as const,
@@ -44,7 +44,7 @@ const SERVICE_PANELS = [
       "Graded highlight & full film cuts",
       "4K & social-ready exports",
     ],
-    caption: "CINEMA & AUDIO · 4K 24FPS",
+    caption: "CINEMA & AUDIO, 4K 24FPS",
   },
   {
     kind: "design" as const,
@@ -58,7 +58,7 @@ const SERVICE_PANELS = [
       "Campaign kits for web & WhatsApp",
       "Vector identity master files",
     ],
-    caption: "IDENTITY & PRINT · OSU",
+    caption: "IDENTITY & PRINT, OSU",
   },
 ];
 
@@ -105,7 +105,7 @@ export default async function HomePage() {
           <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-12">
             <div>
               <p className="font-mono-meta text-[11px] uppercase tracking-[0.22em] text-[var(--cyan)]">
-                Three Disciplines &middot; One Studio Desk
+                Three Disciplines, One Studio Desk
               </p>
               <h2 className="mt-2 font-serif-display text-3xl font-medium tracking-[-0.02em] text-[var(--white)] sm:text-5xl">
                 What we cover
@@ -209,7 +209,7 @@ export default async function HomePage() {
             <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-12">
               <div>
                 <p className="font-mono-meta text-[11px] uppercase tracking-[0.22em] text-[var(--cyan)]">
-                  Selected Archive &middot; Client-Consented
+                  Selected Archive, Client-Consented
                 </p>
                 <h2 className="mt-2 font-serif-display text-3xl font-medium tracking-[-0.02em] text-[var(--white)] sm:text-5xl">
                   Recent commissions
@@ -243,7 +243,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <p className="font-mono-meta text-[11px] uppercase tracking-[0.22em] text-[var(--cyan)]">
-              Booking Process &middot; {settings.min_lead_days}-Day Lead Time
+              Booking Process, {settings.min_lead_days}-Day Lead Time
             </p>
             <h2 className="mt-2 font-serif-display text-3xl font-medium tracking-[-0.02em] text-[var(--white)] sm:text-5xl">
               From inquiry to delivery

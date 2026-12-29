@@ -29,9 +29,9 @@ const DISCIPLINE_ICONS = {
 } as const;
 
 const DISCIPLINE_SPECS = {
-  photography: "Still Capture · Lens Optic",
-  videography: "Cinema · 4K 10-Bit Log",
-  design: "Identity · Print & Digital",
+  photography: "Still Capture, Lens Optic",
+  videography: "Cinema, 4K 10-Bit Log",
+  design: "Identity, Print & Digital",
 } as const;
 
 const DISCIPLINE_LOGOS = {
@@ -52,7 +52,7 @@ export default async function ServicesHubPage() {
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
       <div className="mb-12 max-w-3xl border-b border-[var(--hairline)] pb-10">
         <PageHeading
-          eyebrow="Three Disciplines · Accra & Beyond"
+          eyebrow="Three Disciplines, Accra & Beyond"
           title="Services"
           description="Whether you are coordinating a family ceremony, a memorial thanksgiving, a corporate conference, or a brand launch, start from your occasion or pick a studio discipline below."
         />
@@ -154,7 +154,7 @@ export default async function ServicesHubPage() {
       <section className="mt-16 border-t border-[var(--hairline)] pt-14">
         <Reveal>
           <p className="font-mono-meta text-[11px] uppercase tracking-[0.22em] text-[var(--cyan)]">
-            Occasions Covered &middot; Ghana-Wide
+            Occasions Covered, Ghana-Wide
           </p>
           <h2 className="mt-2 font-serif-display text-3xl font-medium text-[var(--white)] sm:text-4xl">
             Start by occasion
@@ -182,7 +182,7 @@ export default async function ServicesHubPage() {
                       {occ.name}
                     </span>
                     <span className="inline-flex items-center gap-1.5 font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--grey)] transition-colors group-hover:text-[var(--cyan)]">
-                      <span>{occ.applies_to.join(" · ")}</span>
+                      <span>{occ.applies_to.join(", ")}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                   </Link>

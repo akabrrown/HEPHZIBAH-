@@ -160,7 +160,7 @@ export function AdminSignInForm({
         </div>
 
         <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-5 font-mono-meta text-[11px] uppercase tracking-[0.18em] text-[#A8A298]">
-          <span>Accra &middot; Ghana</span>
+          <span>Accra, Ghana</span>
           <span>MFA Enforced</span>
         </div>
       </aside>
@@ -186,7 +186,7 @@ export function AdminSignInForm({
             <header className="space-y-2 border-b border-[var(--hairline)] pb-6">
               <div className="flex items-center justify-between gap-2">
                 <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
-                  {step === "password" ? "Step 01 · Credentials" : "Step 02 · Authenticator"}
+                  {step === "password" ? "Step 01, Credentials" : "Step 02, Authenticator"}
                 </p>
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--black)] text-[var(--cyan)]">
                   {step === "password" ? (

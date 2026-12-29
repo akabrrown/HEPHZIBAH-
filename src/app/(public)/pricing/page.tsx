@@ -28,9 +28,9 @@ export default async function PricingPage() {
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
       <div className="mb-12 max-w-3xl border-b border-[var(--hairline)] pb-10">
         <PageHeading
-          eyebrow="Transparent Rates · GHS"
+          eyebrow="Transparent Rates, GHS"
           title="Packages & Pricing"
-          description="Packages below show starting coverage in Ghana Cedis. Once you submit a booking request, we confirm an itemised quote for your exact hours, travel outside Accra, or extra deliverables — frozen while your quote is valid."
+          description="Packages below show starting coverage in Ghana Cedis. Once you submit a booking request, we confirm an itemised quote for your exact hours, travel outside Accra, or extra deliverables, frozen while your quote is valid."
         />
       </div>
 

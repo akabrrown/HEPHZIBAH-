@@ -241,7 +241,7 @@ export function TeamClient({
                       {isSelf ? " (You)" : ""}
                     </h2>
                     <p className="font-mono-meta text-xs text-[var(--grey)]">
-                      {member.email} · Added {formatAccraDateTime(member.created_at)}
+                      {member.email}, Added {formatAccraDateTime(member.created_at)}
                     </p>
                   </div>
                   <span
@@ -249,7 +249,7 @@ export function TeamClient({
                       member.is_active ? "text-[var(--cyan)]" : "text-[var(--red)]"
                     }`}
                   >
-                    {member.is_active ? "ACTIVE · MFA REQUIRED" : "DEACTIVATED"}
+                    {member.is_active ? "ACTIVE, MFA REQUIRED" : "DEACTIVATED"}
                   </span>
                 </div>
 

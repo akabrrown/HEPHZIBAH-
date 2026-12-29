@@ -74,7 +74,7 @@ export function AdminShell({
               </span>
             </Link>
             <span className="hidden font-mono-meta text-xs text-[var(--grey)] xl:inline">
-              &middot; {displayName}
+             , {displayName}
             </span>
           </div>
 

@@ -29,7 +29,7 @@ export default async function AdminSignInPage({
     await requireAdmin();
     redirect(returnTo);
   } catch (err) {
-    // redirect() throws a special NEXT_REDIRECT error — rethrow it cleanly
+    // redirect() throws a special NEXT_REDIRECT error, rethrow it cleanly
     if (err instanceof Error && err.message === "NEXT_REDIRECT") {
       throw err;
     }

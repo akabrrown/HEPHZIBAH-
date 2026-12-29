@@ -588,7 +588,7 @@ export function ContentManagerClient({
                 >
                   <div className="space-y-1">
                     <p className="font-mono-meta text-xs uppercase text-[var(--grey)]">
-                      {s.kind} · {s.slug} · {s.is_active ? "ACTIVE" : "HIDDEN"}
+                      {s.kind}, {s.slug}, {s.is_active ? "ACTIVE" : "HIDDEN"}
                     </p>
                     <h2 className="font-display text-lg font-bold">{s.name}</h2>
                     <p className="text-xs text-[var(--grey)]">{s.summary}</p>
@@ -782,16 +782,16 @@ export function ContentManagerClient({
                 >
                   <div className="space-y-1">
                     <p className="font-mono-meta text-xs uppercase text-[var(--grey)]">
-                      {p.service_name ?? p.service_kind} · {p.is_active ? "ACTIVE" : "HIDDEN"}
-                      {p.is_featured ? " · FEATURED" : ""}
+                      {p.service_name ?? p.service_kind}, {p.is_active ? "ACTIVE" : "HIDDEN"}
+                      {p.is_featured ? ", FEATURED" : ""}
                     </p>
                     <h2 className="font-display text-lg font-bold">
-                      {p.name} — {formatGhsFromMinor(p.price_minor)}
+                      {p.name}, {formatGhsFromMinor(p.price_minor)}
                     </h2>
                     {p.summary && <p className="text-xs text-[var(--grey)]">{p.summary}</p>}
                     <p className="text-xs text-[var(--grey)]">
                       {(p.deliverables ?? []).length} deliverable lines
-                      {p.duration_hours ? ` · ${p.duration_hours} hrs` : ""}
+                      {p.duration_hours ? `, ${p.duration_hours} hrs` : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -991,12 +991,12 @@ export function ContentManagerClient({
                 >
                   <div className="space-y-1 max-w-xl">
                     <p className="font-mono-meta text-xs uppercase text-[var(--grey)]">
-                      {t.status} · CONSENT: {t.consent_to_publish ? "YES" : "NO"}
+                      {t.status}, CONSENT: {t.consent_to_publish ? "YES" : "NO"}
                     </p>
                     <p className="text-sm text-[var(--white)]">“{t.quote}”</p>
                     <p className="text-xs text-[var(--grey)]">
                       {t.author_name}
-                      {t.author_context ? ` — ${t.author_context}` : ""}
+                      {t.author_context ? `, ${t.author_context}` : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -1164,7 +1164,7 @@ export function ContentManagerClient({
                 >
                   <div className="space-y-1 max-w-xl">
                     <p className="font-mono-meta text-xs uppercase text-[var(--grey)]">
-                      ORDER {f.sort_order} · {f.is_published ? "PUBLISHED" : "DRAFT"}
+                      ORDER {f.sort_order}, {f.is_published ? "PUBLISHED" : "DRAFT"}
                     </p>
                     <h2 className="font-display text-base font-bold">{f.question}</h2>
                     <p className="text-xs text-[var(--grey)]">{f.answer}</p>

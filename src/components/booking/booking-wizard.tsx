@@ -518,7 +518,7 @@ export function BookingWizard({
             Step 0{draft.step} of 04
           </p>
           <p className="text-xs text-[var(--grey)]">
-            Request only &mdash; no payment required today.
+            Request only, no payment required today.
           </p>
         </div>
 
@@ -628,7 +628,7 @@ export function BookingWizard({
           >
             <div className="border-b border-[var(--hairline)] pb-4">
               <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
-                Step 01 &middot; Discipline &amp; Occasion
+                Step 01, Discipline &amp; Occasion
               </p>
               <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
                 What are we creating together?
@@ -784,10 +784,10 @@ export function BookingWizard({
                 value={draft.packageId}
                 onChange={(e) => updateDraft("packageId", e.target.value)}
               >
-                <option value="">Not sure yet — prepare a custom quote</option>
+                <option value="">Not sure yet, prepare a custom quote</option>
                 {filteredPackages.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} — {formatGhsFromMinor(p.price_minor, p.currency)}
+                    {p.name}, {formatGhsFromMinor(p.price_minor, p.currency)}
                     {p.duration_hours ? ` (${p.duration_hours} hrs)` : ""}
                   </option>
                 ))}
@@ -815,7 +815,7 @@ export function BookingWizard({
           >
             <div className="border-b border-[var(--hairline)] pb-4">
               <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
-                Step 02 &middot; {draft.kind === "design" ? "Target Deadline & Formats" : "When & Where"}
+                Step 02, {draft.kind === "design" ? "Target Deadline & Formats" : "When & Where"}
               </p>
               <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
                 {draft.kind === "design" ? "When do you need final files?" : "Reserve your preferred date"}
@@ -1018,7 +1018,7 @@ export function BookingWizard({
           >
             <div className="border-b border-[var(--hairline)] pb-4">
               <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
-                Step 03 &middot; Brief &amp; Visual References
+                Step 03, Brief &amp; Visual References
               </p>
               <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
                 Share the vision for your day
@@ -1163,7 +1163,7 @@ export function BookingWizard({
           >
             <div className="border-b border-[var(--hairline)] pb-4">
               <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
-                Step 04 &middot; Contact &amp; Confirmation
+                Step 04, Contact &amp; Confirmation
               </p>
               <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
                 Where should we send your quote?

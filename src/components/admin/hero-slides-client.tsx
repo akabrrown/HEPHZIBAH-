@@ -55,7 +55,7 @@ function deriveAltFromFilename(filename: string): string {
     .replace(/\s+/g, " ")
     .trim();
   if (stem.length >= 3) {
-    return `${stem} — Hephzibah Media photography and film showcase`;
+    return `${stem}, Hephzibah Media photography and film showcase`;
   }
   return "Hephzibah Media hero showcase photograph";
 }
@@ -622,7 +622,7 @@ export function HeroSlidesClient({ initialSlides }: { initialSlides: HeroSlide[]
                 className={INPUT_CLASSES}
                 value={manualEyebrowLeft}
                 onChange={(e) => setManualEyebrowLeft(e.target.value)}
-                placeholder="PHOTOGRAPHY · FILM · DESIGN"
+                placeholder="PHOTOGRAPHY, FILM, DESIGN"
               />
             </FormField>
             <FormField label="Top-right location tag (optional)" id="hero-eb-r">
@@ -875,7 +875,7 @@ export function HeroSlidesClient({ initialSlides }: { initialSlides: HeroSlide[]
                             className={INPUT_CLASSES}
                             value={editEyebrowLeft}
                             onChange={(e) => setEditEyebrowLeft(e.target.value)}
-                            placeholder="PHOTOGRAPHY · FILM · DESIGN"
+                            placeholder="PHOTOGRAPHY, FILM, DESIGN"
                           />
                         </FormField>
                         <FormField label="Top-right tag (optional)" id={`edit-ebr-${slide.id}`}>

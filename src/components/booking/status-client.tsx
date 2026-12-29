@@ -190,13 +190,13 @@ export function ClientBookingStatusClient({
           {booking.headline}
         </h1>
         <p className="text-sm text-[var(--grey)]">
-          For {booking.client_name} ·{" "}
+          For {booking.client_name} ,{" "}
           {booking.event_date
             ? `Event date: ${formatDisplayDate(booking.event_date)}`
             : booking.deadline
               ? `Deadline: ${formatDisplayDate(booking.deadline)}`
               : ""}
-          {booking.venue_city ? ` · ${booking.venue_city}` : ""}
+          {booking.venue_city ? `, ${booking.venue_city}` : ""}
         </p>
       </header>
 
@@ -278,7 +278,7 @@ export function ClientBookingStatusClient({
             <div className="relative border-2 border-[var(--cyan)] bg-[var(--ink-2)] p-6 sm:p-8 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] pb-4">
                 <span className="font-mono text-xs font-black uppercase tracking-widest text-[var(--cyan)]">
-                  DELIVERABLES READY · SECURE CLIENT DOWNLOAD
+                  DELIVERABLES READY, SECURE CLIENT DOWNLOAD
                 </span>
                 <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--grey)]">
                   REF: {booking.reference}
@@ -508,7 +508,7 @@ export function ClientBookingStatusClient({
                   <p>Your deposit is recorded and your crew schedule is locked.</p>
                   {booking.starts_at && booking.ends_at && (
                     <p className="font-mono-meta text-xs text-[var(--cyan)] pt-1">
-                      WINDOW: {formatAccraDateTime(booking.starts_at)} – {formatAccraDateTime(booking.ends_at)}
+                      WINDOW: {formatAccraDateTime(booking.starts_at)} - {formatAccraDateTime(booking.ends_at)}
                     </p>
                   )}
                   {booking.venue_text && (

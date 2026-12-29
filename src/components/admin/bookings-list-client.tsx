@@ -18,7 +18,7 @@ const STATUS_BADGES: Record<string, { label: string; marker: string }> = {
   confirmed: { label: "Confirmed", marker: "■" },
   completed: { label: "Completed", marker: "✓" },
   declined: { label: "Declined", marker: "×" },
-  cancelled: { label: "Cancelled", marker: "—" },
+  cancelled: { label: "Cancelled", marker: "-" },
   expired: { label: "Expired", marker: "⌛" },
 };
 
@@ -251,7 +251,7 @@ export function BookingsListClient({
               </thead>
               <tbody className="divide-y divide-[var(--hairline)]">
                 {rows.map((b) => {
-                  const badge = STATUS_BADGES[b.status] ?? { label: b.status, marker: "•" };
+                  const badge = STATUS_BADGES[b.status] ?? { label: b.status, marker: "-" };
                   return (
                     <tr
                       key={b.id}
@@ -276,7 +276,7 @@ export function BookingsListClient({
                       <td className="px-4 py-2.5 font-mono-meta text-xs">
                         {formatDisplayDate(b.event_date ?? b.deadline)}
                       </td>
-                      <td className="px-4 py-2.5 text-[var(--grey)]">{b.venue_city ?? "—"}</td>
+                      <td className="px-4 py-2.5 text-[var(--grey)]">{b.venue_city ?? "-"}</td>
                     </tr>
                   );
                 })}
@@ -287,7 +287,7 @@ export function BookingsListClient({
           {/* Mobile card collapse (360px ready) */}
           <div className="space-y-3 md:hidden">
             {rows.map((b) => {
-              const badge = STATUS_BADGES[b.status] ?? { label: b.status, marker: "•" };
+              const badge = STATUS_BADGES[b.status] ?? { label: b.status, marker: "-" };
               return (
                 <Link
                   key={b.id}
@@ -304,7 +304,7 @@ export function BookingsListClient({
                   </div>
                   <p className="font-display text-base font-bold">{b.client_name}</p>
                   <p className="text-xs text-[var(--grey)]">
-                    {b.service_name ?? b.kind} · {formatDisplayDate(b.event_date ?? b.deadline)}
+                    {b.service_name ?? b.kind}, {formatDisplayDate(b.event_date ?? b.deadline)}
                   </p>
                 </Link>
               );

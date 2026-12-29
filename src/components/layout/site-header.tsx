@@ -271,7 +271,7 @@ export function SiteHeader({
                       WhatsApp Studio Desk
                     </span>
                     <span className="font-mono-meta text-[11px] text-[var(--grey)]">
-                      Mon&ndash;Sat
+                      Mon-Sat
                     </span>
                   </a>
 
@@ -297,7 +297,7 @@ export function SiteHeader({
                 )}
                 <div className="flex items-center justify-between">
                   <span className="font-mono-meta text-[11px] uppercase tracking-[0.16em] text-[var(--grey)]">
-                    Accra &middot; Ghana
+                    Accra, Ghana
                   </span>
                   <SocialLinks instagramUrl={instagramUrl} tiktokUrl={tiktokUrl} />
                 </div>

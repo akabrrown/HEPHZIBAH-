@@ -35,7 +35,7 @@ export interface HeroSlideshowProps {
 
 export function HeroSlideshow({
   slides,
-  defaultEyebrowLeft = "PHOTOGRAPHY · FILM · DESIGN",
+  defaultEyebrowLeft = "PHOTOGRAPHY, FILM, DESIGN",
   defaultEyebrowRight = "",
   defaultHeadline = "Discover stories\nmade to last.",
   defaultSubcopy = "We capture celebrations, build visual identities and create films that feel unmistakably yours.",

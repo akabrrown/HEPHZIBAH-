@@ -29,7 +29,7 @@ export async function generateMetadata({
   if (!item) return { title: "Portfolio item not found" };
   return {
     title: item.title,
-    description: item.summary ?? `${item.title} — ${item.kind} commission by Hephzibah Media.`,
+    description: item.summary ?? `${item.title}, ${item.kind} commission by Hephzibah Media.`,
   };
 }
 

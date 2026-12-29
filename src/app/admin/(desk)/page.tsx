@@ -62,7 +62,7 @@ export default async function AdminDashboardPage() {
                           {b.client_name}
                         </p>
                         <p className="text-xs text-[var(--grey)] capitalize">
-                          {b.kind} · {formatDisplayDate(b.event_date ?? b.deadline)}
+                          {b.kind}, {formatDisplayDate(b.event_date ?? b.deadline)}
                         </p>
                       </div>
                       <span className="font-mono-meta text-xs text-[var(--grey)]">
@@ -223,7 +223,7 @@ export default async function AdminDashboardPage() {
                       <span className="font-mono-meta text-xs uppercase text-[var(--red)] mr-2">
                         {e.status}
                       </span>
-                      {e.template} &rarr; {e.to_email}
+                      {e.template} to {e.to_email}
                     </p>
                     {e.last_error && (
                       <p className="text-xs text-[var(--grey)]">{e.last_error}</p>

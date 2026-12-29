@@ -36,7 +36,7 @@ export function BrandLogo({
       <div className={`inline-flex items-center shrink-0 ${className}`}>
         <Image
           src="/media/logo-dark-mode.png"
-          alt="Hephzibah Media — Capturing Glory"
+          alt="Hephzibah Media, Capturing Glory"
           width={width}
           height={height}
           priority={priority}
@@ -44,7 +44,7 @@ export function BrandLogo({
         />
         <Image
           src="/media/logo-light-mode.png"
-          alt="Hephzibah Media — Capturing Glory"
+          alt="Hephzibah Media, Capturing Glory"
           width={width}
           height={height}
           priority={priority}
@@ -65,7 +65,7 @@ export function BrandLogo({
     <div className={`inline-flex items-center shrink-0 ${className}`}>
       <Image
         src={src}
-        alt="Hephzibah Media — Capturing Glory"
+        alt="Hephzibah Media, Capturing Glory"
         width={width}
         height={height}
         priority={priority}

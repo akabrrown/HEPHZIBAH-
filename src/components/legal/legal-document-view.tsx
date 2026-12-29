@@ -89,8 +89,8 @@ export function LegalDocumentView({
           <ul className="mt-3 space-y-1.5 text-xs font-mono-meta text-[var(--grey)]">
             {history.map((h) => (
               <li key={h.id}>
-                v{h.version} · {formatDisplayDate(h.effective_at)}
-                {h.summary_of_changes ? ` — ${h.summary_of_changes}` : ""}
+                v{h.version}, {formatDisplayDate(h.effective_at)}
+                {h.summary_of_changes ? `, ${h.summary_of_changes}` : ""}
               </li>
             ))}
           </ul>

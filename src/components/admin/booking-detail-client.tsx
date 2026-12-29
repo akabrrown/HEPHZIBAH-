@@ -498,13 +498,13 @@ export function BookingDetailClient({
             <ShotCaption parts={[booking.reference, `STATUS: ${booking.status}`, booking.kind]} />
           </div>
           <h1 className="mt-1 font-display text-3xl font-extrabold">
-            {booking.client_name} — {booking.service_name ?? booking.kind}
+            {booking.client_name}, {booking.service_name ?? booking.kind}
           </h1>
           <p className="mt-1 text-sm text-[var(--grey)]">
             {booking.event_date
               ? `Event date: ${formatDisplayDate(booking.event_date)} (${booking.time_of_day ?? "unsure"})`
               : `Design deadline: ${formatDisplayDate(booking.deadline)}`}
-            {booking.venue_city ? ` · ${booking.venue_city}` : ""}
+            {booking.venue_city ? `, ${booking.venue_city}` : ""}
             {booking.venue_text ? ` (${booking.venue_text})` : ""}
           </p>
         </div>
@@ -554,16 +554,16 @@ export function BookingDetailClient({
               <dt className="text-[var(--grey)]">Preferred contact</dt>
               <dd className="capitalize">{booking.preferred_contact}</dd>
               <dt className="text-[var(--grey)]">Occasion</dt>
-              <dd>{booking.occasion_name ?? booking.occasion_other ?? "—"}</dd>
+              <dd>{booking.occasion_name ?? booking.occasion_other ?? "-"}</dd>
               <dt className="text-[var(--grey)]">Package chosen</dt>
               <dd>{booking.package_name ?? "Not sure yet"}</dd>
               <dt className="text-[var(--grey)]">Budget band</dt>
-              <dd>{booking.budget_band ?? "—"}</dd>
+              <dd>{booking.budget_band ?? "-"}</dd>
               <dt className="text-[var(--grey)]">Guests</dt>
-              <dd>{booking.guest_count ?? "—"}</dd>
+              <dd>{booking.guest_count ?? "-"}</dd>
               <dt className="text-[var(--grey)]">Consent</dt>
               <dd>
-                Privacy {booking.privacy_version} · Terms {booking.terms_version}
+                Privacy {booking.privacy_version}, Terms {booking.terms_version}
               </dd>
             </dl>
             {booking.reference_links.length > 0 && (
@@ -597,7 +597,7 @@ export function BookingDetailClient({
                     className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-[var(--white)] ring-2 ring-[var(--white)]/20"
                   />
                   <p className="font-mono-meta text-[var(--grey)]">
-                    {formatAccraDateTime(ev.created_at)} · {ev.actor_type}
+                    {formatAccraDateTime(ev.created_at)}, {ev.actor_type}
                     {ev.actor_name ? ` (${ev.actor_name})` : ""}
                   </p>
                   <p className="font-semibold text-[var(--white)]">
@@ -633,7 +633,7 @@ export function BookingDetailClient({
                     Deposit required:{" "}
                     {formatGhsFromMinor((acceptedQuote ?? sentQuote ?? expiredQuote)!.deposit_minor)}
                     {(acceptedQuote ?? sentQuote ?? expiredQuote)!.valid_until
-                      ? ` · Valid until ${formatDisplayDate((acceptedQuote ?? sentQuote ?? expiredQuote)!.valid_until)}`
+                      ? `, Valid until ${formatDisplayDate((acceptedQuote ?? sentQuote ?? expiredQuote)!.valid_until)}`
                       : ""}
                   </p>
                 </div>
@@ -863,7 +863,7 @@ export function BookingDetailClient({
                   <li key={p.id} className="flex flex-wrap justify-between gap-2 py-2.5 text-xs">
                     <div>
                       <span className="font-mono-meta uppercase text-[var(--white)]">
-                        {p.is_refund ? "REFUND" : "PAYMENT"} · {p.method}
+                        {p.is_refund ? "REFUND" : "PAYMENT"}, {p.method}
                       </span>
                       {p.provider_reference && (
                         <span className="ml-2 text-[var(--grey)]">Ref: {p.provider_reference}</span>

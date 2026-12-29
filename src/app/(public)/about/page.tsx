@@ -25,7 +25,7 @@ export default async function AboutPage() {
             description="Prepared before the day begins, quiet while it unfolds. Event photography, multi-camera videography, and graphic design across Ghana."
           />
           <p className="text-base leading-relaxed text-[var(--grey)] pt-2">
-            {settings.business_name} is a Ghanaian visual studio built around three linked crafts: event and commercial photography, multi-camera videography, and graphic design. We handle occasions where dates are fixed and emotion runs high — weddings, traditional marriages, outdoorings, and memorials — alongside corporate conferences and brand launches.
+            {settings.business_name} is a Ghanaian visual studio built around three linked crafts: event and commercial photography, multi-camera videography, and graphic design. We handle occasions where dates are fixed and emotion runs high, weddings, traditional marriages, outdoorings, and memorials, alongside corporate conferences and brand launches.
           </p>
         </div>
 

@@ -489,7 +489,7 @@ export function SettingsClient({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono-meta text-xs">
                   <span className="text-[var(--cyan)]">
-                    /{doc.slug} · v{doc.version}
+                    /{doc.slug}, v{doc.version}
                   </span>
                   <span className="text-[var(--grey)]">
                     Effective {formatAccraDateTime(doc.effective_at)}

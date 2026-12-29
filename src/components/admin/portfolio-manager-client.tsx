@@ -381,7 +381,7 @@ export function PortfolioListClient({
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 font-mono-meta text-[11px] uppercase tracking-wider">
                       <span className="text-[var(--grey)]">
-                        {item.kind} · {item.media_count ?? 0} MEDIA
+                        {item.kind}, {item.media_count ?? 0} MEDIA
                       </span>
                       <span
                         className={
@@ -391,15 +391,15 @@ export function PortfolioListClient({
                         }
                       >
                         {item.status}
-                        {item.is_featured ? " · FEATURED" : ""}
+                        {item.is_featured ? ", FEATURED" : ""}
                       </span>
                     </div>
                     <h2 className="font-display text-lg font-bold leading-snug text-[var(--white)]">
                       {item.title}
                     </h2>
                     <p className="text-xs text-[var(--grey)]">
-                      {item.occasion_name ?? "General"} ·{" "}
-                      {item.shot_on ? formatDisplayDate(item.shot_on) : "Undated"} · Consent:{" "}
+                      {item.occasion_name ?? "General"} ,{" "}
+                      {item.shot_on ? formatDisplayDate(item.shot_on) : "Undated"}, Consent:{" "}
                       {item.client_consent_to_publish ? "Yes" : "Pending"}
                     </p>
                   </div>
@@ -1350,7 +1350,7 @@ export function PortfolioDetailClient({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2 font-mono-meta text-xs uppercase">
                           <span className="text-[var(--grey)]">
-                            #{idx + 1} · {asset.type === "video_embed" ? asset.video_provider : "IMAGE"}
+                            #{idx + 1}, {asset.type === "video_embed" ? asset.video_provider : "IMAGE"}
                           </span>
                           {asset.is_cover && (
                             <span className="border border-[var(--cyan)] px-2 py-0.5 text-[var(--cyan)]">
