@@ -37,8 +37,8 @@ export function HeroSlideshow({
   slides,
   defaultEyebrowLeft = "PHOTOGRAPHY, FILM, DESIGN",
   defaultEyebrowRight = "",
-  defaultHeadline = "Discover stories\nmade to last.",
-  defaultSubcopy = "We capture celebrations, build visual identities and create films that feel unmistakably yours.",
+  defaultHeadline = "Stories from Accra,\nshot with care.",
+  defaultSubcopy = "Photography, videography, and graphic design for weddings, events, and brands across Ghana.",
   compactPreview = false,
 }: HeroSlideshowProps) {
   const effectiveSlides = slides.length > 0 ? slides : [FALLBACK_SLIDE];

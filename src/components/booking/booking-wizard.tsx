@@ -518,7 +518,7 @@ export function BookingWizard({
             Step 0{draft.step} of 04
           </p>
           <p className="text-xs text-[var(--grey)]">
-            Request only, no payment required today.
+            No payment is needed to send a request.
           </p>
         </div>
 
@@ -631,7 +631,7 @@ export function BookingWizard({
                 Step 01, Discipline &amp; Occasion
               </p>
               <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
-                What are we creating together?
+                What do you need?
               </h2>
             </div>
 
@@ -1021,7 +1021,7 @@ export function BookingWizard({
                 Step 03, Brief &amp; Visual References
               </p>
               <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
-                Share the vision for your day
+                Tell us about your event or project
               </h2>
             </div>
 

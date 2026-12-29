@@ -27,7 +27,7 @@ const SERVICE_PANELS = [
     tagline: "Weddings, traditional ceremonies, funerals, corporate gatherings, and portraits.",
     deliverables: [
       "Colour-graded digital gallery",
-      "Mixed venue lighting mastery",
+      "Clean lighting in any venue",
       "Private client consent policy",
     ],
     caption: "EVENT & PORTRAIT, ACCRA",
@@ -65,23 +65,23 @@ const SERVICE_PANELS = [
 const HOW_IT_WORKS = [
   {
     step: "01",
-    title: "Send a structured request",
-    body: "Pick the service, check open dates on our calendar, and share your brief or reference links.",
+    title: "Send your date and brief",
+    body: "Pick a service, check open dates on our calendar, and share a few notes or reference links.",
   },
   {
     step: "02",
-    title: "Receive an itemised quote",
-    body: "We review crew schedule and reply within one working day with exact GHS pricing and deliverables.",
+    title: "Get your quote",
+    body: "We check crew availability and reply within one working day with exact GHS pricing.",
   },
   {
     step: "03",
-    title: "Accept & place deposit",
-    body: "Approve your quote online from your private link and pay via Mobile Money or bank transfer.",
+    title: "Confirm with a deposit",
+    body: "Approve your quote from your private link and pay the deposit by Mobile Money or bank transfer.",
   },
   {
     step: "04",
-    title: "Coverage & clean delivery",
-    body: "Once your deposit is recorded, your date is locked and we deliver on the promised timeline.",
+    title: "Shoot day and delivery",
+    body: "Once your deposit is recorded, your date is locked and we deliver on the agreed schedule.",
   },
 ];
 

@@ -22,10 +22,10 @@ export default async function AboutPage() {
           <PageHeading
             title="About"
             ghostTitle="ABOUT"
-            description="Prepared before the day begins, quiet while it unfolds. Event photography, multi-camera videography, and graphic design across Ghana."
+            description="We show up early, stay out of the way, and deliver on time. Event photography, videography, and graphic design across Ghana."
           />
           <p className="text-base leading-relaxed text-[var(--grey)] pt-2">
-            {settings.business_name} is a Ghanaian visual studio built around three linked crafts: event and commercial photography, multi-camera videography, and graphic design. We handle occasions where dates are fixed and emotion runs high, weddings, traditional marriages, outdoorings, and memorials, alongside corporate conferences and brand launches.
+            {settings.business_name} is an Accra studio covering photography, videography, and graphic design. We work on weddings, traditional marriages, outdoorings, funerals, corporate conferences, and brand launches across Ghana.
           </p>
         </div>
 
@@ -48,27 +48,27 @@ export default async function AboutPage() {
       </header>
 
       <section className="grid gap-6 md:grid-cols-3 border-t border-[var(--hairline)] pt-10">
-        <div className="group border border-[var(--hairline)] bg-[var(--ink-2)] p-6 space-y-2 hm-card-interactive">
-          <h2 className="font-display text-lg font-bold text-[var(--white)] group-hover:text-[var(--cyan)] transition-colors">How the crew works</h2>
+        <div className="group rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 space-y-2 hm-card-interactive">
+          <h2 className="font-serif-display text-2xl font-medium text-[var(--white)] group-hover:text-[var(--cyan)] transition-colors">How the crew works</h2>
           <p className="text-sm leading-relaxed text-[var(--grey)]">
-            We run one confirmed shoot per time window so your ceremony never shares attention with a second booking across town.
+            We book one shoot per time slot so your event never competes with another job across town.
           </p>
         </div>
-        <div className="group border border-[var(--hairline)] bg-[var(--ink-2)] p-6 space-y-2 hm-card-interactive">
-          <h2 className="font-display text-lg font-bold text-[var(--white)] group-hover:text-[var(--cyan)] transition-colors">Equipment philosophy</h2>
+        <div className="group rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 space-y-2 hm-card-interactive">
+          <h2 className="font-serif-display text-2xl font-medium text-[var(--white)] group-hover:text-[var(--cyan)] transition-colors">Gear and backups</h2>
           <p className="text-sm leading-relaxed text-[var(--grey)]">
-            Dual-card mirrorless bodies, dedicated lapel audio capture, and redundant local backups from the night of the shoot.
+            Dual-card cameras, dedicated lapel audio, and local backups made the same night after every shoot.
           </p>
         </div>
-        <div className="group border border-[var(--hairline)] bg-[var(--ink-2)] p-6 space-y-2 hm-card-interactive">
-          <h2 className="font-display text-lg font-bold text-[var(--white)] group-hover:text-[var(--cyan)] transition-colors">Respect for privacy</h2>
+        <div className="group rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 space-y-2 hm-card-interactive">
+          <h2 className="font-serif-display text-2xl font-medium text-[var(--white)] group-hover:text-[var(--cyan)] transition-colors">Client privacy</h2>
           <p className="text-sm leading-relaxed text-[var(--grey)]">
-            Client images are never uploaded publicly without explicit permission. Private ceremonies stay private.
+            We never post client photos or videos without permission. Private ceremonies stay private.
           </p>
         </div>
       </section>
 
-      <section className="border border-[var(--hairline)] bg-[var(--ink-2)] p-6 flex flex-wrap items-center justify-between gap-4 hm-card-interactive">
+      <section className="rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 flex flex-wrap items-center justify-between gap-4 hm-card-interactive">
         <div>
           <h2 className="font-display text-xl font-bold">Ready to share your brief?</h2>
           <p className="mt-1 text-sm text-[var(--grey)]">

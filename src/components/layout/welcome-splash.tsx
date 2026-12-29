@@ -143,7 +143,7 @@ export function WelcomeSplash({ businessName }: { businessName: string }) {
               transition={{ duration: 0.75, delay: 0.42, ease: LUXURY_EASE }}
               className="mt-4 max-w-lg font-serif-display text-lg italic leading-relaxed text-[#A8A298] sm:mt-5 sm:text-2xl"
             >
-              Every ceremony, film, and identity, framed to endure.
+              Photography, videography, and graphic design from our studio in Accra.
             </motion.p>
 
             {/* Actions */}

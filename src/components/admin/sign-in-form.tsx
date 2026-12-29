@@ -151,7 +151,7 @@ export function AdminSignInForm({
             Private Studio Desk
           </p>
           <h2 className="font-serif-display text-4xl font-medium leading-[1.06] tracking-[-0.02em] text-[#F7F4EE] xl:text-5xl">
-            Manage commissions, quotes, and galleries with quiet precision.
+            Review booking requests, send quotes, and update studio galleries.
           </h2>
           <div className="h-[1px] w-16 bg-[#D4AF6A]/70" aria-hidden="true" />
           <p className="max-w-sm text-sm leading-relaxed text-[#A8A298]">

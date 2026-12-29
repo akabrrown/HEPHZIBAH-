@@ -33,7 +33,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
           <Reveal className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-center lg:px-8 lg:py-16">
             <div className="max-w-xl">
               <h2 className="font-serif-display text-3xl font-medium tracking-[-0.02em] text-[var(--white)] sm:text-4xl lg:text-5xl">
-                Have a date in mind? Let&rsquo;s craft something timeless.
+                Planning an event or project? Send us your date.
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -72,7 +72,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
               <BrandLogo variant="auto" size="lg" />
             </Link>
             <p className="max-w-md text-sm leading-relaxed text-[var(--grey)]">
-              Photography, cinema, and brand design from Accra. Clear packages, verified availability, and personal replies within one working day.
+              Photography, videography, and graphic design in Accra. Send your date or brief and we will reply within one working day.
             </p>
             {settings.address_text && (
               <p className="flex items-start gap-2 text-xs text-[var(--grey)]">
