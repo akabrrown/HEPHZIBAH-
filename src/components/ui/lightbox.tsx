@@ -9,6 +9,8 @@ import {
 } from "@/lib/media";
 import type { MediaAsset } from "@/modules/portfolio/schema";
 
+const PAGE_SIZE = 36;
+
 export function PortfolioGalleryClient({
   assets,
   title,
@@ -16,6 +18,7 @@ export function PortfolioGalleryClient({
   assets: MediaAsset[];
   title: string;
 }) {
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [playingVideos, setPlayingVideos] = useState<Record<string, boolean>>({});
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -49,11 +52,20 @@ export function PortfolioGalleryClient({
   }, [lightboxIndex, assets.length]);
 
   const activeAsset = lightboxIndex !== null ? assets[lightboxIndex] : null;
+  const visibleAssets = assets.slice(0, visibleCount);
+  const remaining = Math.max(0, assets.length - visibleAssets.length);
 
   return (
     <>
-      <div className="space-y-8">
-        {assets.map((asset, idx) => {
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--grey)]">
+        <p className="font-mono-meta uppercase tracking-[0.14em]">
+          Showing {visibleAssets.length} of {assets.length} {assets.length === 1 ? "photo" : "photos"}
+        </p>
+        <p>Click any photo to view full screen</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        {visibleAssets.map((asset, idx) => {
           const width = asset.width ?? 1600;
           const height = asset.height ?? 1000;
 
@@ -64,7 +76,7 @@ export function PortfolioGalleryClient({
             const externalUrl = getVideoExternalUrl(asset.video_provider, asset.video_id);
 
             return (
-              <figure key={asset.id} className="border border-[var(--hairline)] bg-[var(--ink-2)] p-3">
+              <figure key={asset.id} className="col-span-full overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-3">
                 <div
                   className="relative w-full overflow-hidden bg-[var(--black)]"
                   style={{ aspectRatio: `${width} / ${height}` }}
@@ -119,35 +131,54 @@ export function PortfolioGalleryClient({
             );
           }
 
-          const imageUrl = resolveImageUrl(asset.cloudinary_public_id, { width: 1600 });
+          const imageUrl = resolveImageUrl(asset.cloudinary_public_id, { width: 1200 });
           return (
-            <figure key={asset.id} className="border border-[var(--hairline)] bg-[var(--ink-2)] p-3">
+            <figure
+              key={asset.id}
+              className="group overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-[var(--cyan)]/50"
+            >
               <button
                 type="button"
                 onClick={() => setLightboxIndex(idx)}
                 aria-label={`Open image ${idx + 1} of ${assets.length} in full screen`}
-                className="block w-full cursor-zoom-in overflow-hidden bg-[var(--black)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)]"
-                style={{ aspectRatio: `${width} / ${height}` }}
+                className="block w-full cursor-zoom-in overflow-hidden bg-[var(--black)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                style={{ aspectRatio: "4 / 3" }}
               >
                 <img
                   src={imageUrl}
                   alt={asset.alt_text ?? title}
                   width={width}
                   height={height}
-                  loading={idx === 0 ? "eager" : "lazy"}
-                  className="h-full w-full object-cover"
+                  loading={idx < 6 ? "eager" : "lazy"}
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                 />
               </button>
-              <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono-meta text-xs text-[var(--grey)]">
-                <span>{asset.caption ?? asset.alt_text}</span>
-                <span>
-                  FRAME {String(idx + 1).padStart(2, "0")} / {String(assets.length).padStart(2, "0")}
-                </span>
-              </figcaption>
             </figure>
           );
         })}
       </div>
+
+      {remaining > 0 && (
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => Math.min(assets.length, prev + PAGE_SIZE))}
+            className="font-ui inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-full bg-[var(--cyan)] px-8 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--btn-action-text)] transition-colors hover:bg-[var(--cyan-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+          >
+            Load more photos ({Math.min(PAGE_SIZE, remaining)} of {remaining} left)
+          </button>
+          {remaining > PAGE_SIZE && (
+            <button
+              type="button"
+              onClick={() => setVisibleCount(assets.length)}
+              className="font-ui inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-full border border-[var(--control-border)] px-6 text-xs font-medium uppercase tracking-[0.14em] text-[var(--white)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+            >
+              Show all {assets.length}
+            </button>
+          )}
+        </div>
+      )}
 
       {activeAsset && lightboxIndex !== null && (
         <div
