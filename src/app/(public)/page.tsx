@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Layers } from "lucide-react";
-import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { DisciplineAccordion, type DisciplinePanelData } from "@/components/home/discipline-accordion";
 import { FeaturedRingCarousel } from "@/components/home/featured-ring-carousel";
 import { HeroSlideshow } from "@/components/home/hero-slideshow";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/luxury-motion";
+import { resolveImageUrl } from "@/lib/media";
 import { getPublicSiteSettings } from "@/modules/catalog/service";
 import { getPublicHeroSlides } from "@/modules/hero-slides/service";
 import { getPublicFeaturedRingFrames, getPublicTestimonials } from "@/modules/portfolio/service";
@@ -98,112 +99,41 @@ export default async function HomePage() {
     getPublicHeroSlides(),
   ]);
 
+  const photoBackdrop = ringFrames[0]
+    ? resolveImageUrl(ringFrames[0].cloudinary_public_id, { width: 1200 })
+    : "/media/hero-wedding-landscape.jpg";
+  const videoBackdrop = ringFrames[3]
+    ? resolveImageUrl(ringFrames[3].cloudinary_public_id, { width: 1200 })
+    : "/media/hephzibah-hero-bg.jpg";
+
+  const disciplinePanels: DisciplinePanelData[] = SERVICE_PANELS.map((panel) => ({
+    kind: panel.kind,
+    index: panel.index,
+    title: panel.title,
+    tagline: panel.tagline,
+    deliverables: panel.deliverables,
+    logoSrc: panel.logoSrc,
+    logoAlt: panel.logoAlt,
+    backdropSrc:
+      panel.kind === "photography"
+        ? photoBackdrop
+        : panel.kind === "videography"
+          ? videoBackdrop
+          : null,
+    backdropAlt:
+      panel.kind === "photography"
+        ? (ringFrames[0]?.alt_text || "Hephzibah Photography wedding and event portrait")
+        : panel.kind === "videography"
+          ? (ringFrames[3]?.alt_text || "Hephzibah Videography stage and film production")
+          : "Hephzibah Graphic Design studio showcase",
+  }));
+
   return (
     <div>
       <HeroSlideshow slides={heroSlides} />
 
-      {/* Three disciplines as editorial monograph cards */}
-      <section className="border-t border-[var(--hairline)] bg-[var(--black)] py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-12">
-            <div>
-              <p className="font-mono-meta text-[11px] uppercase tracking-[0.22em] text-[var(--cyan)]">
-                Three Disciplines, One Studio Desk
-              </p>
-              <h2 className="mt-2 font-serif-display text-3xl font-medium tracking-[-0.02em] text-[var(--white)] sm:text-5xl">
-                What we cover
-              </h2>
-            </div>
-            <Link
-              href="/services"
-              className="group inline-flex min-h-[44px] items-center gap-1.5 font-mono-meta text-xs uppercase tracking-[0.16em] text-[var(--cyan)] transition-colors hover:text-[var(--cyan-hover)]"
-            >
-              <span>Browse by occasion</span>
-              <ArrowUpRight
-                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-          </Reveal>
-
-          <StaggerGroup className="grid gap-6 md:grid-cols-3 lg:gap-8">
-            {SERVICE_PANELS.map((panel) => (
-              <StaggerItem key={panel.kind}>
-                <article className="group h-full overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[var(--cyan)]/50 hover:shadow-[var(--card-shadow)]">
-                  <Link
-                    href={`/services/${panel.kind}`}
-                    className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
-                  >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--hairline)] bg-[#080808]">
-                      <span className="absolute right-4 top-3.5 z-10 font-mono-meta text-[11px] tracking-[0.2em] text-[#D4AF6A]/85">
-                        {panel.index}
-                      </span>
-                      {panel.logoSrc ? (
-                        <Image
-                          src={panel.logoSrc}
-                          alt={panel.logoAlt}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 33vw"
-                          className="object-contain p-5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] sm:p-7"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full select-none flex-col items-center justify-center p-6 text-center text-[#F7F4EE] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">
-                          <div className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-full border border-[#D4AF6A]/35 bg-[#D4AF6A]/10 text-[#D4AF6A]">
-                            <Layers className="h-5 w-5" aria-hidden="true" />
-                          </div>
-                          <p className="font-serif-display text-3xl leading-none tracking-tight text-[#F7F4EE]">
-                            Hephzibah
-                          </p>
-                          <div className="mt-2 flex items-center gap-2.5">
-                            <span className="h-[1px] w-7 bg-[#D4AF6A]" aria-hidden="true" />
-                            <span className="font-serif-display text-base italic tracking-wide text-[#F7F4EE]/90">
-                              Graphic Design
-                            </span>
-                            <span className="h-[1px] w-7 bg-[#D4AF6A]" aria-hidden="true" />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-                      <div>
-                        <p className="font-mono-meta text-[10px] uppercase tracking-[0.2em] text-[var(--muted-text)]">
-                          {panel.caption}
-                        </p>
-                        <h3 className="mt-2 font-serif-display text-3xl font-medium text-[var(--white)] transition-colors duration-200 group-hover:text-[var(--cyan)]">
-                          {panel.title}
-                        </h3>
-                        <p className="mt-2.5 text-sm leading-relaxed text-[var(--grey)]">
-                          {panel.tagline}
-                        </p>
-                        <ul className="mt-5 space-y-2 border-t border-[var(--hairline)] pt-5 text-xs text-[var(--grey)]">
-                          {panel.deliverables.map((item) => (
-                            <li key={item} className="flex items-center gap-2.5">
-                              <span
-                                className="h-1 w-1 shrink-0 rounded-full bg-[var(--cyan)]"
-                                aria-hidden="true"
-                              />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <span className="mt-7 inline-flex items-center gap-1.5 font-mono-meta text-[11px] uppercase tracking-[0.16em] text-[var(--cyan)]">
-                        <span>Explore {panel.title}</span>
-                        <ArrowUpRight
-                          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                          aria-hidden="true"
-                        />
-                      </span>
-                    </div>
-                  </Link>
-                </article>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
-        </div>
-      </section>
+      {/* Three disciplines as expanding 3-panel cinema accordion */}
+      <DisciplineAccordion panels={disciplinePanels} />
 
       {/* Featured portfolio 3D cylindrical ring */}
       {ringFrames.length > 0 && <FeaturedRingCarousel frames={ringFrames} />}
