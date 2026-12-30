@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, MessageCircle, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, MessageCircle, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -12,12 +12,49 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 import { SocialLinks } from "@/components/ui/social-links";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
-const NAV_LINKS = [
+interface NavLinkItem {
+  href: string;
+  label: string;
+  hint?: string;
+}
+
+type DesktopNavItem =
+  | { type: "link"; href: string; label: string }
+  | { type: "group"; id: string; label: string; children: NavLinkItem[] };
+
+const DESKTOP_NAV: DesktopNavItem[] = [
+  { type: "link", href: "/", label: "Home" },
+  {
+    type: "group",
+    id: "work",
+    label: "Work",
+    children: [
+      { href: "/portfolio", label: "Portfolio", hint: "Photography, films and design" },
+      { href: "/services", label: "Services", hint: "Disciplines and event coverage" },
+      { href: "/pricing", label: "Pricing", hint: "GHS packages and custom quotes" },
+    ],
+  },
+  {
+    type: "group",
+    id: "studio",
+    label: "Studio",
+    children: [
+      { href: "/about", label: "About", hint: "Our Accra crew and workflow" },
+      { href: "/testimonials", label: "Client Stories", hint: "Verified client reviews" },
+      { href: "/faq", label: "FAQ", hint: "Dates, deposits and delivery" },
+    ],
+  },
+  { type: "link", href: "/client-access", label: "Client Access" },
+  { type: "link", href: "/contact", label: "Contact" },
+];
+
+const NAV_LINKS: NavLinkItem[] = [
   { href: "/", label: "Home" },
-  { href: "/services", label: "Services" },
   { href: "/portfolio", label: "Portfolio" },
+  { href: "/services", label: "Services" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
+  { href: "/testimonials", label: "Client Stories" },
   { href: "/client-access", label: "Client Access" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
@@ -43,13 +80,34 @@ export function SiteHeader({
 }) {
   const pathname = usePathname() || "/";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   useFocusTrap(drawerRef, menuOpen);
 
   useEffect(() => {
     setMenuOpen(false);
+    setOpenGroup(null);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!openGroup) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenGroup(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenGroup(null);
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openGroup]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -99,29 +157,110 @@ export function SiteHeader({
           <BrandLogo variant="auto" size="md" priority />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex xl:gap-2">
-          {NAV_LINKS.map((item) => {
-            const active = isNavItemActive(pathname, item.href);
+        <nav ref={navRef} aria-label="Primary" className="hidden items-center gap-1 lg:flex xl:gap-2">
+          {DESKTOP_NAV.map((item) => {
+            if (item.type === "link") {
+              const active = isNavItemActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`font-ui relative inline-flex min-h-[44px] items-center px-3.5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                    active
+                      ? "text-[var(--cyan)]"
+                      : "text-[var(--grey)] hover:text-[var(--white)]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-underline"
+                      transition={LUXURY_SPRINGS.slider}
+                      className="absolute bottom-2 left-3.5 right-3.5 h-[1.5px] rounded-full bg-[var(--cyan)]"
+                    />
+                  )}
+                </Link>
+              );
+            }
+
+            const groupActive = item.children.some((c) => isNavItemActive(pathname, c.href));
+            const isOpen = openGroup === item.id;
+
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`font-ui relative inline-flex min-h-[44px] items-center px-3.5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
-                  active
-                    ? "text-[var(--cyan)]"
-                    : "text-[var(--grey)] hover:text-[var(--white)]"
-                }`}
+              <div
+                key={item.id}
+                className="relative"
+                onMouseEnter={() => setOpenGroup(item.id)}
+                onMouseLeave={() => setOpenGroup((prev) => (prev === item.id ? null : prev))}
               >
-                <span>{item.label}</span>
-                {active && (
-                  <motion.span
-                    layoutId="nav-active-underline"
-                    transition={LUXURY_SPRINGS.slider}
-                    className="absolute bottom-2 left-3.5 right-3.5 h-[1.5px] rounded-full bg-[var(--cyan)]"
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-haspopup="true"
+                  onClick={() => setOpenGroup((prev) => (prev === item.id ? null : item.id))}
+                  className={`font-ui relative inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 px-3.5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                    groupActive || isOpen
+                      ? "text-[var(--cyan)]"
+                      : "text-[var(--grey)] hover:text-[var(--white)]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                    aria-hidden="true"
                   />
-                )}
-              </Link>
+                  {groupActive && (
+                    <motion.span
+                      layoutId="nav-active-underline"
+                      transition={LUXURY_SPRINGS.slider}
+                      className="absolute bottom-2 left-3.5 right-3.5 h-[1.5px] rounded-full bg-[var(--cyan)]"
+                    />
+                  )}
+                </button>
+
+                <AnimatePresence>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 6 }}
+                      transition={{ duration: 0.18, ease: LUXURY_EASE }}
+                      className="absolute left-0 top-full z-50 pt-2"
+                    >
+                      <div className="w-64 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-2 shadow-[var(--card-shadow)]">
+                        {item.children.map((child) => {
+                          const childActive = isNavItemActive(pathname, child.href);
+                          return (
+                            <Link
+                              key={child.href}
+                              href={child.href}
+                              aria-current={childActive ? "page" : undefined}
+                              onClick={() => setOpenGroup(null)}
+                              className={`flex min-h-[44px] flex-col justify-center rounded-xl px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                                childActive
+                                  ? "bg-[var(--cyan)]/12 text-[var(--cyan)]"
+                                  : "text-[var(--white)] hover:bg-[var(--ink-3)] hover:text-[var(--cyan)]"
+                              }`}
+                            >
+                              <span className="font-ui text-xs font-semibold uppercase tracking-[0.12em]">
+                                {child.label}
+                              </span>
+                              {child.hint && (
+                                <span className="mt-0.5 text-[11px] text-[var(--grey)]">
+                                  {child.hint}
+                                </span>
+                              )}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             );
           })}
         </nav>
