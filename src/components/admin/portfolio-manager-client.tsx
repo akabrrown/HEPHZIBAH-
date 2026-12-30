@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, DownloadCloud, Film, ImagePlus, Plus, Star, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Camera, Check, DownloadCloud, Film, ImagePlus, Layers, Plus, Star, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -26,6 +26,79 @@ const LOCAL_STUDIO_ASSETS = [
   { id: "local/design-identity-cover", label: "Brand identity cover", width: 1600, height: 1000 },
   { id: "local/memorial-tribute-cover", label: "Memorial tribute cover", width: 1600, height: 1000 },
 ];
+
+const DISCIPLINE_FORM_CONFIG: Record<
+  ServiceKind,
+  {
+    label: string;
+    createHeading: string;
+    titlePlaceholder: string;
+    slugPlaceholder: string;
+    dateLabel: string;
+    locationLabel: string;
+    locationPlaceholder: string;
+    summaryLabel: string;
+    summaryPlaceholder: string;
+    imageHeading: string;
+    imageButtonLabel: string;
+    altPlaceholder: string;
+    captionPlaceholder: string;
+    showVideoForm: boolean;
+    videoFirst: boolean;
+  }
+> = {
+  photography: {
+    label: "Photography",
+    createHeading: "New photography collection (starts as draft)",
+    titlePlaceholder: "e.g. Mensah-Osei Traditional Engagement, East Legon",
+    slugPlaceholder: "mensah-osei-engagement",
+    dateLabel: "Shot date",
+    locationLabel: "Venue / Location",
+    locationPlaceholder: "e.g. Kempinski Hotel, Accra",
+    summaryLabel: "Session story",
+    summaryPlaceholder: "Brief story of the event, lighting approach, and gallery highlights.",
+    imageHeading: "Add photo frame",
+    imageButtonLabel: "Add photo frame",
+    altPlaceholder: "Describe the subject, setting, and lighting",
+    captionPlaceholder: "e.g. Processional in woven kente",
+    showVideoForm: false,
+    videoFirst: false,
+  },
+  videography: {
+    label: "Videography",
+    createHeading: "New videography film (starts as draft)",
+    titlePlaceholder: "e.g. Kofi Mensah Live Acoustic Session, Labone",
+    slugPlaceholder: "kofi-mensah-acoustic-session",
+    dateLabel: "Shoot date",
+    locationLabel: "Shoot location",
+    locationPlaceholder: "e.g. Labone Courtyard, Accra",
+    summaryLabel: "Film concept & production notes",
+    summaryPlaceholder: "Camera setup, audio capture, edit pacing, and film deliverables.",
+    imageHeading: "Add film still / behind-the-scenes frame",
+    imageButtonLabel: "Add still frame",
+    altPlaceholder: "Describe the film still or behind-the-scenes frame",
+    captionPlaceholder: "e.g. 4K cinema camera setup on stage",
+    showVideoForm: true,
+    videoFirst: true,
+  },
+  design: {
+    label: "Graphic Design",
+    createHeading: "New graphic design project (starts as draft)",
+    titlePlaceholder: "e.g. Gold Coast Roasters Brand Identity & Packaging",
+    slugPlaceholder: "gold-coast-roasters-identity",
+    dateLabel: "Completed / launch date",
+    locationLabel: "Client / Brand",
+    locationPlaceholder: "e.g. Gold Coast Roasters, Osu",
+    summaryLabel: "Design brief & deliverables",
+    summaryPlaceholder: "Brand direction, typography, print specs, and campaign deliverables.",
+    imageHeading: "Add design artwork / mockup",
+    imageButtonLabel: "Add design artwork",
+    altPlaceholder: "Describe the design layout, logo, or packaging mockup",
+    captionPlaceholder: "e.g. Primary logo lockup on packaging mockup",
+    showVideoForm: false,
+    videoFirst: false,
+  },
+};
 
 function slugifyTitle(value: string): string {
   return value
@@ -376,31 +449,57 @@ export function PortfolioListClient({
         </form>
       )}
 
-      {showCreate && (
+      {showCreate && (() => {
+        const cfg = DISCIPLINE_FORM_CONFIG[kind];
+        const kindOccasions = occasions.filter((occ) => occ.applies_to.includes(kind));
+        return (
         <form
           onSubmit={handleCreateDraft}
           noValidate
-          className="space-y-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6"
+          className="space-y-5 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6"
         >
-          <h2 className="font-display text-lg font-bold">New portfolio item (starts as draft)</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-bold">{cfg.createHeading}</h2>
+            <div className="inline-flex flex-wrap gap-1.5" role="group" aria-label="Select discipline">
+              {(
+                [
+                  { id: "photography", label: "Photography", icon: Camera },
+                  { id: "videography", label: "Videography", icon: Film },
+                  { id: "design", label: "Graphic Design", icon: Layers },
+                ] as const
+              ).map((tab) => {
+                const Icon = tab.icon;
+                const active = kind === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setKind(tab.id);
+                      if (
+                        occasionId &&
+                        !occasions.some((o) => o.id === occasionId && o.applies_to.includes(tab.id))
+                      ) {
+                        setOccasionId("");
+                      }
+                    }}
+                    className={`font-ui inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-4 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors ${
+                      active
+                        ? "border-[var(--cyan)] bg-[var(--cyan)] text-[var(--btn-action-text)]"
+                        : "border-[var(--hairline)] bg-[var(--black)]/40 text-[var(--grey)] hover:border-[var(--cyan)] hover:text-[var(--white)]"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <FormField label="Service kind" id="new-pf-kind" required>
-              <select
-                id="new-pf-kind"
-                className={SELECT_CLASSES}
-                value={kind}
-                onChange={(e) => setKind(e.target.value as ServiceKind)}
-              >
-                {serviceKindValues.map((k) => (
-                  <option key={k} value={k}>
-                    {k.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-
-            <FormField label="Occasion (optional)" id="new-pf-occasion">
+            <FormField label="Occasion" id="new-pf-occasion">
               <select
                 id="new-pf-occasion"
                 className={SELECT_CLASSES}
@@ -408,7 +507,7 @@ export function PortfolioListClient({
                 onChange={(e) => setOccasionId(e.target.value)}
               >
                 <option value="">None / general</option>
-                {occasions.map((occ) => (
+                {kindOccasions.map((occ) => (
                   <option key={occ.id} value={occ.id}>
                     {occ.name}
                   </option>
@@ -432,7 +531,7 @@ export function PortfolioListClient({
                     setSlug(slugifyTitle(val));
                   }
                 }}
-                placeholder="e.g. Mensah-Osei Traditional Engagement, East Legon"
+                placeholder={cfg.titlePlaceholder}
               />
             </FormField>
 
@@ -452,11 +551,11 @@ export function PortfolioListClient({
                   setSlugTouched(true);
                   setSlug(e.target.value);
                 }}
-                placeholder="mensah-osei-engagement"
+                placeholder={cfg.slugPlaceholder}
               />
             </FormField>
 
-            <FormField label="Shot date (optional)" id="new-pf-date">
+            <FormField label={cfg.dateLabel} id="new-pf-date">
               <input
                 id="new-pf-date"
                 type="date"
@@ -466,26 +565,26 @@ export function PortfolioListClient({
               />
             </FormField>
 
-            <FormField label="Location" id="new-pf-location">
+            <FormField label={cfg.locationLabel} id="new-pf-location">
               <input
                 id="new-pf-location"
                 type="text"
                 className={INPUT_CLASSES}
                 value={locationText}
                 onChange={(e) => setLocationText(e.target.value)}
-                placeholder="Accra / Kumasi / Takoradi"
+                placeholder={cfg.locationPlaceholder}
               />
             </FormField>
           </div>
 
-          <FormField label="Editorial summary" id="new-pf-summary">
+          <FormField label={cfg.summaryLabel} id="new-pf-summary">
             <textarea
               id="new-pf-summary"
               rows={3}
               className={TEXTAREA_CLASSES}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              placeholder="Brief story of the commission, lighting approach, and final deliverables."
+              placeholder={cfg.summaryPlaceholder}
             />
           </FormField>
 
@@ -530,7 +629,8 @@ export function PortfolioListClient({
             </Button>
           </div>
         </form>
-      )}
+        );
+      })()}
 
       <div className="flex flex-wrap gap-2">
         {(["all", ...serviceKindValues] as const).map((k) => {
@@ -1117,11 +1217,20 @@ export function PortfolioDetailClient({
               id="edit-pf-kind"
               className={SELECT_CLASSES}
               value={kind}
-              onChange={(e) => setKind(e.target.value as ServiceKind)}
+              onChange={(e) => {
+                const nextKind = e.target.value as ServiceKind;
+                setKind(nextKind);
+                if (
+                  occasionId &&
+                  !occasions.some((o) => o.id === occasionId && o.applies_to.includes(nextKind))
+                ) {
+                  setOccasionId("");
+                }
+              }}
             >
               {serviceKindValues.map((k) => (
                 <option key={k} value={k}>
-                  {k.toUpperCase()}
+                  {DISCIPLINE_FORM_CONFIG[k].label}
                 </option>
               ))}
             </select>
@@ -1135,11 +1244,13 @@ export function PortfolioDetailClient({
               onChange={(e) => setOccasionId(e.target.value)}
             >
               <option value="">None / general</option>
-              {occasions.map((occ) => (
-                <option key={occ.id} value={occ.id}>
-                  {occ.name}
-                </option>
-              ))}
+              {occasions
+                .filter((occ) => occ.applies_to.includes(kind))
+                .map((occ) => (
+                  <option key={occ.id} value={occ.id}>
+                    {occ.name}
+                  </option>
+                ))}
             </select>
           </FormField>
 
@@ -1150,6 +1261,7 @@ export function PortfolioDetailClient({
               className={INPUT_CLASSES}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              placeholder={DISCIPLINE_FORM_CONFIG[kind].titlePlaceholder}
             />
           </FormField>
 
@@ -1160,10 +1272,11 @@ export function PortfolioDetailClient({
               className={`${INPUT_CLASSES} font-mono-meta`}
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
+              placeholder={DISCIPLINE_FORM_CONFIG[kind].slugPlaceholder}
             />
           </FormField>
 
-          <FormField label="Shot date" id="edit-pf-shot">
+          <FormField label={DISCIPLINE_FORM_CONFIG[kind].dateLabel} id="edit-pf-shot">
             <input
               id="edit-pf-shot"
               type="date"
@@ -1173,13 +1286,14 @@ export function PortfolioDetailClient({
             />
           </FormField>
 
-          <FormField label="Location" id="edit-pf-loc">
+          <FormField label={DISCIPLINE_FORM_CONFIG[kind].locationLabel} id="edit-pf-loc">
             <input
               id="edit-pf-loc"
               type="text"
               className={INPUT_CLASSES}
               value={locationText}
               onChange={(e) => setLocationText(e.target.value)}
+              placeholder={DISCIPLINE_FORM_CONFIG[kind].locationPlaceholder}
             />
           </FormField>
 
@@ -1208,13 +1322,14 @@ export function PortfolioDetailClient({
           </div>
         </div>
 
-        <FormField label="Editorial summary" id="edit-pf-summary">
+        <FormField label={DISCIPLINE_FORM_CONFIG[kind].summaryLabel} id="edit-pf-summary">
           <textarea
             id="edit-pf-summary"
             rows={3}
             className={TEXTAREA_CLASSES}
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
+            placeholder={DISCIPLINE_FORM_CONFIG[kind].summaryPlaceholder}
           />
         </FormField>
 
@@ -1282,18 +1397,28 @@ export function PortfolioDetailClient({
         </div>
       </section>
 
-      {/* Media Manager */}
+      {/* Media Manager (discipline-adaptive: Videography leads with video embed; Photography & Design focus on frames/artwork) */}
       <section className="space-y-6">
-        <div className="grid gap-6 lg:grid-cols-2">
-          {/* Add image */}
+        <div
+          className={
+            DISCIPLINE_FORM_CONFIG[kind].showVideoForm
+              ? "grid gap-6 lg:grid-cols-2"
+              : "grid gap-6"
+          }
+        >
+          {/* Add image / design artwork */}
           <form
             onSubmit={handleAddImage}
             noValidate
-            className="space-y-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6"
+            className={`space-y-4 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 ${
+              DISCIPLINE_FORM_CONFIG[kind].videoFirst ? "lg:order-2" : ""
+            }`}
           >
             <div className="flex items-center gap-2">
               <ImagePlus className="h-4 w-4 text-[var(--cyan)]" aria-hidden="true" />
-              <h2 className="font-display text-lg font-bold">Add image frame</h2>
+              <h2 className="font-display text-lg font-bold">
+                {DISCIPLINE_FORM_CONFIG[kind].imageHeading}
+              </h2>
             </div>
 
             <div className="space-y-2 border border-dashed border-[var(--control-border)] p-3">
@@ -1399,18 +1524,18 @@ export function PortfolioDetailClient({
                 className={INPUT_CLASSES}
                 value={imageAlt}
                 onChange={(e) => setImageAlt(e.target.value)}
-                placeholder="Describe the subject, setting, and lighting"
+                placeholder={DISCIPLINE_FORM_CONFIG[kind].altPlaceholder}
               />
             </FormField>
 
-            <FormField label="Shot caption (optional)" id="img-caption">
+            <FormField label="Caption (optional)" id="img-caption">
               <input
                 id="img-caption"
                 type="text"
                 className={INPUT_CLASSES}
                 value={imageCaption}
                 onChange={(e) => setImageCaption(e.target.value)}
-                placeholder="e.g. Processional in woven kente"
+                placeholder={DISCIPLINE_FORM_CONFIG[kind].captionPlaceholder}
               />
             </FormField>
 
@@ -1425,15 +1550,16 @@ export function PortfolioDetailClient({
             </label>
 
             <Button type="submit" variant="secondary" disabled={mediaBusy || uploadingFile}>
-              Add image frame
+              {DISCIPLINE_FORM_CONFIG[kind].imageButtonLabel}
             </Button>
           </form>
 
-          {/* Add Video Embed */}
+          {/* Add Video Embed (Videography only) */}
+          {DISCIPLINE_FORM_CONFIG[kind].showVideoForm && (
           <form
             onSubmit={handleAddVideo}
             noValidate
-            className="space-y-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6"
+            className="space-y-4 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 lg:order-1"
           >
             <div className="flex items-center gap-2">
               <Film className="h-4 w-4 text-[var(--cyan)]" aria-hidden="true" />
@@ -1514,6 +1640,7 @@ export function PortfolioDetailClient({
               Attach video embed
             </Button>
           </form>
+          )}
         </div>
 
         {/* Attached Media Frames */}
