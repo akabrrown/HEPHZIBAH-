@@ -93,7 +93,7 @@ export default async function PortfolioItemPage({
         kind={item.occasion_name ?? item.kind}
         location={item.location_text}
         year={year}
-        photoCount={assets.length}
+        photoCount={item.media_count ?? assets.length}
         coverUrl={coverUrl}
       />
 
@@ -109,7 +109,12 @@ export default async function PortfolioItemPage({
         </div>
 
         {assets.length > 0 ? (
-          <PortfolioGalleryClient assets={assets} title={item.title} />
+          <PortfolioGalleryClient
+            assets={assets}
+            title={item.title}
+            slug={item.slug}
+            totalCount={item.media_count ?? assets.length}
+          />
         ) : (
           <p className="rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-8 text-sm text-[var(--grey)]">
             No media frames attached yet.

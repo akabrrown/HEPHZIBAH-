@@ -162,8 +162,10 @@ export async function findPublishedPortfolioItems(
 
 export async function findPortfolioItemBySlug(
   tx: DbTx,
-  slug: string
+  slug: string,
+  initialLimit: number = 24
 ): Promise<PortfolioItem | null> {
+  const safeLimit = Math.min(Math.max(Math.trunc(initialLimit), 1), 60);
   const res = await tx.query<PortfolioItem>(
     `select pi.id, pi.kind, pi.slug, pi.title, pi.summary, pi.occasion_id,
             o.slug as occasion_slug, o.name as occasion_name,
@@ -178,20 +180,68 @@ export async function findPortfolioItemBySlug(
   const item = res.rows[0];
   if (!item) return null;
 
-  const mediaRes = await tx.query<MediaAsset>(
-    `select id, portfolio_item_id, type, position, is_cover, cloudinary_public_id, poster_public_id,
-            width, height, alt_text, video_provider, video_id, duration_seconds, caption, created_at::text
-       from media_assets
-      where portfolio_item_id = $1::uuid
-      order by position asc, created_at asc`,
-    [item.id]
-  );
+  const [countRes, mediaRes] = await Promise.all([
+    tx.query<{ total: number }>(
+      `select count(*)::int as total from media_assets where portfolio_item_id = $1::uuid`,
+      [item.id]
+    ),
+    tx.query<MediaAsset>(
+      `select id, portfolio_item_id, type, position, is_cover, cloudinary_public_id, poster_public_id,
+              width, height, alt_text, video_provider, video_id, duration_seconds, caption, created_at::text
+         from media_assets
+        where portfolio_item_id = $1::uuid
+        order by is_cover desc, position asc, created_at asc
+        limit $2`,
+      [item.id, safeLimit]
+    ),
+  ]);
+
+  const totalCount = countRes.rows[0]?.total ?? mediaRes.rows.length;
 
   return {
     ...item,
-    media_count: mediaRes.rows.length,
+    media_count: totalCount,
     media_assets: mediaRes.rows,
     cover_asset: mediaRes.rows.find((m) => m.is_cover) ?? mediaRes.rows[0] ?? null,
+  };
+}
+
+export async function findPublishedPortfolioMediaPage(
+  tx: DbTx,
+  slug: string,
+  offset: number,
+  limit: number
+): Promise<{ assets: MediaAsset[]; totalCount: number } | null> {
+  const safeOffset = Math.max(0, Math.trunc(offset));
+  const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), 60);
+
+  const itemRes = await tx.query<{ id: string }>(
+    `select id from portfolio_items where slug = $1 and status = 'published'`,
+    [slug]
+  );
+  const itemId = itemRes.rows[0]?.id;
+  if (!itemId) return null;
+
+  const [countRes, mediaRes] = await Promise.all([
+    tx.query<{ total: number }>(
+      `select count(*)::int as total from media_assets where portfolio_item_id = $1::uuid`,
+      [itemId]
+    ),
+    tx.query<MediaAsset>(
+      `select id, portfolio_item_id, type, position, is_cover, cloudinary_public_id, poster_public_id,
+              width, height, alt_text, video_provider, video_id, duration_seconds, caption, created_at::text
+         from media_assets
+        where portfolio_item_id = $1::uuid
+        order by is_cover desc, position asc, created_at asc
+        offset $2
+        limit $3`,
+      [itemId, safeOffset, safeLimit]
+    ),
+  ]);
+
+  return {
+    assets: mediaRes.rows,
+    totalCount: countRes.rows[0]?.total ?? 0,
   };
 }
 

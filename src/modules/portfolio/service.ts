@@ -14,6 +14,7 @@ import {
   findPortfolioItemBySlug,
   findPublishedFaqs,
   findPublishedPortfolioItems,
+  findPublishedPortfolioMediaPage,
   findPublishedTestimonials,
   type FeaturedRingFrame,
 } from "./repository";
@@ -56,6 +57,26 @@ export const getPublicPortfolioList = cache(async (filters?: {
   setCached(cacheKey, result, 300);
   return result;
 });
+
+export const getPublicPortfolioMediaPage = cache(
+  async (
+    slug: string,
+    offset: number,
+    limit: number
+  ): Promise<{ assets: MediaAsset[]; totalCount: number } | null> => {
+    const cacheKey = `portfolio:media:${slug}:${offset}:${limit}`;
+    const cached = getCached<{ assets: MediaAsset[]; totalCount: number }>(cacheKey);
+    if (cached) return cached;
+
+    const result = await withAnonRole((tx) =>
+      findPublishedPortfolioMediaPage(tx, slug, offset, limit)
+    );
+    if (result) {
+      setCached(cacheKey, result, 300);
+    }
+    return result;
+  }
+);
 
 export const getPublicPortfolioDetail = cache(async (slug: string): Promise<PortfolioItem | null> => {
   const cacheKey = `portfolio:detail:${slug}`;

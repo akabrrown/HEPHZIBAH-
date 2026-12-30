@@ -308,7 +308,7 @@ export function FeaturedRingCarousel({ frames }: { frames: FeaturedRingFrame[] }
                     src={resolveImageUrl(frame.cloudinary_public_id, { width: 720 })}
                     alt={frame.alt_text || frame.collection_title}
                     draggable={false}
-                    loading={i < 4 ? "eager" : "lazy"}
+                    loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                   />

@@ -404,12 +404,18 @@ export function CollectionHero({
 }
 
 export function PortfolioGalleryClient({
-  assets,
+  assets: initialAssets,
   title,
+  slug,
+  totalCount,
 }: {
   assets: MediaAsset[];
   title: string;
+  slug?: string;
+  totalCount?: number;
 }) {
+  const [loadedAssets, setLoadedAssets] = useState<MediaAsset[]>(initialAssets);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("editorial");
   const [visibleCount, setVisibleCount] = useState(EDITORIAL_PAGE_SIZE);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -419,18 +425,49 @@ export function PortfolioGalleryClient({
   const touchStartX = useRef<number | null>(null);
   useFocusTrap(lightboxRef, lightboxIndex !== null);
 
+  const effectiveTotal = Math.max(totalCount ?? loadedAssets.length, loadedAssets.length);
+
   const lightboxUrls = useMemo(
     () =>
-      assets.map((a) =>
+      loadedAssets.map((a) =>
         a.type === "image"
           ? resolveImageUrl(a.cloudinary_public_id, { width: 1600 })
           : a.video_provider && a.video_id
             ? resolveVideoPosterUrl(a.poster_public_id, a.video_provider, a.video_id, { width: 1600 })
             : resolveImageUrl(a.poster_public_id, { width: 1600 })
       ),
-    [assets]
+    [loadedAssets]
   );
   useImageLookahead(lightboxUrls, lightboxIndex);
+
+  const handleLoadMore = useCallback(async () => {
+    const step = viewMode === "contact" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE;
+    if (visibleCount + step <= loadedAssets.length || !slug || loadedAssets.length >= effectiveTotal) {
+      setVisibleCount((prev) => Math.min(loadedAssets.length, prev + step));
+      return;
+    }
+    setLoadingMore(true);
+    try {
+      const fetchLimit = Math.min(step, 60);
+      const res = await fetch(
+        `/api/portfolio/${encodeURIComponent(slug)}/media?offset=${loadedAssets.length}&limit=${fetchLimit}`
+      );
+      if (res.ok) {
+        const data = (await res.json().catch(() => null)) as { assets?: MediaAsset[] } | null;
+        const incoming = data?.assets ?? [];
+        if (incoming.length > 0) {
+          setLoadedAssets((prev) => {
+            const seen = new Set(prev.map((a) => a.id));
+            const unique = incoming.filter((a) => !seen.has(a.id));
+            return [...prev, ...unique];
+          });
+          setVisibleCount((prev) => prev + incoming.length);
+        }
+      }
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [viewMode, visibleCount, loadedAssets.length, slug, effectiveTotal]);
 
   const handleModeChange = (mode: ViewMode) => {
     setActiveVideoId(null);
@@ -449,11 +486,11 @@ export function PortfolioGalleryClient({
         setLightboxIndex(null);
       } else if (e.key === "ArrowRight") {
         setLightboxIndex((prev) =>
-          prev === null ? null : (prev + 1) % assets.length
+          prev === null ? null : (prev + 1) % loadedAssets.length
         );
       } else if (e.key === "ArrowLeft") {
         setLightboxIndex((prev) =>
-          prev === null ? null : (prev - 1 + assets.length) % assets.length
+          prev === null ? null : (prev - 1 + loadedAssets.length) % loadedAssets.length
         );
       }
     }
@@ -463,12 +500,12 @@ export function PortfolioGalleryClient({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [lightboxIndex, assets.length]);
+  }, [lightboxIndex, loadedAssets.length]);
 
-  const activeAsset = lightboxIndex !== null ? assets[lightboxIndex] : null;
+  const activeAsset = lightboxIndex !== null ? loadedAssets[lightboxIndex] : null;
   const pageStep = viewMode === "contact" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE;
-  const visibleAssets = assets.slice(0, visibleCount);
-  const remaining = Math.max(0, assets.length - visibleAssets.length);
+  const visibleAssets = loadedAssets.slice(0, visibleCount);
+  const remaining = Math.max(0, effectiveTotal - visibleAssets.length);
 
   // Editorial magazine spread rhythm: repeats every 6 images (1 wide hero + 2 asymmetric duo + 3 triptych)
   function getEditorialLayout(idx: number): {
@@ -558,10 +595,10 @@ export function PortfolioGalleryClient({
           })}
         </div>
 
-        <p className="font-mono-meta text-xs uppercase tracking-[0.14em] text-[var(--grey)]">
+        <p role="status" aria-live="polite" className="font-mono-meta text-xs uppercase tracking-[0.14em] text-[var(--grey)]">
           {viewMode === "runway"
-            ? `${assets.length} Frames, Drag or use arrow keys`
-            : `Showing ${visibleAssets.length} of ${assets.length} ${assets.length === 1 ? "frame" : "frames"}`}
+            ? `${loadedAssets.length} of ${effectiveTotal} Frames loaded, Drag or use arrow keys`
+            : `Showing ${visibleAssets.length} of ${effectiveTotal} ${effectiveTotal === 1 ? "frame" : "frames"}`}
         </p>
       </div>
 
@@ -576,7 +613,7 @@ export function PortfolioGalleryClient({
             transition={{ duration: 0.35, ease: LUXURY_EASE }}
           >
             <RunwayLookbook
-              assets={assets}
+              assets={loadedAssets}
               title={title}
               onOpenLightbox={(idx) => setLightboxIndex(idx)}
             />
@@ -625,7 +662,7 @@ export function PortfolioGalleryClient({
                   key={asset.id}
                   asset={asset}
                   idx={idx}
-                  total={assets.length}
+                  total={effectiveTotal}
                   title={title}
                   spanClass={layout.spanClass}
                   aspectClass={layout.aspectClass}
@@ -654,7 +691,7 @@ export function PortfolioGalleryClient({
                   key={asset.id}
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
-                  aria-label={`Open frame ${idx + 1} of ${assets.length}`}
+                  aria-label={`Open frame ${idx + 1} of ${effectiveTotal}`}
                   className="group relative aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--ink-2)] transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
                 >
                   <img
@@ -674,25 +711,19 @@ export function PortfolioGalleryClient({
         )}
       </AnimatePresence>
 
-      {/* Progressive Load More Controls (Editorial & Contact Sheet modes) */}
+      {/* Progressive On-Demand Load More Controls (Editorial & Contact Sheet modes) */}
       {viewMode !== "runway" && remaining > 0 && (
         <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
-            onClick={() => setVisibleCount((prev) => Math.min(assets.length, prev + pageStep))}
-            className="font-ui inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-full bg-[var(--cyan)] px-8 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--btn-action-text)] transition-[background-color,transform] duration-200 hover:bg-[var(--cyan-hover)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+            disabled={loadingMore}
+            onClick={() => void handleLoadMore()}
+            className="font-ui inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-full bg-[var(--cyan)] px-8 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--btn-action-text)] transition-[background-color,transform] duration-200 hover:bg-[var(--cyan-hover)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] disabled:cursor-wait disabled:opacity-60"
           >
-            Load {Math.min(pageStep, remaining)} more ({remaining} remaining)
+            {loadingMore
+              ? "Loading frames..."
+              : `Load ${Math.min(pageStep, remaining)} more (${remaining} remaining)`}
           </button>
-          {remaining > pageStep && (
-            <button
-              type="button"
-              onClick={() => setVisibleCount(assets.length)}
-              className="font-ui inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-full border border-[var(--control-border)] px-6 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--white)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
-            >
-              Show all {assets.length}
-            </button>
-          )}
         </div>
       )}
 
@@ -717,9 +748,9 @@ export function PortfolioGalleryClient({
               const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
               const diff = endX - touchStartX.current;
               if (diff > 50) {
-                setLightboxIndex((lightboxIndex - 1 + assets.length) % assets.length);
+                setLightboxIndex((lightboxIndex - 1 + loadedAssets.length) % loadedAssets.length);
               } else if (diff < -50) {
-                setLightboxIndex((lightboxIndex + 1) % assets.length);
+                setLightboxIndex((lightboxIndex + 1) % loadedAssets.length);
               }
               touchStartX.current = null;
             }}
@@ -730,7 +761,7 @@ export function PortfolioGalleryClient({
                 aria-live="polite"
                 className="font-mono-meta text-xs uppercase tracking-[0.18em] text-[#D4AF6A]"
               >
-                Frame {lightboxIndex + 1} of {assets.length}
+                Frame {lightboxIndex + 1} of {loadedAssets.length}
               </span>
               <button
                 ref={closeBtnRef}
@@ -744,12 +775,12 @@ export function PortfolioGalleryClient({
             </div>
 
             <div className="relative my-auto flex items-center justify-center gap-3 overflow-hidden py-4">
-              {assets.length > 1 && (
+              {loadedAssets.length > 1 && (
                 <button
                   type="button"
                   aria-label="Previous image"
                   onClick={() =>
-                    setLightboxIndex((lightboxIndex - 1 + assets.length) % assets.length)
+                    setLightboxIndex((lightboxIndex - 1 + loadedAssets.length) % loadedAssets.length)
                   }
                   className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/50 text-[#F7F4EE] backdrop-blur-md transition-colors hover:border-[#D4AF6A] hover:text-[#D4AF6A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]"
                 >
@@ -795,11 +826,11 @@ export function PortfolioGalleryClient({
                 </motion.div>
               </AnimatePresence>
 
-              {assets.length > 1 && (
+              {loadedAssets.length > 1 && (
                 <button
                   type="button"
                   aria-label="Next image"
-                  onClick={() => setLightboxIndex((lightboxIndex + 1) % assets.length)}
+                  onClick={() => setLightboxIndex((lightboxIndex + 1) % loadedAssets.length)}
                   className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/50 text-[#F7F4EE] backdrop-blur-md transition-colors hover:border-[#D4AF6A] hover:text-[#D4AF6A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]"
                 >
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
