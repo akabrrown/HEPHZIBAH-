@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LUXURY_EASE, LUXURY_SPRINGS } from "@/components/motion/luxury-motion";
@@ -43,8 +43,10 @@ export function HeroSlideshow({
 }: HeroSlideshowProps) {
   const effectiveSlides = slides.length > 0 ? slides : [FALLBACK_SLIDE];
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHoverPaused, setIsHoverPaused] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
+  const isPaused = isHoverPaused || userPaused;
 
   const totalSlides = effectiveSlides.length;
   const safeIndex = activeIndex % totalSlides;
@@ -97,10 +99,10 @@ export function HeroSlideshow({
               goPrev();
             }
           }}
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onFocusCapture={() => setIsPaused(true)}
-          onBlurCapture={() => setIsPaused(false)}
+          onMouseEnter={() => setIsHoverPaused(true)}
+          onMouseLeave={() => setIsHoverPaused(false)}
+          onFocusCapture={() => setIsHoverPaused(true)}
+          onBlurCapture={() => setIsHoverPaused(false)}
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0]?.clientX ?? null;
           }}
@@ -125,6 +127,8 @@ export function HeroSlideshow({
                 key={activeSlide.id}
                 src={resolveImageUrl(activeSlide.image_public_id, { width: 1920 })}
                 alt={activeSlide.alt_text}
+                fetchPriority="high"
+                decoding="sync"
                 initial={{ opacity: 0, scale: 1.06 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
@@ -156,7 +160,7 @@ export function HeroSlideshow({
           <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-7 px-5 pb-8 pt-16 sm:px-8 sm:pb-12 lg:flex-row lg:items-end lg:justify-between lg:px-10 lg:pb-14">
             <motion.div
               key={`copy-${activeSlide.id}`}
-              initial={{ opacity: 0, y: 14 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: LUXURY_EASE }}
               className="min-w-0"
@@ -203,6 +207,21 @@ export function HeroSlideshow({
               </div>
 
               <div className="flex items-center gap-2.5 self-end" role="group" aria-label="Slideshow controls">
+                {totalSlides > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setUserPaused((p) => !p)}
+                    aria-pressed={userPaused}
+                    aria-label={userPaused ? "Resume slideshow" : "Pause slideshow"}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition-colors hover:border-[#D4AF6A] hover:text-[#D4AF6A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] cursor-pointer"
+                  >
+                    {userPaused ? (
+                      <Play className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Pause className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={goPrev}

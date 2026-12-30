@@ -2,8 +2,11 @@
 
 import * as React from "react";
 import {
+  domAnimation,
+  LazyMotion,
   motion,
   MotionConfig,
+  useReducedMotion,
   useScroll,
   useSpring,
   type HTMLMotionProps,
@@ -20,16 +23,23 @@ export const LUXURY_SPRINGS = {
 } as const;
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  return (
+    <LazyMotion features={domAnimation}>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </LazyMotion>
+  );
 }
 
 export function ScrollProgressBar() {
+  const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 240,
     damping: 32,
     restDelta: 0.001,
   });
+
+  if (prefersReducedMotion) return null;
 
   return (
     <motion.div

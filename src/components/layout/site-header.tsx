@@ -4,8 +4,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, MessageCircle, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buildWhatsAppUrl } from "@/lib/dates";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import { LUXURY_EASE, LUXURY_SPRINGS } from "@/components/motion/luxury-motion";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { SocialLinks } from "@/components/ui/social-links";
@@ -42,6 +43,8 @@ export function SiteHeader({
   const pathname = usePathname() || "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
+  useFocusTrap(drawerRef, menuOpen);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -179,6 +182,7 @@ export function SiteHeader({
             />
 
             <motion.aside
+              ref={drawerRef}
               role="dialog"
               aria-modal="true"
               aria-label="Studio Navigation"

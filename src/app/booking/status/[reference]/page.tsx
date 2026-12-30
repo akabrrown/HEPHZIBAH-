@@ -69,8 +69,14 @@ export default async function ClientBookingStatusPage({
   if (rateLimited) {
     return (
       <div className="min-h-screen bg-[var(--black)] text-[var(--white)] flex flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--cyan)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--btn-action-text)]"
+        >
+          Skip to main content
+        </a>
         {topBar}
-        <div className="flex flex-1 items-center justify-center px-4">
+        <main id="main-content" className="flex flex-1 items-center justify-center px-4">
           <div className="max-w-md w-full border border-[var(--hairline)] bg-[var(--ink-2)] p-7 space-y-4">
             <ShotCaption parts={["BOOKING STATUS", "TOO MANY ATTEMPTS"]} />
             <h1 className="font-display text-2xl font-bold">Please wait a few minutes</h1>
@@ -81,7 +87,7 @@ export default async function ClientBookingStatusPage({
               Return home
             </ButtonLink>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
@@ -93,8 +99,14 @@ export default async function ClientBookingStatusPage({
     );
     return (
       <div className="min-h-screen bg-[var(--black)] text-[var(--white)] flex flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--cyan)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--btn-action-text)]"
+        >
+          Skip to main content
+        </a>
         {topBar}
-        <div className="flex flex-1 items-center justify-center px-4">
+        <main id="main-content" className="flex flex-1 items-center justify-center px-4">
           <div className="max-w-md w-full border border-[var(--hairline)] bg-[var(--ink-2)] p-7 space-y-4">
             <ShotCaption parts={["BOOKING STATUS", "LINK INVALID OR EXPIRED"]} />
             <h1 className="font-display text-2xl font-bold">
@@ -113,17 +125,23 @@ export default async function ClientBookingStatusPage({
               </ButtonLink>
             </div>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-[var(--black)] text-[var(--white)] flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--cyan)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--btn-action-text)]"
+      >
+        Skip to main content
+      </a>
       {topBar}
-      <div className="flex-1">
+      <main id="main-content" className="flex-1">
         <ClientBookingStatusClient initialData={statusView} token={token} />
-      </div>
+      </main>
     </div>
   );
 }

@@ -19,11 +19,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LUXURY_EASE, LUXURY_SPRINGS } from "@/components/motion/luxury-motion";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import type { AdminScope } from "@/lib/auth";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 
 interface NavItem {
   href: string;
@@ -60,6 +61,8 @@ export function AdminShell({
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
+  useFocusTrap(drawerRef, drawerOpen);
 
   const visibleNav = ADMIN_NAV.filter((item) => !item.scope || scopes.includes(item.scope));
 
@@ -176,14 +179,14 @@ export function AdminShell({
 
       {/* Bottom account & actions */}
       <div className="border-t border-[var(--hairline)] p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--hairline)] bg-[var(--black)]/65 px-3.5 py-2.5">
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-[var(--ink-3)]/45 px-3.5 py-2">
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold text-[var(--white)]">{displayName}</p>
             <p className="truncate font-mono-meta text-[10px] uppercase tracking-[0.14em] text-[var(--muted-text)]">
               {scopes.length} {scopes.length === 1 ? "Scope" : "Scopes"}
             </p>
           </div>
-          <ThemeToggle className="h-9 w-9 min-h-[36px] min-w-[36px] px-0 py-0" />
+          <ThemeToggle className="h-11 w-11 min-h-[44px] min-w-[44px] px-0 py-0" />
         </div>
 
         <div className="grid grid-cols-2 gap-2">
@@ -211,8 +214,18 @@ export function AdminShell({
 
   return (
     <div className="flex min-h-screen bg-[var(--black)] text-[var(--white)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--cyan)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--btn-action-text)]"
+      >
+        Skip to main content
+      </a>
+
       {/* Desktop Sticky Left Sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r border-[var(--hairline)] bg-[var(--ink-2)] lg:block">
+      <aside
+        aria-label="Admin sidebar"
+        className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r border-[var(--hairline)] bg-[var(--ink-2)] lg:block"
+      >
         {sidebarContent(false)}
       </aside>
 
@@ -230,6 +243,7 @@ export function AdminShell({
               aria-hidden="true"
             />
             <motion.aside
+              ref={drawerRef}
               role="dialog"
               aria-modal="true"
               aria-label="Admin Navigation"
@@ -272,7 +286,7 @@ export function AdminShell({
           <ThemeToggle />
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
+        <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
           {children}
         </main>
       </div>

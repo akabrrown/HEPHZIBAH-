@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isBotOrMaliciousCrawler } from "@/lib/rate-limit";
+import { checkSlidingWindowLimit, getClientSourceKey, isBotOrMaliciousCrawler } from "@/lib/rate-limit";
 
 // Cookie name for admin session
 const ADMIN_SESSION_COOKIE = "hm_admin_session";
@@ -118,6 +118,29 @@ export function middleware(req: NextRequest) {
       } catch {
         // Ignore malformed origin header if not parseable
       }
+    }
+
+    // 2c. Unified rate limit across all 26 mutating admin endpoints (stricter per-route limits also apply)
+    const sourceKey = getClientSourceKey(req.headers);
+    const adminMutationLimit = checkSlidingWindowLimit(`admin-mut:${sourceKey}`, 60, 60_000);
+    if (!adminMutationLimit.allowed) {
+      return new NextResponse(
+        JSON.stringify({
+          type: "https://hephzibahmedia.com/problems/rate_limited",
+          title: "Too many admin requests",
+          status: 429,
+          code: "rate_limited",
+          detail: "Please slow down and retry in a moment.",
+        }),
+        {
+          status: 429,
+          headers: {
+            "content-type": "application/problem+json",
+            "cache-control": "no-store",
+            "retry-after": String(adminMutationLimit.retryAfterSeconds),
+          },
+        }
+      );
     }
   }
 

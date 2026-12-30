@@ -3,9 +3,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LUXURY_EASE } from "@/components/motion/luxury-motion";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 
 const SPLASH_SEEN_KEY = "hm_welcome_splash_seen_v3";
 
@@ -18,6 +19,8 @@ const DISCIPLINE_LINKS = [
 export function WelcomeSplash({ businessName }: { businessName: string }) {
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, visible);
 
   useEffect(() => {
     setMounted(true);
@@ -65,6 +68,7 @@ export function WelcomeSplash({ businessName }: { businessName: string }) {
     <AnimatePresence>
       {visible && (
         <motion.div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="welcome-splash-title"

@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,6 +21,7 @@ import {
   getVideoExternalUrl,
   resolveImageUrl,
 } from "@/lib/media";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import type { MediaAsset } from "@/modules/portfolio/schema";
 
 type ViewMode = "editorial" | "runway" | "contact";
@@ -127,6 +128,7 @@ function RunwayLookbook({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       if (e.key === "ArrowRight") goNext();
       if (e.key === "ArrowLeft") goPrev();
     };
@@ -328,6 +330,7 @@ export function CollectionHero({
   coverUrl: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"],
@@ -344,7 +347,9 @@ export function CollectionHero({
       <motion.img
         src={coverUrl}
         alt={title}
-        style={{ y: imageY, scale: imageScale }}
+        fetchPriority="high"
+        decoding="sync"
+        style={prefersReducedMotion ? undefined : { y: imageY, scale: imageScale }}
         className="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
       <div
@@ -353,7 +358,7 @@ export function CollectionHero({
       />
 
       <motion.div
-        style={{ opacity: textOpacity }}
+        style={prefersReducedMotion ? undefined : { opacity: textOpacity }}
         className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-12 pt-28 sm:px-6 sm:pb-16 lg:px-8"
       >
         <div className="flex flex-wrap items-center gap-3 font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[#D4AF6A]">
@@ -399,7 +404,9 @@ export function PortfolioGalleryClient({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [playingVideos, setPlayingVideos] = useState<Record<string, boolean>>({});
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const lightboxRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
+  useFocusTrap(lightboxRef, lightboxIndex !== null);
 
   const handleModeChange = (mode: ViewMode) => {
     setViewMode(mode);
@@ -700,6 +707,7 @@ export function PortfolioGalleryClient({
       <AnimatePresence>
         {activeAsset && lightboxIndex !== null && (
           <motion.div
+            ref={lightboxRef}
             role="dialog"
             aria-modal="true"
             aria-label={activeAsset.caption ?? activeAsset.alt_text ?? title}
@@ -724,7 +732,11 @@ export function PortfolioGalleryClient({
             }}
           >
             <div className="flex items-center justify-between">
-              <span className="font-mono-meta text-xs uppercase tracking-[0.18em] text-[#D4AF6A]">
+              <span
+                role="status"
+                aria-live="polite"
+                className="font-mono-meta text-xs uppercase tracking-[0.18em] text-[#D4AF6A]"
+              >
                 Frame {lightboxIndex + 1} of {assets.length}
               </span>
               <button

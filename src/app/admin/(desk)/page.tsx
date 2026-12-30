@@ -213,7 +213,7 @@ export default async function AdminDashboardPage() {
                   </div>
                   <Link
                     href="/admin/bookings?status=new"
-                    className="inline-flex min-h-[38px] items-center gap-1 font-mono-meta text-xs uppercase tracking-[0.14em] text-[var(--cyan)] hover:text-[var(--cyan-hover)]"
+                    className="inline-flex min-h-[44px] items-center gap-1 font-mono-meta text-xs uppercase tracking-[0.14em] text-[var(--cyan)] hover:text-[var(--cyan-hover)]"
                   >
                     <span>Inbox</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -275,7 +275,7 @@ export default async function AdminDashboardPage() {
                   </div>
                   <Link
                     href="/admin/calendar"
-                    className="inline-flex min-h-[38px] items-center gap-1 font-mono-meta text-xs uppercase tracking-[0.14em] text-[var(--cyan)] hover:text-[var(--cyan-hover)]"
+                    className="inline-flex min-h-[44px] items-center gap-1 font-mono-meta text-xs uppercase tracking-[0.14em] text-[var(--cyan)] hover:text-[var(--cyan-hover)]"
                   >
                     <span>Calendar</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

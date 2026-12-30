@@ -194,6 +194,13 @@ export function PortfolioFilterClient({
         )}
       </div>
 
+      <h2 className="sr-only">Portfolio Collections</h2>
+      <p className="sr-only" role="status" aria-live="polite">
+        Showing {filteredItems.length} {filteredItems.length === 1 ? "collection" : "collections"}
+        {activeKind ? ` in ${activeKind}` : ""}
+        {activeOccasion ? ` for ${activeOccasion}` : ""}.
+      </p>
+
       {filteredItems.length === 0 ? (
         <div className="mt-12 rounded-3xl border border-[var(--hairline)] bg-[var(--ink-2)] p-10 text-center">
           <p className="font-serif-display text-2xl font-medium text-[var(--white)]">

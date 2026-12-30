@@ -150,9 +150,9 @@ export function AdminSignInForm({
           <p className="font-mono-meta text-[11px] uppercase tracking-[0.24em] text-[#D4AF6A]">
             Private Studio Desk
           </p>
-          <h2 className="font-serif-display text-4xl font-medium leading-[1.06] tracking-[-0.02em] text-[#F7F4EE] xl:text-5xl">
+          <p className="font-serif-display text-4xl font-medium leading-[1.06] tracking-[-0.02em] text-[#F7F4EE] xl:text-5xl">
             Review booking requests, send quotes, and update studio galleries.
-          </h2>
+          </p>
           <div className="h-[1px] w-16 bg-[#D4AF6A]/70" aria-hidden="true" />
           <p className="max-w-sm text-sm leading-relaxed text-[#A8A298]">
             Protected by individual team accounts and time-based two-factor verification.
