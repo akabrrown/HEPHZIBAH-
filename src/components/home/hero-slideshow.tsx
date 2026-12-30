@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LUXURY_EASE, LUXURY_SPRINGS } from "@/components/motion/luxury-motion";
@@ -43,10 +43,8 @@ export function HeroSlideshow({
 }: HeroSlideshowProps) {
   const effectiveSlides = slides.length > 0 ? slides : [FALLBACK_SLIDE];
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isHoverPaused, setIsHoverPaused] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
-  const isPaused = isHoverPaused || userPaused;
 
   const totalSlides = effectiveSlides.length;
   const safeIndex = activeIndex % totalSlides;
@@ -99,10 +97,10 @@ export function HeroSlideshow({
               goPrev();
             }
           }}
-          onMouseEnter={() => setIsHoverPaused(true)}
-          onMouseLeave={() => setIsHoverPaused(false)}
-          onFocusCapture={() => setIsHoverPaused(true)}
-          onBlurCapture={() => setIsHoverPaused(false)}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocusCapture={() => setIsPaused(true)}
+          onBlurCapture={() => setIsPaused(false)}
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0]?.clientX ?? null;
           }}
@@ -207,21 +205,6 @@ export function HeroSlideshow({
               </div>
 
               <div className="flex items-center gap-2.5 self-end" role="group" aria-label="Slideshow controls">
-                {totalSlides > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setUserPaused((p) => !p)}
-                    aria-pressed={userPaused}
-                    aria-label={userPaused ? "Resume slideshow" : "Pause slideshow"}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition-colors hover:border-[#D4AF6A] hover:text-[#D4AF6A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] cursor-pointer"
-                  >
-                    {userPaused ? (
-                      <Play className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Pause className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={goPrev}

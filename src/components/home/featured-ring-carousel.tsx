@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ArrowUpRight, MoveHorizontal, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, MoveHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
@@ -19,10 +19,8 @@ export function FeaturedRingCarousel({ frames }: { frames: FeaturedRingFrame[] }
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageWidth, setStageWidth] = useState(1100);
   const [rotation, setRotation] = useState(0);
-  const [userPaused, setUserPaused] = useState(false);
   const [hoverPaused, setHoverPaused] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
 
   // Refs for buttery 60fps requestAnimationFrame loop without re-binding listeners
   const rotationRef = useRef(0);
@@ -36,13 +34,12 @@ export function FeaturedRingCarousel({ frames }: { frames: FeaturedRingFrame[] }
   const reducedMotionRef = useRef(false);
 
   useEffect(() => {
-    pausedRef.current = userPaused || hoverPaused;
-  }, [userPaused, hoverPaused]);
+    pausedRef.current = hoverPaused;
+  }, [hoverPaused]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
-      setReducedMotion(mq.matches);
       reducedMotionRef.current = mq.matches;
     };
     sync();
@@ -360,22 +357,6 @@ export function FeaturedRingCarousel({ frames }: { frames: FeaturedRingFrame[] }
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </button>
-
-              {!reducedMotion && (
-                <button
-                  type="button"
-                  onClick={() => setUserPaused((p) => !p)}
-                  aria-pressed={userPaused}
-                  aria-label={userPaused ? "Resume 3D ring rotation" : "Pause 3D ring rotation"}
-                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--control-border)] bg-[var(--ink-2)] text-[var(--white)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
-                >
-                  {userPaused ? (
-                    <Play className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Pause className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </button>
-              )}
 
               <button
                 type="button"
