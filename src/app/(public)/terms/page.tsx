@@ -5,8 +5,12 @@ import { getPublicLegalDocument } from "@/modules/content-legal/service";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Terms and Conditions",
-  description: "Website use, commissioned photography, videography, and design terms for Hephzibah Media.",
+  title: "Studio Terms and Conditions",
+  description:
+    "Read the website terms, licensing, and commissioned photography, videography, and graphic design service conditions for Hephzibah Media in Accra.",
+  alternates: {
+    canonical: "/terms",
+  },
 };
 
 export default async function TermsPage() {

@@ -8,9 +8,12 @@ import { getPublicPortfolioList } from "@/modules/portfolio/service";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Portfolio",
+  title: "Photography, Film & Design Portfolio",
   description:
-    "Client-consented photography series, films, and graphic design work by Hephzibah Media in Ghana.",
+    "Explore client-consented photography collections, event films, and graphic design work shot by Hephzibah Media across Accra and Ghana in full resolution.",
+  alternates: {
+    canonical: "/portfolio",
+  },
 };
 
 export default async function PortfolioPage() {

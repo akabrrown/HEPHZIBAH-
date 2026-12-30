@@ -6,8 +6,12 @@ import { getPublicTestimonials } from "@/modules/portfolio/service";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Client Testimonials",
-  description: "Verified client reflections approved for publication by Hephzibah Media clients.",
+  title: "Client Reviews & Testimonials",
+  description:
+    "Read verified client reviews and testimonials approved for publication from weddings, graduations, corporate events, and brand shoots by Hephzibah Media.",
+  alternates: {
+    canonical: "/testimonials",
+  },
 };
 
 export default async function TestimonialsPage() {

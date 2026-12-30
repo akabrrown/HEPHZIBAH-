@@ -10,9 +10,12 @@ import { getPublicPolicyVersions } from "@/modules/content-legal/service";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Request a booking",
+  title: "Request a Studio Booking",
   description:
-    "Send a structured photography, videography, or graphic design request to Hephzibah Media. Check available dates and receive a quote within one working day.",
+    "Send a structured photography, videography, or graphic design booking request to Hephzibah Media. Check open dates and get a quote within one working day.",
+  alternates: {
+    canonical: "/book",
+  },
 };
 
 export default async function BookPage() {

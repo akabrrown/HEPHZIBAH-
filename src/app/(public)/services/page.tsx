@@ -11,9 +11,12 @@ import { getPublicCatalogue } from "@/modules/catalog/service";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Services & Occasions",
+  title: "Photography, Video & Design Services",
   description:
-    "Photography, videography, and graphic design services across weddings, traditional marriages, outdoorings, memorials, corporate events, and brand campaigns.",
+    "Photography, videography, and graphic design services in Accra for weddings, traditional marriages, graduations, funerals, corporate events, and brands.",
+  alternates: {
+    canonical: "/services",
+  },
 };
 
 const KIND_LABELS = {

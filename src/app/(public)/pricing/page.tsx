@@ -10,9 +10,12 @@ import { getPublicCatalogue } from "@/modules/catalog/service";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Packages and Pricing",
+  title: "Packages & GHS Pricing Guide",
   description:
-    "Clear starting packages in Ghana Cedis (GHS) for photography, videography, and graphic design, plus custom quotes.",
+    "Clear starting packages in Ghana Cedis (GHS) for photography, videography, and graphic design in Accra, plus custom itemised quotes within one working day.",
+  alternates: {
+    canonical: "/pricing",
+  },
 };
 
 const KIND_TITLES: Record<ServiceKind, string> = {

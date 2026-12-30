@@ -7,9 +7,12 @@ import { getPublicFaqs } from "@/modules/portfolio/service";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions",
+  title: "Booking & Studio FAQ",
   description:
-    "Answers about booking dates, Mobile Money deposits, delivery timelines, copyright, and rescheduling with Hephzibah Media.",
+    "Straight answers on booking dates, Mobile Money deposits, delivery timelines, copyright, and rescheduling for photography, film, and design in Accra.",
+  alternates: {
+    canonical: "/faq",
+  },
 };
 
 export default async function FaqPage() {

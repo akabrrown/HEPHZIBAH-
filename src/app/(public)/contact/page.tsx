@@ -11,8 +11,12 @@ import { getPublicPolicyVersions } from "@/modules/content-legal/service";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Contact",
-  description: "Reach Hephzibah Media via WhatsApp, phone, email, or the studio enquiry form.",
+  title: "Contact Our Accra Studio Desk",
+  description:
+    "Reach the Hephzibah Media studio desk in Accra via WhatsApp, phone, email, or our enquiry form for photography, videography, and graphic design bookings.",
+  alternates: {
+    canonical: "/contact",
+  },
 };
 
 export default async function ContactPage() {

@@ -5,8 +5,12 @@ import { getPublicLegalDocument } from "@/modules/content-legal/service";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "How Hephzibah Media collects, stores, and protects booking and enquiry data under Ghana Act 843.",
+  title: "Privacy Policy & Data Rights",
+  description:
+    "How Hephzibah Media collects, stores, and protects client booking, media consent, and studio enquiry data under Ghana Data Protection Act 843.",
+  alternates: {
+    canonical: "/privacy",
+  },
 };
 
 export default async function PrivacyPage() {

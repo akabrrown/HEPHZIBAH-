@@ -64,8 +64,11 @@ export async function generateMetadata({
   }
   const copy = KIND_COPY[kind as ServiceKind];
   return {
-    title: `${copy.title} Services`,
+    title: `${copy.title} Services in Accra, Ghana`,
     description: copy.intro,
+    alternates: {
+      canonical: `/services/${kind}`,
+    },
   };
 }
 

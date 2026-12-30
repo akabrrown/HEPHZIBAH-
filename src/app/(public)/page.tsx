@@ -13,9 +13,14 @@ import { getPublicPortfolioList, getPublicTestimonials } from "@/modules/portfol
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Hephzibah Media, Photography, Videography & Graphic Design",
+  title: {
+    absolute: "Hephzibah Media | Photography, Film & Design Studio",
+  },
   description:
-    "Event and commercial photography, videography, and graphic design across Ghana. Judge the work and send a booking request in under three minutes.",
+    "Event and commercial photography, videography, and graphic design studio in Accra, Ghana. Explore client galleries and request a quote in minutes.",
+  alternates: {
+    canonical: "/",
+  },
 };
 
 const SERVICE_PANELS = [

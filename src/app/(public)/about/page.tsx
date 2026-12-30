@@ -7,9 +7,12 @@ import { getPublicSiteSettings } from "@/modules/catalog/service";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "About",
+  title: "About Our Accra Visual Studio",
   description:
-    "How the Hephzibah Media crew prepares, shoots, and delivers photography, videography, and graphic design across Ghana.",
+    "Learn how the Hephzibah Media crew prepares, shoots, and delivers photography, videography, and graphic design for weddings, events, and brands in Ghana.",
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 export default async function AboutPage() {

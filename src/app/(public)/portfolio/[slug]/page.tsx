@@ -28,9 +28,19 @@ export async function generateMetadata({
   const { slug } = await params;
   const item = await getPublicPortfolioDetail(slug);
   if (!item) return { title: "Portfolio item not found" };
+  const baseDesc =
+    item.summary && item.summary.length >= 120
+      ? item.summary.slice(0, 158)
+      : `${item.summary ? `${item.summary} ` : ""}Explore ${item.title}, a ${item.kind} collection captured by Hephzibah Media in ${item.location_text ?? "Accra, Ghana"}.`.slice(
+          0,
+          158
+        );
   return {
-    title: item.title,
-    description: item.summary ?? `${item.title}, ${item.kind} commission by Hephzibah Media.`,
+    title: `${item.title} (${item.kind})`,
+    description: baseDesc,
+    alternates: {
+      canonical: `/portfolio/${slug}`,
+    },
   };
 }
 
