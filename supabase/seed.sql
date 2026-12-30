@@ -8,6 +8,7 @@ insert into occasions (slug, name, applies_to, sort_order) values
   ('funeral-memorial',      'Funeral / memorial',            '{photography,videography}', 60),
   ('church-event',          'Church or religious event',     '{photography,videography}', 70),
   ('corporate-event',       'Corporate event or conference', '{photography,videography}', 80),
+  ('pageants-awards-galas', 'Pageants, awards & galas',      '{photography,videography}', 85),
   ('brand-campaign',        'Brand or product campaign',     '{photography,videography,design}', 90),
   ('music-video',           'Music video',                   '{videography}', 100);
 
