@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Reveal } from "@/components/motion/luxury-motion";
 import { ButtonLink } from "@/components/ui/button";
-import { PageHeading } from "@/components/ui/page-heading";
-import { PortfolioGalleryClient } from "@/components/ui/lightbox";
+import { CollectionHero, PortfolioGalleryClient } from "@/components/ui/lightbox";
 import { PortfolioTile } from "@/components/ui/portfolio-tile";
-import { RecDot } from "@/components/ui/viewfinder";
+import { resolveImageUrl } from "@/lib/media";
 import { getPublicPortfolioDetail, getPublicPortfolioList } from "@/modules/portfolio/service";
 
 export const revalidate = 300;
@@ -48,63 +49,81 @@ export default async function PortfolioItemPage({
     .filter((other) => other.id !== item.id)
     .slice(0, 2);
 
+  const assets = item.media_assets ?? [];
+  const coverAsset = assets.find((a) => a.is_cover) ?? assets[0] ?? item.cover_asset;
+  const coverPublicId =
+    coverAsset?.type === "video_embed"
+      ? coverAsset.poster_public_id
+      : coverAsset?.cloudinary_public_id;
+  const coverUrl = resolveImageUrl(coverPublicId, { width: 1920 });
+  const year = item.shot_on
+    ? item.shot_on.slice(0, 4)
+    : item.published_at
+      ? item.published_at.slice(0, 4)
+      : null;
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <div className="mb-6">
-        <Link
-          href="/portfolio"
-          className="inline-flex min-h-[44px] items-center text-sm text-[var(--cyan)] underline underline-offset-4"
-        >
-          Back to portfolio
-        </Link>
-      </div>
+    <div>
+      {/* Full-bleed Parallax Collection Hero */}
+      <CollectionHero
+        title={item.title}
+        summary={item.summary}
+        kind={item.occasion_name ?? item.kind}
+        location={item.location_text}
+        year={year}
+        photoCount={assets.length}
+        coverUrl={coverUrl}
+      />
 
-      <header className="space-y-4 border-b border-[var(--hairline)] pb-6">
-        <PageHeading
-          title={item.title}
-          ghostTitle={item.kind}
-          description={item.summary}
-        />
-        {item.kind === "videography" && (
-          <div className="pt-1">
-            <RecDot label="VIDEO" />
-          </div>
-        )}
-      </header>
-
-      <div className="mt-8">
-        {item.media_assets && item.media_assets.length > 0 ? (
-          <PortfolioGalleryClient assets={item.media_assets} title={item.title} />
-        ) : (
-          <p className="text-sm text-[var(--grey)]">No media frames attached yet.</p>
-        )}
-      </div>
-
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border border-[var(--hairline)] bg-[var(--ink-2)] p-6">
-        <div>
-          <h2 className="font-display text-xl font-bold">Planning something similar?</h2>
-          <p className="mt-1 text-sm text-[var(--grey)]">
-            Send a request with your date or deadline and we will quote within one working day.
-          </p>
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div className="mb-8">
+          <Link
+            href="/portfolio"
+            className="font-ui inline-flex min-h-[44px] items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[var(--grey)] transition-colors hover:text-[var(--cyan)]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>All collections</span>
+          </Link>
         </div>
-        <ButtonLink
-          href={`/book?kind=${item.kind}${item.occasion_id ? `&occasion=${item.occasion_id}` : ""}`}
-          variant="secondary"
-        >
-          Request a similar booking
-        </ButtonLink>
-      </div>
 
-      {related.length > 0 && (
-        <section className="mt-14 border-t border-[var(--hairline)] pt-10">
-          <h2 className="mb-6 font-display text-2xl font-bold">More {item.kind} work</h2>
-          <div className="grid gap-6 sm:grid-cols-2">
-            {related.map((other) => (
-              <PortfolioTile key={other.id} item={other} />
-            ))}
+        {assets.length > 0 ? (
+          <PortfolioGalleryClient assets={assets} title={item.title} />
+        ) : (
+          <p className="rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-8 text-sm text-[var(--grey)]">
+            No media frames attached yet.
+          </p>
+        )}
+
+        <Reveal className="mt-16 flex flex-wrap items-center justify-between gap-6 rounded-3xl border border-[var(--hairline)] bg-[var(--ink-2)] p-7 sm:p-9">
+          <div>
+            <h2 className="font-serif-display text-3xl font-medium text-[var(--white)]">
+              Planning something similar?
+            </h2>
+            <p className="mt-1.5 text-sm text-[var(--grey)]">
+              Send your date or brief and we will reply with an itemised quote within one working day.
+            </p>
           </div>
-        </section>
-      )}
+          <ButtonLink
+            href={`/book?kind=${item.kind}${item.occasion_id ? `&occasion=${item.occasion_id}` : ""}`}
+            variant="primary"
+          >
+            Request a similar booking
+          </ButtonLink>
+        </Reveal>
+
+        {related.length > 0 && (
+          <section className="mt-16 border-t border-[var(--hairline)] pt-12">
+            <h2 className="mb-8 font-serif-display text-3xl font-medium text-[var(--white)] sm:text-4xl">
+              More {item.kind} collections
+            </h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:gap-8">
+              {related.map((other) => (
+                <PortfolioTile key={other.id} item={other} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
     </div>
   );
 }
