@@ -80,7 +80,7 @@ export function DisciplineAccordion({ panels }: { panels: DisciplinePanelData[] 
                     <img
                       src={panel.backdropSrc}
                       alt={panel.backdropAlt}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                       className={
                         panel.backdropFit === "contain"
@@ -106,14 +106,18 @@ export function DisciplineAccordion({ panels }: { panels: DisciplinePanelData[] 
                   </div>
                 )}
 
-                {/* Editorial dark scrim for guaranteed WCAG AAA text contrast */}
+                {/* Editorial scrim: bottom-only for crisp brand emblems, full for photos */}
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-                    isActive
-                      ? "bg-gradient-to-t from-[#0B0A09] via-[#0B0A09]/55 to-[#0B0A09]/25"
-                      : "bg-gradient-to-t from-[#0B0A09]/95 via-[#0B0A09]/65 to-[#0B0A09]/40"
-                  }`}
+                  className={
+                    panel.backdropFit === "contain"
+                      ? "pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#0B0A09] via-[#0B0A09]/75 to-transparent"
+                      : `pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+                          isActive
+                            ? "bg-gradient-to-t from-[#0B0A09] via-[#0B0A09]/55 to-[#0B0A09]/25"
+                            : "bg-gradient-to-t from-[#0B0A09]/95 via-[#0B0A09]/65 to-[#0B0A09]/40"
+                        }`
+                  }
                 />
 
                 {/* Top row: index + official discipline logo when expanded */}

@@ -39,7 +39,7 @@ const DISCIPLINE_SPECS = {
 
 const DISCIPLINE_LOGOS = {
   photography: {
-    src: "/media/logo-hephzibah-photography.webp",
+    src: "/media/logo-hephzibah-photography.jpg",
     alt: "Hephzibah Photography official brand logo",
   },
   videography: {

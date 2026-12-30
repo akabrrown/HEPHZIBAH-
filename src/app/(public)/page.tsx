@@ -28,7 +28,7 @@ const SERVICE_PANELS = [
     kind: "photography" as const,
     index: "01",
     title: "Photography",
-    logoSrc: "/media/logo-hephzibah-photography.webp",
+    logoSrc: "/media/logo-hephzibah-photography.jpg",
     logoAlt: "Hephzibah Photography official brand logo",
     tagline: "Weddings, traditional ceremonies, funerals, corporate gatherings, and portraits.",
     deliverables: [
@@ -107,7 +107,7 @@ export default async function HomePage() {
 
   const photoBackdrop = customPhotoCover
     ? resolveImageUrl(customPhotoCover, { width: 1200 })
-    : "/media/logo-hephzibah-photography.webp";
+    : "/media/logo-hephzibah-photography.jpg";
 
   const videoBackdrop = customVideoCover
     ? resolveImageUrl(customVideoCover, { width: 1200 })
