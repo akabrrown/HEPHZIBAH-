@@ -2,6 +2,62 @@ import type { DbTx } from "@/lib/db";
 import type { ServiceKind } from "@/modules/catalog/schema";
 import type { FaqItem, MediaAsset, PortfolioItem, Testimonial } from "./schema";
 
+export interface FeaturedRingFrame {
+  id: string;
+  cloudinary_public_id: string;
+  alt_text: string | null;
+  caption: string | null;
+  collection_slug: string;
+  collection_title: string;
+  collection_kind: ServiceKind;
+  occasion_name: string | null;
+}
+
+export async function findFeaturedRingFrames(
+  tx: DbTx,
+  limit: number = 12
+): Promise<FeaturedRingFrame[]> {
+  const safeLimit = Math.min(Math.max(Math.trunc(limit), 4), 16);
+  const res = await tx.query<FeaturedRingFrame>(
+    `with ranked as (
+       select m.id,
+              m.cloudinary_public_id,
+              m.alt_text,
+              m.caption,
+              pi.slug as collection_slug,
+              pi.title as collection_title,
+              pi.kind as collection_kind,
+              o.name as occasion_name,
+              pi.is_featured,
+              pi.sort_order,
+              row_number() over (
+                partition by pi.id
+                order by m.is_cover desc, m.position asc, m.created_at asc
+              ) as frame_rank
+         from media_assets m
+         join portfolio_items pi on pi.id = m.portfolio_item_id
+         left join occasions o on o.id = pi.occasion_id
+        where pi.status = 'published'
+          and m.type = 'image'
+          and m.cloudinary_public_id is not null
+     )
+     select id,
+            cloudinary_public_id,
+            alt_text,
+            caption,
+            collection_slug,
+            collection_title,
+            collection_kind,
+            occasion_name
+       from ranked
+      where frame_rank <= 4
+      order by is_featured desc, frame_rank asc, sort_order asc
+      limit $1`,
+    [safeLimit]
+  );
+  return res.rows;
+}
+
 export async function findPublishedPortfolioItems(
   tx: DbTx,
   filters?: { kind?: ServiceKind; occasionSlug?: string; featuredOnly?: boolean }

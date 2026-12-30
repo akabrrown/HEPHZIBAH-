@@ -9,11 +9,13 @@ import {
   findAllFaqsAdmin,
   findAllPortfolioAdmin,
   findAllTestimonialsAdmin,
+  findFeaturedRingFrames,
   findPortfolioAdminById,
   findPortfolioItemBySlug,
   findPublishedFaqs,
   findPublishedPortfolioItems,
   findPublishedTestimonials,
+  type FeaturedRingFrame,
 } from "./repository";
 import {
   faqUpsertSchema,
@@ -26,6 +28,20 @@ import {
   type PortfolioItem,
   type Testimonial,
 } from "./schema";
+
+export type { FeaturedRingFrame };
+
+export const getPublicFeaturedRingFrames = cache(
+  async (limit: number = 12): Promise<FeaturedRingFrame[]> => {
+    const cacheKey = `portfolio:ring:${limit}`;
+    const cached = getCached<FeaturedRingFrame[]>(cacheKey);
+    if (cached) return cached;
+
+    const result = await withAnonRole((tx) => findFeaturedRingFrames(tx, limit));
+    setCached(cacheKey, result, 300);
+    return result;
+  }
+);
 
 export const getPublicPortfolioList = cache(async (filters?: {
   kind?: ServiceKind;

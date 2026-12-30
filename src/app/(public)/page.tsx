@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { ArrowUpRight, Layers } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { FeaturedRingCarousel } from "@/components/home/featured-ring-carousel";
 import { HeroSlideshow } from "@/components/home/hero-slideshow";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/luxury-motion";
-import { ButtonLink } from "@/components/ui/button";
-import { PortfolioTile } from "@/components/ui/portfolio-tile";
 import { getPublicSiteSettings } from "@/modules/catalog/service";
 import { getPublicHeroSlides } from "@/modules/hero-slides/service";
-import { getPublicPortfolioList, getPublicTestimonials } from "@/modules/portfolio/service";
+import { getPublicFeaturedRingFrames, getPublicTestimonials } from "@/modules/portfolio/service";
 
 export const revalidate = 1800;
 
@@ -92,15 +91,12 @@ const HOW_IT_WORKS = [
 ];
 
 export default async function HomePage() {
-  const [settings, portfolio, testimonials, heroSlides] = await Promise.all([
+  const [settings, ringFrames, testimonials, heroSlides] = await Promise.all([
     getPublicSiteSettings(),
-    getPublicPortfolioList({}),
+    getPublicFeaturedRingFrames(12),
     getPublicTestimonials(),
     getPublicHeroSlides(),
   ]);
-
-  const featuredItems = portfolio.filter((item) => item.is_featured);
-  const showcase = (featuredItems.length > 0 ? featuredItems : portfolio).slice(0, 4);
 
   return (
     <div>
@@ -209,48 +205,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Featured portfolio */}
-      {showcase.length > 0 && (
-        <section className="border-t border-[var(--hairline)] py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-12">
-              <div>
-                <p className="font-mono-meta text-[11px] uppercase tracking-[0.22em] text-[var(--cyan)]">
-                  Portfolio Showcase
-                </p>
-                <h2 className="mt-2 font-serif-display text-3xl font-medium tracking-[-0.02em] text-[var(--white)] sm:text-5xl">
-                  Recent work
-                </h2>
-              </div>
-              <Link
-                href="/portfolio"
-                className="group inline-flex min-h-[44px] items-center gap-1.5 font-mono-meta text-xs uppercase tracking-[0.16em] text-[var(--cyan)] transition-colors hover:text-[var(--cyan-hover)]"
-              >
-                <span>View all work</span>
-                <ArrowUpRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
-            </Reveal>
-
-            <StaggerGroup className="grid gap-6 sm:grid-cols-2 lg:gap-8">
-              {showcase.map((item) => (
-                <StaggerItem key={item.id}>
-                  <PortfolioTile item={item} />
-                </StaggerItem>
-              ))}
-            </StaggerGroup>
-
-            <Reveal className="mt-10 flex justify-center sm:mt-12">
-              <ButtonLink href="/portfolio" variant="secondary" className="px-8">
-                <span>Show more work</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </ButtonLink>
-            </Reveal>
-          </div>
-        </section>
-      )}
+      {/* Featured portfolio 3D cylindrical ring */}
+      {ringFrames.length > 0 && <FeaturedRingCarousel frames={ringFrames} />}
 
       {/* How booking works */}
       <section className="border-t border-[var(--hairline)] bg-[var(--ink-2)] py-16 sm:py-24">
