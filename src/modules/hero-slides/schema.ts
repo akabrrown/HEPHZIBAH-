@@ -19,6 +19,7 @@ export interface HeroSlide {
 const LOCAL_MEDIA_RE = /^\/media\/[a-zA-Z0-9._/-]+$/;
 const CLOUDINARY_PUBLIC_ID_RE = /^[a-zA-Z0-9/_-]{2,300}(\.[a-zA-Z0-9]{2,6})?$/;
 const CLOUDINARY_HTTPS_RE = /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/.+$/;
+const PIXIESET_HTTPS_RE = /^https:\/\/images\.pixieset\.com\/.+$/;
 
 export function isSafeSlideImageRef(value: string): boolean {
   const trimmed = value.trim();
@@ -29,7 +30,8 @@ export function isSafeSlideImageRef(value: string): boolean {
   return (
     LOCAL_MEDIA_RE.test(trimmed) ||
     CLOUDINARY_PUBLIC_ID_RE.test(trimmed) ||
-    CLOUDINARY_HTTPS_RE.test(trimmed)
+    CLOUDINARY_HTTPS_RE.test(trimmed) ||
+    PIXIESET_HTTPS_RE.test(trimmed)
   );
 }
 

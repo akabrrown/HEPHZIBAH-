@@ -18,6 +18,7 @@ import { useOnlineStatus } from "@/lib/use-online-status";
 import type { HeroSlide } from "@/modules/hero-slides/schema";
 
 const STUDIO_HERO_PRESETS = [
+  { id: "/media/hero-wedding-landscape.jpg", label: "Wedding Couple Portrait (16:9)" },
   { id: "/media/hephzibah-hero-bg.jpg", label: "Studio Team Portrait (Accra)" },
   { id: "/media/hephzibah-hero-crew.jpg", label: "Production Crew Wide" },
   { id: "/media/hephzibah-photography.webp", label: "Event Photography Still" },
@@ -81,6 +82,7 @@ export function HeroSlidesClient({ initialSlides }: { initialSlides: HeroSlide[]
   const [manualHeadline, setManualHeadline] = useState("");
   const [manualSubcopy, setManualSubcopy] = useState("");
   const [manualActive, setManualActive] = useState(true);
+  const [manualErrors, setManualErrors] = useState<{ image?: string; alt?: string }>({});
 
   // Inline editor state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -136,95 +138,21 @@ export function HeroSlidesClient({ initialSlides }: { initialSlides: HeroSlide[]
           return;
         }
 
-        setUploadProgress(`Signing & uploading ${idx + 1} of ${files.length}: ${file.name}...`);
-
-        const signRes = await fetch("/api/admin/uploads/sign", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ folder: "hephzibah/hero" }),
-        });
-        const signData = (await signRes.json().catch(() => null)) as {
-          signature?: string;
-          timestamp?: number;
-          folder?: string;
-          cloudName?: string;
-          apiKey?: string;
-          maxFileSizeBytes?: number;
-          allowedFormats?: string[];
-        } | null;
-
-        if (!signRes.ok || !signData?.signature || !signData.cloudName || !signData.apiKey) {
-          setBanner({
-            kind: "err",
-            text: readErrorMessage(
-              signData,
-              "Cloudinary upload signing failed. Use the studio preset/ID form below if keys are absent."
-            ),
-          });
-          return;
-        }
-
-        const serverMax =
-          typeof signData.maxFileSizeBytes === "number"
-            ? signData.maxFileSizeBytes
-            : MAX_UPLOAD_BYTES;
-        if (file.size > serverMax) {
-          setBanner({
-            kind: "err",
-            text: `"${file.name}" exceeds the ${Math.round(serverMax / (1024 * 1024))} MB limit.`,
-          });
-          return;
-        }
-
-        const allowedFormats =
-          Array.isArray(signData.allowedFormats) && signData.allowedFormats.length > 0
-            ? signData.allowedFormats.join(",")
-            : "jpg,jpeg,png,webp,avif";
+        setUploadProgress(`Uploading ${idx + 1} of ${files.length}: ${file.name}...`);
 
         const formData = new FormData();
         formData.append("file", file);
-        formData.append("api_key", signData.apiKey);
-        formData.append("timestamp", String(signData.timestamp));
-        formData.append("signature", signData.signature);
-        formData.append("folder", signData.folder ?? "hephzibah/hero");
-        formData.append("allowed_formats", allowedFormats);
+        formData.append("alt_text", deriveAltFromFilename(file.name));
 
-        const uploadRes = await fetch(
-          `https://api.cloudinary.com/v1_1/${signData.cloudName}/image/upload`,
-          { method: "POST", body: formData }
-        );
-        const uploaded = (await uploadRes.json().catch(() => null)) as {
-          public_id?: string;
-          error?: { message?: string };
-        } | null;
-
-        if (!uploadRes.ok || !uploaded?.public_id) {
-          const cloudMsg = uploaded?.error?.message;
-          setBanner({
-            kind: "err",
-            text: cloudMsg
-              ? `Cloudinary rejected "${file.name}": ${cloudMsg}`
-              : `Could not upload "${file.name}" to Cloudinary.`,
-          });
-          return;
-        }
-
-        const createRes = await fetch("/api/admin/hero-slides", {
+        const uploadRes = await fetch("/api/admin/hero-slides/upload", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            image_public_id: String(uploaded.public_id),
-            alt_text: deriveAltFromFilename(file.name),
-            focal_x: 50,
-            focal_y: 30,
-            is_active: true,
-          }),
+          body: formData,
         });
-        const createdData = await createRes.json().catch(() => null);
-        if (!createRes.ok) {
+        const createdData = await uploadRes.json().catch(() => null);
+        if (!uploadRes.ok) {
           setBanner({
             kind: "err",
-            text: readErrorMessage(createdData, `Uploaded image but failed saving slide "${file.name}".`),
+            text: readErrorMessage(createdData, `Failed uploading "${file.name}".`),
           });
           return;
         }
@@ -254,6 +182,20 @@ export function HeroSlidesClient({ initialSlides }: { initialSlides: HeroSlide[]
   async function handleAddManualSlide(e: React.FormEvent) {
     e.preventDefault();
     setBanner(null);
+    const nextErrors: { image?: string; alt?: string } = {};
+    if (!manualImageId.trim()) {
+      nextErrors.image = "Enter an image URL, Cloudinary public ID, or /media/... path.";
+    }
+    if (manualAlt.trim().length < 3) {
+      nextErrors.alt = "Enter descriptive alt text (at least 3 characters).";
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setManualErrors(nextErrors);
+      setBanner({ kind: "err", text: "Please fill in the highlighted fields before adding the slide." });
+      return;
+    }
+    setManualErrors({});
+
     const fx = Number(manualFocalX);
     const fy = Number(manualFocalY);
     if (!Number.isInteger(fx) || fx < 0 || fx > 100 || !Number.isInteger(fy) || fy < 0 || fy > 100) {
@@ -518,7 +460,7 @@ export function HeroSlidesClient({ initialSlides }: { initialSlides: HeroSlide[]
               id="hero-slide-upload-input"
               type="file"
               multiple
-              accept="image/jpeg,image/png,image/webp,image/avif"
+              accept="image/*"
               disabled={busy || !isOnline}
               onChange={(e) => {
                 const inputEl = e.currentTarget;
@@ -561,19 +503,32 @@ export function HeroSlidesClient({ initialSlides }: { initialSlides: HeroSlide[]
               </select>
             </FormField>
 
-            <FormField label="Image path or Cloudinary public ID" id="hero-public-id" required>
+            <FormField
+              label="Image URL, Cloudinary ID, or /media/ path"
+              id="hero-public-id"
+              required
+              error={manualErrors.image}
+            >
               <input
                 id="hero-public-id"
                 type="text"
                 required
                 className={`${INPUT_CLASSES} font-mono-meta`}
                 value={manualImageId}
-                onChange={(e) => setManualImageId(e.target.value)}
-                placeholder="hephzibah/hero/my-slide"
+                onChange={(e) => {
+                  setManualImageId(e.target.value);
+                  if (manualErrors.image) setManualErrors((p) => ({ ...p, image: undefined }));
+                }}
+                placeholder="https://images.pixieset.com/... or /media/..."
               />
             </FormField>
 
-            <FormField label="Accessible alt text" id="hero-alt" required>
+            <FormField
+              label="Accessible alt text"
+              id="hero-alt"
+              required
+              error={manualErrors.alt}
+            >
               <input
                 id="hero-alt"
                 type="text"
@@ -582,7 +537,10 @@ export function HeroSlidesClient({ initialSlides }: { initialSlides: HeroSlide[]
                 maxLength={300}
                 className={INPUT_CLASSES}
                 value={manualAlt}
-                onChange={(e) => setManualAlt(e.target.value)}
+                onChange={(e) => {
+                  setManualAlt(e.target.value);
+                  if (manualErrors.alt) setManualErrors((p) => ({ ...p, alt: undefined }));
+                }}
                 placeholder="Bride and groom portrait under cathedral light in Accra"
               />
             </FormField>
