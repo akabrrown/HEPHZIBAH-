@@ -18,6 +18,7 @@ const NAV_LINKS = [
   { href: "/portfolio", label: "Portfolio" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
+  { href: "/client-access", label: "Client Access" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
 ];

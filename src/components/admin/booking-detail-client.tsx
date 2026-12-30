@@ -475,12 +475,21 @@ export function BookingDetailClient({
           markCompleted: markCompleteWithGallery,
         }),
       });
-      const data = await res.json().catch(() => null);
+      const data = (await res.json().catch(() => null)) as { statusUrl?: string | null } | null;
       if (!res.ok) {
         setAlertError(extractApiError(data, "Failed to save gallery delivery."));
         return;
       }
-      setAlertSuccess("Client gallery deliverables updated successfully. Visible on client status page.");
+      if (data?.statusUrl) {
+        setRotatedLink(data.statusUrl);
+      }
+      setAlertSuccess(
+        trimmedUrl
+          ? markCompleteWithGallery
+            ? "Gallery saved, booking marked Completed, and client emailed their private download link."
+            : "Gallery saved and client emailed their private download link."
+          : "Client gallery delivery details updated."
+      );
       router.refresh();
     } catch {
       setAlertError("Network error while saving gallery deliverables.");
@@ -1057,22 +1066,36 @@ export function BookingDetailClient({
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--hairline)]">
-                {/^https?:\/\//i.test(galleryUrl.trim()) ? (
-                  <a
-                    href={galleryUrl.trim()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[var(--cyan)] hover:underline"
-                  >
-                    <span>Test gallery link</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                ) : (
-                  <span />
-                )}
+                <div className="flex flex-wrap items-center gap-3">
+                  {/^https?:\/\//i.test(galleryUrl.trim()) && (
+                    <a
+                      href={galleryUrl.trim()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-mono font-bold text-[var(--cyan)] hover:underline"
+                    >
+                      <span>Test gallery link</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                  {/^https?:\/\//i.test(galleryUrl.trim()) && booking.client_phone && (
+                    <a
+                      href={buildWhatsAppUrl(
+                        booking.client_phone,
+                        `Hello ${booking.client_name}, your Hephzibah Media gallery for booking ${booking.reference} is ready to download!${rotatedLink ? `\n\nPrivate status & download page: ${rotatedLink}` : `\n\nDownload link: ${galleryUrl.trim()}`}${galleryPin.trim() ? `\nAccess PIN: ${galleryPin.trim()}` : ""}${galleryNotes.trim() ? `\nNote: ${galleryNotes.trim()}` : ""}`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--cyan)]/60 bg-[var(--cyan)]/10 px-4 text-xs font-semibold text-[var(--cyan)] transition-colors hover:bg-[var(--cyan)] hover:text-[var(--btn-action-text)]"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Notify on WhatsApp</span>
+                    </a>
+                  )}
+                </div>
 
                 <Button type="submit" variant="cyan" disabled={busy}>
-                  {busy ? "Saving deliverables..." : "Save Gallery Deliverables"}
+                  {busy ? "Saving & emailing client..." : "Save & Notify Client"}
                 </Button>
               </div>
             </form>

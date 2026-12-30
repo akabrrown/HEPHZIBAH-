@@ -884,7 +884,7 @@ export async function saveBookingGalleryDelivery(
   admin: AdminSessionPayload,
   bookingId: string,
   rawInput: unknown
-): Promise<BookingRecord> {
+): Promise<{ booking: BookingRecord; statusUrl: string | null }> {
   const parsed = galleryDeliverySchema.safeParse(rawInput);
   if (!parsed.success) {
     throw new ProblemError(422, "validation_error", "Invalid gallery delivery parameters", "Check form values.", {
@@ -892,8 +892,12 @@ export async function saveBookingGalleryDelivery(
     });
   }
   const v = parsed.data;
+  const env = getServerEnv();
+  const shouldNotify = Boolean(v.galleryUrl);
+  const rawToken = shouldNotify ? generateAccessToken() : null;
+  const tokenHash = rawToken ? hashAccessToken(rawToken) : null;
 
-  return withAdminRole(admin.adminId, admin.aal, async (tx) => {
+  const updated = await withAdminRole(admin.adminId, admin.aal, async (tx) => {
     const booking = await findBookingById(tx, bookingId);
     if (!booking) {
       throw new ProblemError(404, "not_found", "Booking not found", "No booking matches that ID.");
@@ -901,7 +905,7 @@ export async function saveBookingGalleryDelivery(
 
     const nextStatus = v.markCompleted && booking.status === "confirmed" ? "completed" : undefined;
 
-    const updated = await updateBookingGalleryDelivery(tx, booking.id, {
+    const saved = await updateBookingGalleryDelivery(tx, booking.id, {
       galleryUrl: v.galleryUrl ?? null,
       galleryPin: v.galleryPin ?? null,
       galleryNotes: v.galleryNotes ?? null,
@@ -909,21 +913,28 @@ export async function saveBookingGalleryDelivery(
       status: nextStatus,
     });
 
-    if (!updated) {
+    if (!saved) {
       throw new ProblemError(500, "database_error", "Failed to update gallery delivery", "Please try again.");
     }
 
+    if (tokenHash) {
+      await tx.query(`update bookings set access_token_hash = $2 where id = $1::uuid`, [
+        booking.id,
+        tokenHash,
+      ]);
+    }
+
     const eventNote = v.galleryUrl
-      ? `Deliverables uploaded to studio gallery${v.galleryPin ? " (PIN protected)" : ""}.`
+      ? `Deliverables uploaded to studio gallery${v.galleryPin ? " (PIN protected)" : ""}. Client notified by email.`
       : "Studio gallery delivery details updated.";
 
     await tx.query(
       `insert into booking_events (booking_id, actor_type, actor_id, event_type, from_status, to_status, note, visible_to_client)
        values ($1::uuid, 'admin', $2::uuid, 'gallery_delivered', $3::booking_status, $4::booking_status, $5, true)`,
-      [booking.id, admin.adminId, booking.status, updated.status, eventNote]
+      [booking.id, admin.adminId, booking.status, saved.status, eventNote]
     );
 
-    if (updated.status === "completed") {
+    if (saved.status === "completed") {
       invalidateCache("booking");
       try {
         revalidatePath("/book");
@@ -932,7 +943,94 @@ export async function saveBookingGalleryDelivery(
       }
     }
 
-    return updated;
+    return saved;
   });
+
+  let statusUrl: string | null = null;
+  if (shouldNotify && rawToken) {
+    statusUrl = `${env.NEXT_PUBLIC_SITE_URL}/booking/status/${encodeURIComponent(updated.reference)}?t=${encodeURIComponent(rawToken)}`;
+    await withServiceRole((svcTx) =>
+      enqueueOutboxEmail(svcTx, {
+        dedupeKey: `gallery-ready:${updated.id}:${Date.now()}`,
+        toEmail: updated.client_email,
+        template: "gallery_ready",
+        payload: {
+          booking_id: updated.id,
+          reference: updated.reference,
+          client_name: updated.client_name,
+          status_url: statusUrl,
+          gallery_pin: updated.gallery_pin,
+          gallery_notes: updated.gallery_notes,
+          gallery_expires_at: updated.gallery_expires_at,
+        },
+      })
+    );
+    await processEmailOutbox().catch(() => undefined);
+  }
+
+  return { booking: updated, statusUrl };
+}
+
+export async function recoverClientBookingLink(rawInput: unknown): Promise<{ ok: true }> {
+  const obj = rawInput && typeof rawInput === "object" ? (rawInput as Record<string, unknown>) : {};
+  const reference = typeof obj.reference === "string" ? obj.reference.trim().toUpperCase() : "";
+  const email = typeof obj.email === "string" ? obj.email.trim().toLowerCase() : "";
+
+  const fieldErrors: Record<string, string[]> = {};
+  if (!/^HM-[0-9]{4}-[A-Z2-9]{5}$/.test(reference)) {
+    fieldErrors.reference = ["Enter a valid booking reference (for example HM-2612-ABCDE)."];
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    fieldErrors.email = ["Enter the email address you used when booking."];
+  }
+  if (Object.keys(fieldErrors).length > 0) {
+    throw new ProblemError(422, "validation_error", "Check your details", "Please correct the highlighted fields.", {
+      fieldErrors,
+    });
+  }
+
+  const env = getServerEnv();
+  const matched = await withServiceRole(async (tx) => {
+    const res = await tx.query<{ id: string; reference: string; client_name: string; client_email: string }>(
+      `select id, reference, client_name, client_email::text as client_email
+         from bookings
+        where upper(reference) = $1
+          and lower(client_email::text) = $2
+          and client_name <> 'Anonymised'
+        limit 1`,
+      [reference, email]
+    );
+    const row = res.rows[0];
+    if (!row) return null;
+
+    const rawToken = generateAccessToken();
+    const tokenHash = hashAccessToken(rawToken);
+    await tx.query(`update bookings set access_token_hash = $2 where id = $1::uuid`, [row.id, tokenHash]);
+    await tx.query(
+      `insert into booking_events (booking_id, actor_type, event_type, note, visible_to_client)
+       values ($1::uuid, 'client', 'token_recovered', 'Client requested a fresh status link via Client Access', false)`,
+      [row.id]
+    );
+    const statusUrl = `${env.NEXT_PUBLIC_SITE_URL}/booking/status/${encodeURIComponent(row.reference)}?t=${encodeURIComponent(rawToken)}`;
+    await enqueueOutboxEmail(tx, {
+      dedupeKey: `client-recover:${row.id}:${Date.now()}`,
+      toEmail: row.client_email,
+      template: "new_status_link",
+      payload: {
+        booking_id: row.id,
+        reference: row.reference,
+        client_name: row.client_name,
+        status_url: statusUrl,
+      },
+    });
+    return true;
+  });
+
+  if (matched) {
+    await processEmailOutbox().catch(() => undefined);
+  }
+
+  // Uniform response prevents booking reference / email enumeration
+  return { ok: true };
 }
 

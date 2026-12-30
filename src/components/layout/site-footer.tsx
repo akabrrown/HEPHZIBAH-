@@ -15,6 +15,7 @@ const EXPLORE_LINKS = [
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About the Studio" },
   { href: "/testimonials", label: "Client Stories" },
+  { href: "/client-access", label: "Client Access" },
   { href: "/faq", label: "FAQ" },
 ];
 

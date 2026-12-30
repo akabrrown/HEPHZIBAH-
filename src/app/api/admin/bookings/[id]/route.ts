@@ -36,12 +36,12 @@ export async function PATCH(
       const { id } = await context.params;
       const validId = assertUuid(id, "booking ID");
       const body = await readJsonBody(req);
-      const updated = await dedupeRequest(
+      const { booking: updated, statusUrl } = await dedupeRequest(
         `admin-booking-gallery:${validId}:${hashDedupePayload(body)}`,
         () => saveBookingGalleryDelivery(admin, validId, body)
       );
       return NextResponse.json(
-        { booking: updated },
+        { booking: updated, statusUrl },
         { status: 200, headers: { "Cache-Control": "no-store" } }
       );
     } catch (err) {

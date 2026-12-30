@@ -16,6 +16,7 @@ export type EmailTemplateName =
   | "cancellation_received"
   | "booking_cancelled"
   | "new_status_link"
+  | "gallery_ready"
   | "admin_new_enquiry";
 
 export interface RenderedEmail {
@@ -283,8 +284,29 @@ export function renderEmailTemplate(
         `<h1 style="font-size:22px;margin:0 0 12px;">Your new status link</h1>
          <p>Hello ${escapeHtml(clientName)},</p>
          <p>Here is your new private status link for booking <strong style="font-family:ui-monospace,monospace;">${escapeHtml(ref)}</strong>. Any earlier link no longer works.</p>
-         ${statusUrl ? `<p style="margin:20px 0;"><a href="${escapeHtml(statusUrl)}" style="display:inline-block;background:#FF1F2E;color:#0A0A0B;font-weight:700;text-decoration:none;padding:12px 20px;">Open booking status</a></p>` : ""}`,
+         ${statusUrl ? `<p style="margin:20px 0;"><a href="${escapeHtml(statusUrl)}" style="display:inline-block;background:#D4AF6A;color:#0B0A09;font-weight:700;text-decoration:none;padding:12px 20px;">Open booking status</a></p>` : ""}`,
         `Your new status link for ${ref}: ${statusUrl}`,
+        settings,
+        Boolean(statusUrl)
+      );
+    }
+
+    case "gallery_ready": {
+      const pin = payload.gallery_pin ? String(payload.gallery_pin) : "";
+      const notes = payload.gallery_notes ? String(payload.gallery_notes) : "";
+      const expires = payload.gallery_expires_at
+        ? formatAccraDateTime(String(payload.gallery_expires_at))
+        : "";
+      return wrapEmailLayout(
+        `Your studio gallery is ready (${ref}) — ${settings.business_name}`,
+        `<h1 style="font-size:22px;margin:0 0 12px;">Your gallery is ready to download</h1>
+         <p>Hello ${escapeHtml(clientName)},</p>
+         <p>Your finished files for booking <strong style="font-family:ui-monospace,monospace;">${escapeHtml(ref)}</strong> are now ready on your private studio status page.</p>
+         ${pin ? `<p style="padding:12px 14px;border:1px solid #2A2C31;background:#16171A;"><strong>Gallery Access PIN:</strong> <span style="font-family:ui-monospace,monospace;color:#D4AF6A;font-size:16px;letter-spacing:0.12em;">${escapeHtml(pin)}</span></p>` : ""}
+         ${notes ? `<p style="color:#A8A298;font-size:14px;"><strong>Studio note:</strong> ${escapeHtml(notes)}</p>` : ""}
+         ${expires ? `<p style="color:#A8A298;font-size:13px;">Available until ${escapeHtml(expires)}.</p>` : ""}
+         ${statusUrl ? `<p style="margin:22px 0;"><a href="${escapeHtml(statusUrl)}" style="display:inline-block;background:#D4AF6A;color:#0B0A09;font-weight:700;text-decoration:none;padding:12px 22px;">Open &amp; Download Gallery</a></p>` : ""}`,
+        `Your gallery for booking ${ref} is ready!\n\nHello ${clientName},\nOpen your private status page to download your files: ${statusUrl}${pin ? `\nGallery Access PIN: ${pin}` : ""}${notes ? `\nNote: ${notes}` : ""}${expires ? `\nAvailable until: ${expires}` : ""}`,
         settings,
         Boolean(statusUrl)
       );
