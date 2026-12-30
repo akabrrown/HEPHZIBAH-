@@ -369,4 +369,150 @@ insert into media_assets (
   ('f2000000-0000-4000-8000-000000000016'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 15, false, 'https://images.pixieset.com/263376621/5110bfa8a300667b74d33a15f92987ae-large.jpg', 1600, 1067, 'Face of PUSAG photo 16'),
   ('f2000000-0000-4000-8000-000000000017'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 16, false, 'https://images.pixieset.com/263376621/4041a5e2ca78aa599e0b3a7f2141f9ad-large.jpg', 1600, 1067, 'Face of PUSAG photo 17')
 on conflict (id) do nothing;
+
+-- Seed Studio Rich, UPSA Graduation, Hephzibah Photos, and Face of NUGS 2026 Finals
+insert into portfolio_items (
+  id, kind, slug, title, summary, location_text, shot_on,
+  status, is_featured, sort_order, client_consent_to_publish, consent_note, published_at
+) values
+(
+  'f1000000-0000-4000-8000-000000000002'::uuid,
+  'photography',
+  'studio-rich',
+  'Studio Rich',
+  'Studio portrait and editorial lighting session by Hephzibah Media.',
+  'Accra',
+  '2026-05-02',
+  'published',
+  true,
+  2,
+  true,
+  'Imported from https://richhero.pixieset.com/studiorich/',
+  now()
+),
+(
+  'f1000000-0000-4000-8000-000000000003'::uuid,
+  'photography',
+  'upsa-graduation',
+  'UPSA Graduation',
+  'Second session graduation portraits and family celebration coverage at UPSA, Accra.',
+  'Accra',
+  null,
+  'published',
+  true,
+  3,
+  true,
+  'Imported from https://hephzibahmedia49.pixieset.com/upsa2ndsessiongradution/',
+  now()
+),
+(
+  'f1000000-0000-4000-8000-000000000004'::uuid,
+  'photography',
+  'face-of-nugs-2026-finals',
+  'Face of NUGS 2026 Finals',
+  'Main stage, runway, and crowning moments from the Face of NUGS 2026 Finals.',
+  'Accra',
+  '2026-10-31',
+  'published',
+  true,
+  4,
+  true,
+  'Imported from https://hephzibahmedia49.pixieset.com/faceofnugs2026finals/',
+  now()
+),
+(
+  'f1000000-0000-4000-8000-000000000005'::uuid,
+  'photography',
+  'hephzibah-photos',
+  'Hephzibah Studio Highlights',
+  'Selected portrait and event frames from the Hephzibah Media archive.',
+  'Accra',
+  null,
+  'published',
+  false,
+  5,
+  true,
+  'Imported from https://hephzibahmedia49.pixieset.com/hephzibaphotos/',
+  now()
+) on conflict (id) do nothing;
+
+insert into media_assets (
+  id, portfolio_item_id, type, position, is_cover, cloudinary_public_id, width, height, alt_text
+) values
+  -- Studio Rich (17 photos)
+  ('f2000000-0000-4000-8000-000000000101'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 0, true, 'https://images.pixieset.com/909149311/ba1b8813f698bfeb27bba1feb4261275-cover.jpg', 1600, 1067, 'Studio Rich cover portrait'),
+  ('f2000000-0000-4000-8000-000000000102'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 1, false, 'https://images.pixieset.com/909149311/e96cc2763851262f27144a0a3717a10d-large.jpg', 1600, 1067, 'Studio Rich portrait 2'),
+  ('f2000000-0000-4000-8000-000000000103'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 2, false, 'https://images.pixieset.com/909149311/b7a5eeed375406b8413d85c8ae43e943-large.jpg', 1600, 1067, 'Studio Rich portrait 3'),
+  ('f2000000-0000-4000-8000-000000000104'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 3, false, 'https://images.pixieset.com/909149311/00a74b6f4469cad4cda1cfba60d752a2-large.jpg', 1600, 1067, 'Studio Rich portrait 4'),
+  ('f2000000-0000-4000-8000-000000000105'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 4, false, 'https://images.pixieset.com/909149311/a2149d4410a60d75aaee5b47a035274e-large.jpg', 1600, 1067, 'Studio Rich portrait 5'),
+  ('f2000000-0000-4000-8000-000000000106'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 5, false, 'https://images.pixieset.com/909149311/da1b379e79acdb92e5914f0a974bab69-large.jpg', 1600, 1067, 'Studio Rich portrait 6'),
+  ('f2000000-0000-4000-8000-000000000107'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 6, false, 'https://images.pixieset.com/909149311/64bbf522caea721a207992ba968254c4-large.jpg', 1600, 1067, 'Studio Rich portrait 7'),
+  ('f2000000-0000-4000-8000-000000000108'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 7, false, 'https://images.pixieset.com/909149311/de5c328f29555e221cb7712cead90850-large.jpg', 1600, 1067, 'Studio Rich portrait 8'),
+  ('f2000000-0000-4000-8000-000000000109'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 8, false, 'https://images.pixieset.com/909149311/79b27a62d4f71f33cb9c7edc54987f91-large.jpg', 1600, 1067, 'Studio Rich portrait 9'),
+  ('f2000000-0000-4000-8000-000000000110'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 9, false, 'https://images.pixieset.com/909149311/42938938bb5e86fe8bacfad931ff6e32-large.jpg', 1600, 1067, 'Studio Rich portrait 10'),
+  ('f2000000-0000-4000-8000-000000000111'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 10, false, 'https://images.pixieset.com/909149311/6fe43274d6ee3c39c5d6cbd442250f44-large.jpg', 1600, 1067, 'Studio Rich portrait 11'),
+  ('f2000000-0000-4000-8000-000000000112'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 11, false, 'https://images.pixieset.com/909149311/1875de310874c0b365699a98f0248716-large.jpg', 1600, 1067, 'Studio Rich portrait 12'),
+  ('f2000000-0000-4000-8000-000000000113'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 12, false, 'https://images.pixieset.com/909149311/9c3d12f91a594b87c1d4888a2e519014-large.jpg', 1600, 1067, 'Studio Rich portrait 13'),
+  ('f2000000-0000-4000-8000-000000000114'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 13, false, 'https://images.pixieset.com/909149311/483c79dcd3621bbe199fea03b10d3c73-large.jpg', 1600, 1067, 'Studio Rich portrait 14'),
+  ('f2000000-0000-4000-8000-000000000115'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 14, false, 'https://images.pixieset.com/909149311/74fa68424e301090236af65a6ea9df69-large.jpg', 1600, 1067, 'Studio Rich portrait 15'),
+  ('f2000000-0000-4000-8000-000000000116'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 15, false, 'https://images.pixieset.com/909149311/539ba718c5873c40332a0587659b479d-large.jpg', 1600, 1067, 'Studio Rich portrait 16'),
+  ('f2000000-0000-4000-8000-000000000117'::uuid, 'f1000000-0000-4000-8000-000000000002'::uuid, 'image', 16, false, 'https://images.pixieset.com/909149311/a6da61ef2711df27ac39d56110d8867f-large.jpg', 1600, 1067, 'Studio Rich portrait 17'),
+
+  -- UPSA Graduation (17 photos)
+  ('f2000000-0000-4000-8000-000000000201'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 0, true, 'https://images.pixieset.com/004665521/378c0b5289d94d59d8ef4ba91c523643-cover.jpg', 1600, 1067, 'UPSA Graduation cover portrait'),
+  ('f2000000-0000-4000-8000-000000000202'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 1, false, 'https://images.pixieset.com/004665521/0613d7969ba47a76cecd2b0565ff3529-large.jpg', 1600, 1067, 'UPSA Graduation photo 2'),
+  ('f2000000-0000-4000-8000-000000000203'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 2, false, 'https://images.pixieset.com/004665521/5352f88203294b44389c40222e57ce2b-large.jpg', 1600, 1067, 'UPSA Graduation photo 3'),
+  ('f2000000-0000-4000-8000-000000000204'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 3, false, 'https://images.pixieset.com/004665521/841902d8ecadc4a1090b0605faf9b20f-large.jpg', 1600, 1067, 'UPSA Graduation photo 4'),
+  ('f2000000-0000-4000-8000-000000000205'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 4, false, 'https://images.pixieset.com/004665521/ed06438e6ab3f2d535c1b87bcf0aae5f-large.jpg', 1600, 1067, 'UPSA Graduation photo 5'),
+  ('f2000000-0000-4000-8000-000000000206'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 5, false, 'https://images.pixieset.com/004665521/1a6ed2c7a1eb78c1a46d429ab4c37451-large.jpg', 1600, 1067, 'UPSA Graduation photo 6'),
+  ('f2000000-0000-4000-8000-000000000207'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 6, false, 'https://images.pixieset.com/004665521/b7b61a592c68468d5f795d5c275b6b7f-large.jpg', 1600, 1067, 'UPSA Graduation photo 7'),
+  ('f2000000-0000-4000-8000-000000000208'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 7, false, 'https://images.pixieset.com/004665521/2e723b980fe3a6aaef7d8deaae581c90-large.jpg', 1600, 1067, 'UPSA Graduation photo 8'),
+  ('f2000000-0000-4000-8000-000000000209'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 8, false, 'https://images.pixieset.com/004665521/4c7d5ea8c55af9a30fd34a1c69aa056c-large.jpg', 1600, 1067, 'UPSA Graduation photo 9'),
+  ('f2000000-0000-4000-8000-000000000210'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 9, false, 'https://images.pixieset.com/004665521/2f4abc2ed3dd048576aaf7ac26717549-large.jpg', 1600, 1067, 'UPSA Graduation photo 10'),
+  ('f2000000-0000-4000-8000-000000000211'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 10, false, 'https://images.pixieset.com/004665521/ebb454e91413800d7c2de835b75331b1-large.jpg', 1600, 1067, 'UPSA Graduation photo 11'),
+  ('f2000000-0000-4000-8000-000000000212'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 11, false, 'https://images.pixieset.com/004665521/1e3a997138c8a7bf72ce371fdfbcf283-large.jpg', 1600, 1067, 'UPSA Graduation photo 12'),
+  ('f2000000-0000-4000-8000-000000000213'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 12, false, 'https://images.pixieset.com/004665521/1cc85a677fee2af620bfe1a170af39d1-large.jpg', 1600, 1067, 'UPSA Graduation photo 13'),
+  ('f2000000-0000-4000-8000-000000000214'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 13, false, 'https://images.pixieset.com/004665521/bb10adfee651ebc13f4c53b6d6521926-large.jpg', 1600, 1067, 'UPSA Graduation photo 14'),
+  ('f2000000-0000-4000-8000-000000000215'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 14, false, 'https://images.pixieset.com/004665521/444d07d0f45821e78b880217c9c7653e-large.jpg', 1600, 1067, 'UPSA Graduation photo 15'),
+  ('f2000000-0000-4000-8000-000000000216'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 15, false, 'https://images.pixieset.com/004665521/b29b53d7f1855b95f5d9b45df24a195a-large.jpg', 1600, 1067, 'UPSA Graduation photo 16'),
+  ('f2000000-0000-4000-8000-000000000217'::uuid, 'f1000000-0000-4000-8000-000000000003'::uuid, 'image', 16, false, 'https://images.pixieset.com/004665521/62578a65fba9fd0c7955601639cb602c-large.jpg', 1600, 1067, 'UPSA Graduation photo 17'),
+
+  -- Face of NUGS 2026 Finals (17 photos)
+  ('f2000000-0000-4000-8000-000000000301'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 0, true, 'https://images.pixieset.com/772560621/46e4d0e0ad58dbe162d368c1c238c1c5-cover.jpg', 1600, 1067, 'Face of NUGS 2026 Finals cover'),
+  ('f2000000-0000-4000-8000-000000000302'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 1, false, 'https://images.pixieset.com/772560621/63f197da93d038d0ba3b576dba5305bc-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 2'),
+  ('f2000000-0000-4000-8000-000000000303'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 2, false, 'https://images.pixieset.com/772560621/3aea635d79e4460546710ff3b13effa5-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 3'),
+  ('f2000000-0000-4000-8000-000000000304'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 3, false, 'https://images.pixieset.com/772560621/2800270400901b777cc8f4214b974e34-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 4'),
+  ('f2000000-0000-4000-8000-000000000305'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 4, false, 'https://images.pixieset.com/772560621/228334b12129dba22dc71c2eaf14c431-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 5'),
+  ('f2000000-0000-4000-8000-000000000306'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 5, false, 'https://images.pixieset.com/772560621/fa66899c91513d4d24f631b43555bb2b-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 6'),
+  ('f2000000-0000-4000-8000-000000000307'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 6, false, 'https://images.pixieset.com/772560621/91276c90f9ac959e955d6d02f58dce92-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 7'),
+  ('f2000000-0000-4000-8000-000000000308'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 7, false, 'https://images.pixieset.com/772560621/122ef11067853607b836af2e1af75847-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 8'),
+  ('f2000000-0000-4000-8000-000000000309'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 8, false, 'https://images.pixieset.com/772560621/069157df9134546739557852dc2f20ce-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 9'),
+  ('f2000000-0000-4000-8000-000000000310'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 9, false, 'https://images.pixieset.com/772560621/70e62c8d0af48fed195e666860387c0e-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 10'),
+  ('f2000000-0000-4000-8000-000000000311'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 10, false, 'https://images.pixieset.com/772560621/1b1f88d62b36e3fec570f67c8d0807a0-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 11'),
+  ('f2000000-0000-4000-8000-000000000312'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 11, false, 'https://images.pixieset.com/772560621/a08d4bf9416a52c7ca3ab01a0b1bc64e-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 12'),
+  ('f2000000-0000-4000-8000-000000000313'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 12, false, 'https://images.pixieset.com/772560621/84a6b9dc706a782d382149eac99a708e-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 13'),
+  ('f2000000-0000-4000-8000-000000000314'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 13, false, 'https://images.pixieset.com/772560621/8b89d24308b4b624a4043d01c0143f39-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 14'),
+  ('f2000000-0000-4000-8000-000000000315'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 14, false, 'https://images.pixieset.com/772560621/ee5d02a1a116c2cba597ce06ef6ae090-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 15'),
+  ('f2000000-0000-4000-8000-000000000316'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 15, false, 'https://images.pixieset.com/772560621/cf1588206111639131677f83b2fd693e-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 16'),
+  ('f2000000-0000-4000-8000-000000000317'::uuid, 'f1000000-0000-4000-8000-000000000004'::uuid, 'image', 16, false, 'https://images.pixieset.com/772560621/262d4eec852f545cffb19a9ec3bc96f4-large.jpg', 1600, 1067, 'Face of NUGS 2026 Finals photo 17'),
+
+  -- Hephzibah Studio Highlights (17 photos)
+  ('f2000000-0000-4000-8000-000000000401'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 0, true, 'https://images.pixieset.com/455726421/522f3253a4664285ba07e738c3a6b59b-cover.jpeg', 1600, 1067, 'Hephzibah Studio Highlights cover'),
+  ('f2000000-0000-4000-8000-000000000402'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 1, false, 'https://images.pixieset.com/455726421/81343544d767af987538cdc6aedf09c5-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 2'),
+  ('f2000000-0000-4000-8000-000000000403'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 2, false, 'https://images.pixieset.com/455726421/64178c7902596ac92911490e8f4bf5a8-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 3'),
+  ('f2000000-0000-4000-8000-000000000404'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 3, false, 'https://images.pixieset.com/455726421/ecb58c0a81426ba9ef0d6741bccb57e8-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 4'),
+  ('f2000000-0000-4000-8000-000000000405'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 4, false, 'https://images.pixieset.com/455726421/29d03726b1ca412e016c16e6541c1021-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 5'),
+  ('f2000000-0000-4000-8000-000000000406'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 5, false, 'https://images.pixieset.com/455726421/f9a6c13af36525bd8862e6493bb8f3d2-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 6'),
+  ('f2000000-0000-4000-8000-000000000407'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 6, false, 'https://images.pixieset.com/455726421/f0bb41eb8486ab77d9548eff24401452-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 7'),
+  ('f2000000-0000-4000-8000-000000000408'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 7, false, 'https://images.pixieset.com/455726421/0046272ee5001f33c278523827d39d0f-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 8'),
+  ('f2000000-0000-4000-8000-000000000409'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 8, false, 'https://images.pixieset.com/455726421/3b511661523d063845fe14f4bdd5a760-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 9'),
+  ('f2000000-0000-4000-8000-000000000410'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 9, false, 'https://images.pixieset.com/455726421/1681bd70ed4e5712718cb881429dea0e-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 10'),
+  ('f2000000-0000-4000-8000-000000000411'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 10, false, 'https://images.pixieset.com/455726421/8a054de7872616095a5c3468253a8ec3-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 11'),
+  ('f2000000-0000-4000-8000-000000000412'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 11, false, 'https://images.pixieset.com/455726421/b1c92fc6fdf1a10d31b048f28950aa18-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 12'),
+  ('f2000000-0000-4000-8000-000000000413'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 12, false, 'https://images.pixieset.com/455726421/c398a5007fd31eae8a718cde56c6db8f-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 13'),
+  ('f2000000-0000-4000-8000-000000000414'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 13, false, 'https://images.pixieset.com/455726421/57e8ab2160625b8d0ba1559e5b1bb883-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 14'),
+  ('f2000000-0000-4000-8000-000000000415'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 14, false, 'https://images.pixieset.com/455726421/65f2dcd8a4bd72f87d45a3376b69c808-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 15'),
+  ('f2000000-0000-4000-8000-000000000416'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 15, false, 'https://images.pixieset.com/455726421/bcc183b8c6873c0043f099f94aba0285-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 16'),
+  ('f2000000-0000-4000-8000-000000000417'::uuid, 'f1000000-0000-4000-8000-000000000005'::uuid, 'image', 16, false, 'https://images.pixieset.com/455726421/272ece8fb990346e4d134003c9bec560-large.jpg', 1600, 1067, 'Hephzibah Studio Highlights photo 17')
+on conflict (id) do nothing;
 `;
