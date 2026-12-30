@@ -136,7 +136,7 @@ export function AdminShell({
 
           return (
             <div key={group} className="space-y-1">
-              <p className="px-3 pb-1 font-mono-meta text-[10px] uppercase tracking-[0.2em] text-[var(--muted-text)]">
+              <p className="font-ui px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--muted-text)]">
                 {group}
               </p>
               <ul className="space-y-1">
@@ -149,7 +149,7 @@ export function AdminShell({
                         href={item.href}
                         aria-current={active ? "page" : undefined}
                         onClick={() => mobile && setDrawerOpen(false)}
-                        className={`relative flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                        className={`font-ui relative flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 text-[13px] font-medium tracking-[0.02em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
                           active
                             ? "text-[var(--btn-action-text)]"
                             : "text-[var(--grey)] hover:bg-[var(--black)]/60 hover:text-[var(--white)]"

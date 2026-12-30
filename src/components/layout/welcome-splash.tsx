@@ -94,14 +94,14 @@ export function WelcomeSplash({ businessName }: { businessName: string }) {
             transition={{ duration: 0.6, delay: 0.08, ease: LUXURY_EASE }}
             className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 sm:py-7 lg:px-10"
           >
-            <span className="font-mono-meta text-[10px] uppercase tracking-[0.26em] text-[#D4AF6A] sm:text-xs">
+            <span className="font-ui text-[10px] font-semibold uppercase tracking-[0.26em] text-[#D4AF6A] sm:text-xs">
               Visual Studio, Accra
             </span>
             <button
               type="button"
               onClick={dismiss}
               aria-label="Enter website"
-              className="group inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-[11px] font-medium uppercase tracking-[0.18em] text-[#F7F4EE]/85 backdrop-blur-md transition-colors hover:border-[#D4AF6A] hover:text-[#D4AF6A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]"
+              className="font-ui group inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-[11px] font-medium uppercase tracking-[0.18em] text-[#F7F4EE]/85 backdrop-blur-md transition-colors hover:border-[#D4AF6A] hover:text-[#D4AF6A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]"
             >
               <span>Skip</span>
               <X className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-90" aria-hidden="true" />
@@ -156,7 +156,7 @@ export function WelcomeSplash({ businessName }: { businessName: string }) {
               <button
                 type="button"
                 onClick={dismiss}
-                className="group inline-flex min-h-[50px] cursor-pointer items-center gap-2 rounded-full bg-[#D4AF6A] px-8 text-xs font-semibold uppercase tracking-[0.18em] text-[#0B0A09] shadow-[0_14px_34px_-12px_rgba(212,175,106,0.6)] transition-[background-color,transform] duration-200 hover:bg-[#E6C78A] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0A09]"
+                className="font-ui group inline-flex min-h-[50px] cursor-pointer items-center gap-2 rounded-full bg-[#D4AF6A] px-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B0A09] shadow-[0_14px_34px_-12px_rgba(212,175,106,0.6)] transition-[background-color,transform] duration-200 hover:bg-[#E6C78A] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0A09]"
               >
                 <span>Enter Studio</span>
                 <ArrowUpRight
@@ -168,7 +168,7 @@ export function WelcomeSplash({ businessName }: { businessName: string }) {
               <Link
                 href="/book"
                 onClick={dismiss}
-                className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-white/25 bg-white/5 px-7 text-xs font-medium uppercase tracking-[0.16em] text-[#F7F4EE] backdrop-blur-md transition-colors duration-200 hover:border-[#D4AF6A] hover:text-[#D4AF6A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]"
+                className="font-ui inline-flex min-h-[50px] items-center gap-2 rounded-full border border-white/25 bg-white/5 px-7 text-[11px] font-medium uppercase tracking-[0.16em] text-[#F7F4EE] backdrop-blur-md transition-colors duration-200 hover:border-[#D4AF6A] hover:text-[#D4AF6A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]"
               >
                 Reserve a Date
               </Link>

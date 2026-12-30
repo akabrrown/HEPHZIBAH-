@@ -47,6 +47,7 @@ html.dark {
   /* Font Stacks */
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-ui: var(--font-montserrat), "Montserrat", var(--font-sans);
   --font-code: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -165,6 +166,10 @@ html.light .light-logo {
 
   .font-serif-display {
     font-family: var(--font-serif);
+  }
+
+  .font-ui {
+    font-family: var(--font-ui);
   }
 
   .font-classica {

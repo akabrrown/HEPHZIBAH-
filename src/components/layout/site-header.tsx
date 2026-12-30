@@ -103,7 +103,7 @@ export function SiteHeader({
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative inline-flex min-h-[44px] items-center px-3.5 text-[12px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                className={`font-ui relative inline-flex min-h-[44px] items-center px-3.5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
                   active
                     ? "text-[var(--cyan)]"
                     : "text-[var(--grey)] hover:text-[var(--white)]"
@@ -130,7 +130,7 @@ export function SiteHeader({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="WhatsApp studio desk"
-            className="hidden min-h-[44px] items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)]/70 px-4 text-xs font-medium uppercase tracking-[0.12em] text-[var(--white)] transition-colors duration-200 hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] sm:inline-flex"
+            className="font-ui hidden min-h-[44px] items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)]/70 px-4 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--white)] transition-colors duration-200 hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] sm:inline-flex"
           >
             <MessageCircle className="h-3.5 w-3.5 text-[var(--cyan)]" aria-hidden="true" />
             <span className="hidden md:inline">WhatsApp</span>
@@ -140,7 +140,7 @@ export function SiteHeader({
             <Link
               href="/book"
               aria-label="Request a booking"
-              className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--cyan)] px-4 text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--btn-action-text)] transition-transform duration-200 hover:bg-[var(--cyan-hover)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--black)] sm:px-5"
+              className="font-ui group inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--cyan)] px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--btn-action-text)] transition-transform duration-200 hover:bg-[var(--cyan-hover)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--black)] sm:px-5"
             >
               <span className="sm:hidden">Book</span>
               <span className="hidden sm:inline">Reserve Date</span>
@@ -289,7 +289,7 @@ export function SiteHeader({
                   <Link
                     href="/book"
                     onClick={() => setMenuOpen(false)}
-                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[var(--cyan)] px-6 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--btn-action-text)] transition-colors hover:bg-[var(--cyan-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                    className="font-ui flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[var(--cyan)] px-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--btn-action-text)] transition-colors hover:bg-[var(--cyan-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
                   >
                     <span>Request a booking</span>
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

@@ -22,7 +22,7 @@ export function FormField({
     <div className="space-y-2">
       <label
         htmlFor={id}
-        className="flex items-center justify-between gap-2 text-xs font-medium uppercase tracking-[0.12em] text-[var(--white)]/90"
+        className="font-ui flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--white)]/90"
       >
         <span>
           {label}

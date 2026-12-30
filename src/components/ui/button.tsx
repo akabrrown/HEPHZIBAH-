@@ -20,7 +20,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const BASE_CLASSES =
-  "inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-[13px] tracking-[0.06em] transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none";
+  "font-ui inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-[12px] uppercase tracking-[0.12em] transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none";
 
 export function Button({
   type = "button",

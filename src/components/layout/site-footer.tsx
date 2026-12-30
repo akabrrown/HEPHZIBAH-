@@ -39,7 +39,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/book"
-                className="group inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[var(--cyan)] px-7 text-xs font-semibold uppercase tracking-[0.15em] text-[var(--btn-action-text)] transition-transform duration-200 hover:bg-[var(--cyan-hover)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--black)]"
+                className="font-ui group inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[var(--cyan)] px-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--btn-action-text)] transition-transform duration-200 hover:bg-[var(--cyan-hover)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--black)]"
               >
                 <span>Request a booking</span>
                 <ArrowUpRight
@@ -51,7 +51,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[var(--control-border)] px-6 text-xs font-medium uppercase tracking-[0.14em] text-[var(--white)] transition-colors duration-200 hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                className="font-ui inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[var(--control-border)] px-6 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--white)] transition-colors duration-200 hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
               >
                 <MessageCircle className="h-4 w-4 text-[var(--cyan)]" aria-hidden="true" />
                 <span>WhatsApp Desk</span>
@@ -90,7 +90,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
 
           {/* Explore Column */}
           <div className="space-y-4 lg:col-span-2">
-            <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--white)]">
+            <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--white)]">
               Explore
             </p>
             <ul className="space-y-1 text-sm">
@@ -109,7 +109,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
 
           {/* Studio Desk Column */}
           <div className="space-y-4 lg:col-span-3">
-            <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--white)]">
+            <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--white)]">
               Studio Desk
             </p>
             <ul className="space-y-2 text-sm">
@@ -149,7 +149,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
 
           {/* Policies Column */}
           <div className="space-y-4 lg:col-span-2">
-            <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--white)]">
+            <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--white)]">
               Policies
             </p>
             <ul className="space-y-1 text-sm">

@@ -28,7 +28,7 @@ export function PageHeading({
     >
       {eyebrow && (
         <p
-          className={`mb-3 font-mono-meta text-[11px] uppercase tracking-[0.22em] ${
+          className={`font-ui mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] ${
             lightMode ? "text-[var(--cyan-on-light)]" : "text-[var(--cyan)]"
           }`}
         >
