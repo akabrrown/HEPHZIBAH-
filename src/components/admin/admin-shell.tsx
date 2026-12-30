@@ -190,7 +190,7 @@ export function AdminShell({
           <Link
             href="/"
             target="_blank"
-            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[var(--hairline)] bg-[var(--black)]/50 px-3 text-xs font-medium text-[var(--grey)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--hairline)] bg-[var(--black)]/50 px-3 text-xs font-medium text-[var(--grey)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
           >
             <span>Public Site</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -199,7 +199,7 @@ export function AdminShell({
             type="button"
             disabled={signingOut}
             onClick={handleSignOut}
-            className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--hairline)] bg-[var(--black)]/50 px-3 text-xs font-medium text-[var(--white)] transition-colors hover:border-[var(--red)] hover:text-[var(--red)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--hairline)] bg-[var(--black)]/50 px-3 text-xs font-medium text-[var(--white)] transition-colors hover:border-[var(--red)] hover:text-[var(--red)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{signingOut ? "Exiting..." : "Sign out"}</span>

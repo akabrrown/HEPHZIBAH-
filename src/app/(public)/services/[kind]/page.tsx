@@ -11,7 +11,7 @@ import { serviceKindValues, type ServiceKind } from "@/modules/catalog/schema";
 import { getPublicCatalogue } from "@/modules/catalog/service";
 import { getPublicPortfolioList } from "@/modules/portfolio/service";
 
-export const revalidate = 300;
+export const revalidate = 1800;
 
 export function generateStaticParams() {
   return serviceKindValues.map((kind) => ({ kind }));

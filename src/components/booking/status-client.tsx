@@ -359,7 +359,7 @@ export function ClientBookingStatusClient({
 
                   {/* Studio Notes & Download Advice */}
                   {booking.gallery_notes && (
-                    <div className="rounded-[2px] border border-[var(--hairline)] bg-[var(--black)]/60 p-4 space-y-1">
+                    <div className="rounded-xl bg-[var(--ink-3)]/45 p-4 space-y-1">
                       <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--cyan)]">
                         Studio Notes
                       </p>
@@ -371,18 +371,18 @@ export function ClientBookingStatusClient({
 
                   {/* Expiry guidance & Mobile download tip */}
                   <div className="grid gap-3 sm:grid-cols-2 pt-1 text-xs text-[var(--grey)]">
-                    <div className="border border-[var(--hairline)] bg-[var(--black)]/40 p-3">
+                    <div className="rounded-xl bg-[var(--ink-3)]/35 p-3">
                       <span className="font-bold text-[var(--white)] block mb-0.5">Full Resolution Files</span>
                       Suitable for large print framing, photo albums, and 4K digital displays.
                     </div>
-                    <div className="border border-[var(--hairline)] bg-[var(--black)]/40 p-3">
+                    <div className="rounded-xl bg-[var(--ink-3)]/35 p-3">
                       <span className="font-bold text-[var(--white)] block mb-0.5">Mobile Download Tip</span>
                       Download full ZIP folders on Wi-Fi or open directly inside the cloud app.
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-[2px] border border-[var(--hairline)] bg-[var(--black)] p-4 space-y-2">
+                <div className="rounded-xl bg-[var(--ink-3)]/45 p-4 space-y-2">
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-[var(--cyan)]" aria-hidden="true" />
                     <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--white)]">
@@ -577,6 +577,11 @@ export function ClientBookingStatusClient({
                     id="cancel-reason"
                     label="Reason for cancelling"
                     helpText="Optional note for our team."
+                    error={
+                      cancelReason.length > 500
+                        ? "Keep cancellation reason under 500 characters."
+                        : undefined
+                    }
                   >
                     <textarea
                       id="cancel-reason"

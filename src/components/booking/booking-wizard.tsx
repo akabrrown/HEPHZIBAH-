@@ -1231,7 +1231,7 @@ export function BookingWizard({
                     stepErrors.clientEmail ? "booking-client-email-error" : "booking-client-email-help"
                   }
                   className={INPUT_CLASSES}
-                  placeholder="you@example.com"
+                  placeholder="ama@gmail.com"
                   value={draft.clientEmail}
                   onChange={(e) => updateDraft("clientEmail", e.target.value)}
                 />
@@ -1259,7 +1259,7 @@ export function BookingWizard({
               </FormField>
             </div>
 
-            <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--black)] p-5 space-y-2">
+            <div className="border-t border-[var(--hairline)] pt-5 space-y-2">
               <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--white)]">
                 <input
                   id="booking-consent"

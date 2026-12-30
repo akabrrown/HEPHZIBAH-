@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 
-type ButtonVariant = "primary" | "secondary" | "secondaryLight" | "ghost" | "cyan" | "danger";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "cyan" | "danger";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
@@ -11,8 +11,6 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "bg-[var(--cyan)] text-[var(--btn-action-text)] font-semibold shadow-[0_10px_28px_-14px_rgba(212,175,106,0.55)] hover:bg-[var(--cyan-hover)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--black)]",
   secondary:
     "bg-transparent border border-[var(--control-border)] text-[var(--white)] font-medium hover:border-[var(--cyan)] hover:bg-[var(--cyan)]/10 hover:text-[var(--cyan)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--black)]",
-  secondaryLight:
-    "bg-black/25 backdrop-blur-md border border-white/45 text-white font-medium hover:border-[#D4AF6A] hover:bg-black/40 hover:text-[#E6C78A] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0A09]",
   ghost:
     "bg-transparent text-[var(--white)] font-medium hover:text-[var(--cyan)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--black)]",
   danger:

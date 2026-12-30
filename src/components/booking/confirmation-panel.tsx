@@ -69,7 +69,7 @@ export function ConfirmationPanel({
         </div>
 
         {summary ? (
-          <div className="border border-[var(--hairline)] bg-[var(--black)] p-4 text-sm space-y-2">
+          <div className="rounded-xl bg-[var(--ink-3)]/50 p-4 text-sm space-y-2">
             <div className="flex justify-between gap-4">
               <span className="text-[var(--grey)]">Client</span>
               <span className="font-medium text-[var(--white)]">{summary.clientName}</span>
@@ -97,7 +97,7 @@ export function ConfirmationPanel({
           </div>
         ) : (
           checkedStorage && (
-            <div className="border border-[var(--hairline)] bg-[var(--black)] p-4 text-sm text-[var(--grey)]">
+            <div className="rounded-xl bg-[var(--ink-3)]/50 p-4 text-sm text-[var(--grey)]">
               Check your email inbox for your private booking summary and status link. For privacy, full details are not shown on a reloaded confirmation URL.
             </div>
           )

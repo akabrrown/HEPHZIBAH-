@@ -58,7 +58,8 @@ export async function findPublishedPortfolioItems(
           limit 1
        ) cm on true
       where ${clauses.join(" and ")}
-      order by pi.is_featured desc, pi.sort_order asc, pi.published_at desc`,
+      order by pi.is_featured desc, pi.sort_order asc, pi.published_at desc
+      limit 200`,
     params
   );
 
@@ -259,7 +260,8 @@ export async function findPublishedTestimonials(tx: DbTx): Promise<Testimonial[]
     `select id, author_name, author_context, quote, consent_to_publish, status, sort_order, created_at::text, updated_at::text
        from testimonials
       where status = 'published'
-      order by sort_order asc, created_at desc`
+      order by sort_order asc, created_at desc
+      limit 200`
   );
   return res.rows;
 }
@@ -268,7 +270,8 @@ export async function findAllTestimonialsAdmin(tx: DbTx): Promise<Testimonial[]>
   const res = await tx.query<Testimonial>(
     `select id, author_name, author_context, quote, booking_id, consent_to_publish, status, sort_order, created_at::text, updated_at::text
        from testimonials
-      order by sort_order asc, created_at desc`
+      order by sort_order asc, created_at desc
+      limit 200`
   );
   return res.rows;
 }
@@ -278,7 +281,8 @@ export async function findPublishedFaqs(tx: DbTx): Promise<FaqItem[]> {
     `select id, question, answer, sort_order, is_published
        from faqs
       where is_published
-      order by sort_order asc, question asc`
+      order by sort_order asc, question asc
+      limit 200`
   );
   return res.rows;
 }
@@ -287,7 +291,8 @@ export async function findAllFaqsAdmin(tx: DbTx): Promise<FaqItem[]> {
   const res = await tx.query<FaqItem>(
     `select id, question, answer, sort_order, is_published
        from faqs
-      order by sort_order asc, question asc`
+      order by sort_order asc, question asc
+      limit 200`
   );
   return res.rows;
 }

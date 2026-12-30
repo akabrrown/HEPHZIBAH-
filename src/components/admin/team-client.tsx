@@ -408,7 +408,7 @@ export function TeamClient({
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-2 inline-flex h-9 w-9 items-center justify-center text-[var(--grey)] hover:text-[var(--white)] cursor-pointer"
+                  className="absolute right-1.5 inline-flex h-11 w-11 items-center justify-center text-[var(--grey)] hover:text-[var(--white)] cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />

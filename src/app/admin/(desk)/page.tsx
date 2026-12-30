@@ -63,7 +63,7 @@ export default async function AdminDashboardPage() {
           {canBookings && (
             <Link
               href="/admin/bookings"
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[var(--cyan)] px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--btn-action-text)] transition-colors hover:bg-[var(--cyan-hover)]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--cyan)] px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--btn-action-text)] transition-colors hover:bg-[var(--cyan-hover)]"
             >
               <span>All Bookings</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -72,7 +72,7 @@ export default async function AdminDashboardPage() {
           {canContent && (
             <Link
               href="/admin/hero-slides"
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)] px-4 text-xs font-medium text-[var(--white)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)] px-4 text-xs font-medium text-[var(--white)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)]"
             >
               <GalleryHorizontalEnd className="h-3.5 w-3.5 text-[var(--cyan)]" aria-hidden="true" />
               <span>Hero Slides</span>
@@ -81,7 +81,7 @@ export default async function AdminDashboardPage() {
           {canContent && (
             <Link
               href="/admin/portfolio"
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)] px-4 text-xs font-medium text-[var(--white)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--ink-2)] px-4 text-xs font-medium text-[var(--white)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)]"
             >
               <Images className="h-3.5 w-3.5 text-[var(--cyan)]" aria-hidden="true" />
               <span>Portfolio</span>

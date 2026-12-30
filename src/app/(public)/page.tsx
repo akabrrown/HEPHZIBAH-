@@ -10,7 +10,7 @@ import { getPublicSiteSettings } from "@/modules/catalog/service";
 import { getPublicHeroSlides } from "@/modules/hero-slides/service";
 import { getPublicPortfolioList, getPublicTestimonials } from "@/modules/portfolio/service";
 
-export const revalidate = 300;
+export const revalidate = 1800;
 
 export const metadata: Metadata = {
   title: {

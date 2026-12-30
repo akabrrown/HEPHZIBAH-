@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { dedupeRequest } from "@/lib/dedupe";
 import { ProblemError, toProblemResponse } from "@/lib/errors";
 import { assertUuid, readJsonBody } from "@/lib/http";
+import { protectEndpoint } from "@/lib/rate-limit";
 import { withApiTelemetry } from "@/lib/telemetry";
 import { generateRequestId } from "@/lib/tokens";
 import { listOutboxForAdmin, retryOutboxMessage } from "@/modules/notify/service";
@@ -24,7 +25,12 @@ export async function POST(req: NextRequest) {
   const requestId = generateRequestId();
   return withApiTelemetry("POST", "/api/admin/outbox", async () => {
     try {
-      await requireAdmin("bookings");
+      const admin = await requireAdmin("bookings");
+      protectEndpoint(req, {
+        keyPrefix: `admin-outbox-retry:${admin.adminId}`,
+        maxRequests: 20,
+        windowMs: 60_000,
+      });
       const rawBody = await readJsonBody(req);
       if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
         throw new ProblemError(422, "validation_error", "Invalid request body", "Provide an outboxId.");
@@ -38,11 +44,19 @@ export async function POST(req: NextRequest) {
         retryOutboxMessage(outboxId)
       );
       if (outcome.status === "failed" || outcome.status === "dead") {
+        console.error(
+          JSON.stringify({
+            level: "error",
+            event: "admin_outbox_retry_failed",
+            outboxId,
+            error: outcome.lastError ?? "unknown",
+          })
+        );
         throw new ProblemError(
           502,
           "email_delivery_failed",
           "Email retry failed",
-          outcome.lastError ?? "Email provider rejected the delivery attempt."
+          "The email provider rejected the delivery attempt. Check server logs and provider status."
         );
       }
       return NextResponse.json(

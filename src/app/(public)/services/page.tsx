@@ -8,7 +8,7 @@ import { PageHeading } from "@/components/ui/page-heading";
 import { formatGhsFromMinor } from "@/lib/money";
 import { getPublicCatalogue } from "@/modules/catalog/service";
 
-export const revalidate = 300;
+export const revalidate = 1800;
 
 export const metadata: Metadata = {
   title: "Photography, Video & Design Services",
@@ -55,7 +55,6 @@ export default async function ServicesHubPage() {
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
       <div className="mb-12 max-w-3xl border-b border-[var(--hairline)] pb-10">
         <PageHeading
-          eyebrow="Three Disciplines, Accra & Beyond"
           title="Services"
           description="Whether you are coordinating a family ceremony, a memorial thanksgiving, a corporate conference, or a brand launch, start from your occasion or pick a studio discipline below."
         />
@@ -127,7 +126,7 @@ export default async function ServicesHubPage() {
                         <li key={svc.id} className="flex items-baseline justify-between gap-3 py-1 text-sm">
                           <Link
                             href={`/book?kind=${kind}&service=${svc.id}`}
-                            className="inline-flex min-h-[42px] items-center text-[var(--white)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                            className="inline-flex min-h-[44px] items-center text-[var(--white)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
                           >
                             {svc.name}
                           </Link>

@@ -35,7 +35,7 @@ export interface HeroSlideshowProps {
 
 export function HeroSlideshow({
   slides,
-  defaultEyebrowLeft = "PHOTOGRAPHY, FILM, DESIGN",
+  defaultEyebrowLeft = "",
   defaultEyebrowRight = "",
   defaultHeadline = "Stories from Accra,\nshot with care.",
   defaultSubcopy = "Photography, videography, and graphic design for weddings, events, and brands across Ghana.",
@@ -223,7 +223,7 @@ export function HeroSlideshow({
                         onClick={() => setActiveIndex(idx)}
                         aria-label={`Go to slide ${idx + 1} of ${totalSlides}`}
                         aria-current={active ? "true" : undefined}
-                        className="inline-flex min-h-[32px] min-w-[18px] cursor-pointer items-center justify-center rounded-full px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]"
+                        className="inline-flex min-h-[44px] min-w-[28px] cursor-pointer items-center justify-center rounded-full px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]"
                       >
                         <span
                           className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${

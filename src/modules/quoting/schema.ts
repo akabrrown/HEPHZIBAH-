@@ -63,14 +63,14 @@ export interface PaymentRecord {
 export const quoteLineItemSchema = z.object({
   description: z.string().trim().min(1, "Enter a line description.").max(200),
   quantity: z.number().positive("Quantity must be above zero.").max(9999),
-  unit_price_minor: z.number().int().min(0, "Price cannot be negative."),
+  unit_price_minor: z.number().int().min(0, "Price cannot be negative.").max(100_000_000, "Price exceeds maximum allowed."),
 });
 
 export const quoteDraftUpsertSchema = z
   .object({
     quote_id: z.string().uuid().optional(),
     items: z.array(quoteLineItemSchema).min(1, "Add at least one line item.").max(40),
-    deposit_minor: z.number().int().min(0),
+    deposit_minor: z.number().int().min(0).max(100_000_000, "Deposit exceeds maximum allowed."),
     notes: z.string().trim().max(1500).nullable().optional(),
     valid_days: z.number().int().min(1).max(60).optional(),
     starts_at: z.string().datetime({ offset: true }).nullable().optional(),
@@ -81,6 +81,13 @@ export const quoteDraftUpsertSchema = z
       (sum, item) => sum + Math.round(item.quantity * item.unit_price_minor),
       0
     );
+    if (total > 2_147_483_647) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Quote total exceeds the maximum supported amount.",
+        path: ["items"],
+      });
+    }
     if (data.deposit_minor > total) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -110,7 +117,7 @@ export const acceptQuoteBodySchema = z.object({
 
 export const paymentCreateSchema = z.object({
   method: z.enum(paymentMethodValues),
-  amount_minor: z.number().int().positive("Amount must be greater than zero."),
+  amount_minor: z.number().int().positive("Amount must be greater than zero.").max(100_000_000, "Amount exceeds maximum allowed."),
   is_refund: z.boolean().default(false),
   provider_reference: z.string().trim().max(120).nullable().optional(),
   received_at: z.string().datetime({ offset: true }),

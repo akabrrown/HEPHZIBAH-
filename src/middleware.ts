@@ -68,6 +68,59 @@ export function middleware(req: NextRequest) {
     }
   }
 
+  // 2b. CSRF Origin / Sec-Fetch-Site defense-in-depth on cookie-authenticated admin mutations
+  if (
+    pathname.startsWith("/api/admin/") &&
+    ["POST", "PUT", "PATCH", "DELETE"].includes(req.method.toUpperCase())
+  ) {
+    const fetchSite = req.headers.get("sec-fetch-site");
+    if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "same-site" && fetchSite !== "none") {
+      return new NextResponse(
+        JSON.stringify({
+          type: "https://hephzibahmedia.com/problems/csrf_forbidden",
+          title: "Cross-site request blocked",
+          status: 403,
+          code: "csrf_forbidden",
+          detail: "Cross-origin state-changing requests are not permitted.",
+        }),
+        {
+          status: 403,
+          headers: {
+            "content-type": "application/problem+json",
+            "cache-control": "no-store",
+          },
+        }
+      );
+    }
+    const origin = req.headers.get("origin");
+    if (origin) {
+      try {
+        const originHost = new URL(origin).host;
+        const reqHost = req.headers.get("x-forwarded-host") || req.headers.get("host") || req.nextUrl.host;
+        if (reqHost && originHost !== reqHost) {
+          return new NextResponse(
+            JSON.stringify({
+              type: "https://hephzibahmedia.com/problems/csrf_forbidden",
+              title: "Cross-site request blocked",
+              status: 403,
+              code: "csrf_forbidden",
+              detail: "Request origin does not match host.",
+            }),
+            {
+              status: 403,
+              headers: {
+                "content-type": "application/problem+json",
+                "cache-control": "no-store",
+              },
+            }
+          );
+        }
+      } catch {
+        // Ignore malformed origin header if not parseable
+      }
+    }
+  }
+
   // 3. Forward request with consistent security headers
   const response = NextResponse.next();
 

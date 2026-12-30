@@ -118,12 +118,12 @@ export function rethrowKnownPgError(
       messages.foreignKey ?? "This action cannot be completed because another record depends on it."
     );
   }
-  if (code === "22P02" || code === "22007") {
+  if (code === "22P02" || code === "22007" || code === "22003") {
     throw new ProblemError(
       422,
       "validation_error",
-      "Invalid identifier or date",
-      messages.invalidSyntax ?? "One of the provided IDs or date values has an invalid format."
+      "Invalid value or out of range",
+      messages.invalidSyntax ?? "One of the provided IDs, numbers, or date values is invalid or out of range."
     );
   }
   throw err;

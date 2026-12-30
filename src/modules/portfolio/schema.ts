@@ -111,8 +111,20 @@ export const mediaAssetCreateSchema = z
     type: z.enum(mediaTypeValues),
     position: z.number().int().min(0).max(200).default(0),
     is_cover: z.boolean().default(false),
-    cloudinary_public_id: z.string().trim().max(300).nullable().optional(),
-    poster_public_id: z.string().trim().max(300).nullable().optional(),
+    cloudinary_public_id: z
+      .string()
+      .trim()
+      .max(300)
+      .refine((v) => !/^(javascript|data|vbscript):/i.test(v), "Unsafe image reference")
+      .nullable()
+      .optional(),
+    poster_public_id: z
+      .string()
+      .trim()
+      .max(300)
+      .refine((v) => !/^(javascript|data|vbscript):/i.test(v), "Unsafe poster reference")
+      .nullable()
+      .optional(),
     width: z.number().int().positive().max(12000).nullable().optional(),
     height: z.number().int().positive().max(12000).nullable().optional(),
     alt_text: z.string().trim().max(400).nullable().optional(),

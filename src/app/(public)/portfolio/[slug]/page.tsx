@@ -9,7 +9,7 @@ import { PortfolioTile } from "@/components/ui/portfolio-tile";
 import { resolveImageUrl } from "@/lib/media";
 import { getPublicPortfolioDetail, getPublicPortfolioList } from "@/modules/portfolio/service";
 
-export const revalidate = 300;
+export const revalidate = 1800;
 
 export async function generateStaticParams() {
   try {
@@ -35,11 +35,23 @@ export async function generateMetadata({
           0,
           158
         );
+  const coverRef = item.cover_asset?.cloudinary_public_id || item.cover_asset?.poster_public_id;
+  const ogImage = coverRef
+    ? coverRef.startsWith("http://") || coverRef.startsWith("https://") || coverRef.startsWith("/")
+      ? coverRef
+      : `/media/hephzibah-hero-bg.jpg`
+    : `/media/hephzibah-hero-bg.jpg`;
+
   return {
     title: `${item.title} (${item.kind})`,
     description: baseDesc,
     alternates: {
       canonical: `/portfolio/${slug}`,
+    },
+    openGraph: {
+      title: `${item.title} | Hephzibah Media`,
+      description: baseDesc,
+      images: [{ url: ogImage, alt: item.cover_asset?.alt_text || item.title }],
     },
   };
 }

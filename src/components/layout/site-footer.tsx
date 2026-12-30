@@ -98,7 +98,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-[38px] items-center text-[var(--grey)] transition-colors duration-200 hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                    className="inline-flex min-h-[44px] items-center text-[var(--grey)] transition-colors duration-200 hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
                   >
                     {link.label}
                   </Link>
@@ -118,7 +118,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[40px] items-center gap-2.5 text-[var(--cyan)] transition-colors hover:text-[var(--cyan-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                  className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--cyan)] transition-colors hover:text-[var(--cyan-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
                 >
                   <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>WhatsApp Studio Desk</span>
@@ -128,7 +128,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                 <li>
                   <a
                     href={`tel:${settings.phone_e164}`}
-                    className="inline-flex min-h-[40px] items-center gap-2.5 text-[var(--white)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                    className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--white)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
                   >
                     <Phone className="h-4 w-4 shrink-0 text-[var(--grey)]" aria-hidden="true" />
                     <span className="font-mono-meta text-xs">{settings.phone_e164}</span>
@@ -138,7 +138,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
               <li>
                 <a
                   href={`mailto:${settings.contact_email}`}
-                  className="inline-flex min-h-[40px] items-center gap-2.5 break-all text-[var(--white)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                  className="inline-flex min-h-[44px] items-center gap-2.5 break-all text-[var(--white)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
                 >
                   <Mail className="h-4 w-4 shrink-0 text-[var(--grey)]" aria-hidden="true" />
                   <span>{settings.contact_email}</span>
@@ -156,7 +156,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
               <li>
                 <Link
                   href="/terms"
-                  className="inline-flex min-h-[38px] items-center text-[var(--grey)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                  className="inline-flex min-h-[44px] items-center text-[var(--grey)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
                 >
                   Terms &amp; conditions
                 </Link>
@@ -164,7 +164,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
               <li>
                 <Link
                   href="/privacy"
-                  className="inline-flex min-h-[38px] items-center text-[var(--grey)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                  className="inline-flex min-h-[44px] items-center text-[var(--grey)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
                 >
                   Privacy policy
                 </Link>
@@ -172,7 +172,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
               <li>
                 <Link
                   href="/booking-policy"
-                  className="inline-flex min-h-[38px] items-center text-[var(--grey)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                  className="inline-flex min-h-[44px] items-center text-[var(--grey)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
                 >
                   Booking &amp; refunds
                 </Link>
@@ -191,7 +191,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
           <div className="flex items-center gap-4">
             <Link
               href="/admin"
-              className="inline-flex min-h-[40px] items-center font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--grey)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+              className="inline-flex min-h-[44px] items-center font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--grey)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
             >
               Studio Desk, Admin
             </Link>

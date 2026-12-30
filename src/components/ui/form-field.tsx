@@ -1,5 +1,5 @@
 import { AlertCircle } from "lucide-react";
-import type { ReactNode } from "react";
+import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 
 export function FormField({
   id,
@@ -18,6 +18,29 @@ export function FormField({
   light?: boolean;
   children: ReactNode;
 }) {
+  const describedBy = error ? `${id}-error` : helpText ? `${id}-help` : undefined;
+  let enhancedChildren = children;
+  if (isValidElement(children)) {
+    const child = children as ReactElement<{
+      className?: string;
+      "aria-invalid"?: boolean;
+      "aria-describedby"?: string;
+    }>;
+    const tag = typeof child.type === "string" ? child.type : "";
+    if (tag === "input" || tag === "select" || tag === "textarea") {
+      const errorBorder = error
+        ? light
+          ? " !border-[var(--red-on-light)] focus:!border-[var(--red-on-light)] focus:!ring-[var(--red-on-light)]/25"
+          : " !border-[var(--red)] focus:!border-[var(--red)] focus:!ring-[var(--red)]/25"
+        : "";
+      enhancedChildren = cloneElement(child, {
+        "aria-invalid": child.props["aria-invalid"] ?? (error ? true : undefined),
+        "aria-describedby": child.props["aria-describedby"] ?? describedBy,
+        className: `${child.props.className ?? ""}${errorBorder}`.trim(),
+      });
+    }
+  }
+
   return (
     <div className="space-y-2">
       <label
@@ -38,7 +61,7 @@ export function FormField({
           </span>
         )}
       </label>
-      {children}
+      {enhancedChildren}
       {helpText && !error && (
         <p id={`${id}-help`} className="text-xs leading-relaxed text-[var(--grey)]">
           {helpText}

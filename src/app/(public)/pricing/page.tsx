@@ -7,7 +7,7 @@ import { formatGhsFromMinor } from "@/lib/money";
 import { serviceKindValues, type ServiceKind } from "@/modules/catalog/schema";
 import { getPublicCatalogue } from "@/modules/catalog/service";
 
-export const revalidate = 300;
+export const revalidate = 1800;
 
 export const metadata: Metadata = {
   title: "Packages & GHS Pricing Guide",
@@ -31,7 +31,6 @@ export default async function PricingPage() {
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
       <div className="mb-12 max-w-3xl border-b border-[var(--hairline)] pb-10">
         <PageHeading
-          eyebrow="Transparent Rates, GHS"
           title="Packages & Pricing"
           description="Packages below show starting coverage in Ghana Cedis. Once you submit a booking request, we confirm an itemised quote for your exact hours, travel outside Accra, or extra deliverables, frozen while your quote is valid."
         />

@@ -73,7 +73,7 @@ export function PortfolioFilterClient({
               type="button"
               aria-pressed={!activeKind}
               onClick={() => updateFilter(undefined, activeOccasion)}
-              className={`font-ui relative inline-flex min-h-[40px] cursor-pointer items-center rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+              className={`font-ui relative inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
                 !activeKind
                   ? "text-[var(--btn-action-text)]"
                   : "text-[var(--grey)] hover:text-[var(--white)]"
@@ -97,7 +97,7 @@ export function PortfolioFilterClient({
                   type="button"
                   aria-pressed={active}
                   onClick={() => updateFilter(k, activeOccasion)}
-                  className={`font-ui relative inline-flex min-h-[40px] cursor-pointer items-center rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                  className={`font-ui relative inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
                     active
                       ? "text-[var(--btn-action-text)]"
                       : "text-[var(--grey)] hover:text-[var(--white)]"
@@ -136,7 +136,7 @@ export function PortfolioFilterClient({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setLayoutMode(mode.id)}
-                  className={`font-ui relative inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                  className={`font-ui relative inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
                     active
                       ? "text-[var(--btn-action-text)]"
                       : "text-[var(--grey)] hover:text-[var(--white)]"
@@ -167,7 +167,7 @@ export function PortfolioFilterClient({
               type="button"
               aria-pressed={!activeOccasion}
               onClick={() => updateFilter(activeKind, undefined)}
-              className={`font-ui inline-flex min-h-[36px] cursor-pointer items-center rounded-full border px-3.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+              className={`font-ui inline-flex min-h-[44px] cursor-pointer items-center rounded-full border px-3.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
                 !activeOccasion
                   ? "border-[var(--cyan)] bg-[var(--cyan)]/15 text-[var(--cyan)]"
                   : "border-[var(--hairline)] text-[var(--grey)] hover:border-[var(--cyan)] hover:text-[var(--cyan)]"
@@ -181,7 +181,7 @@ export function PortfolioFilterClient({
                 type="button"
                 aria-pressed={activeOccasion === occ.slug}
                 onClick={() => updateFilter(activeKind, occ.slug)}
-                className={`font-ui inline-flex min-h-[36px] cursor-pointer items-center rounded-full border px-3.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                className={`font-ui inline-flex min-h-[44px] cursor-pointer items-center rounded-full border px-3.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
                   activeOccasion === occ.slug
                     ? "border-[var(--cyan)] bg-[var(--cyan)]/15 text-[var(--cyan)]"
                     : "border-[var(--hairline)] text-[var(--grey)] hover:border-[var(--cyan)] hover:text-[var(--cyan)]"

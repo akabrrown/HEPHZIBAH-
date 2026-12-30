@@ -77,7 +77,7 @@ export const serviceUpsertSchema = z.object({
   name: z.string().trim().min(2).max(120),
   summary: z.string().trim().min(5).max(500),
   description_md: z.string().trim().max(5000).nullable().optional(),
-  starting_price_minor: z.number().int().min(0).nullable().optional(),
+  starting_price_minor: z.number().int().min(0).max(100_000_000).nullable().optional(),
   sort_order: z.number().int().min(0).max(9999).default(0),
   is_active: z.boolean().default(true),
 });
@@ -87,7 +87,7 @@ export const packageUpsertSchema = z.object({
   service_id: z.string().uuid(),
   name: z.string().trim().min(2).max(120),
   summary: z.string().trim().max(400).nullable().optional(),
-  price_minor: z.number().int().min(0),
+  price_minor: z.number().int().min(0).max(100_000_000),
   duration_hours: z.number().positive().max(200).nullable().optional(),
   deliverables: z.array(z.string().trim().min(1).max(200)).max(20).default([]),
   is_featured: z.boolean().default(false),
@@ -112,9 +112,24 @@ export const siteSettingsPatchSchema = z
     address_text: z.string().trim().max(250).nullable().optional(),
     social: z
       .object({
-        instagram: z.string().trim().max(200).optional(),
-        tiktok: z.string().trim().max(200).optional(),
-        youtube: z.string().trim().max(200).optional(),
+        instagram: z
+          .string()
+          .trim()
+          .max(200)
+          .refine((v) => !v || !/^(javascript|data|vbscript):/i.test(v), "Invalid URL scheme")
+          .optional(),
+        tiktok: z
+          .string()
+          .trim()
+          .max(200)
+          .refine((v) => !v || !/^(javascript|data|vbscript):/i.test(v), "Invalid URL scheme")
+          .optional(),
+        youtube: z
+          .string()
+          .trim()
+          .max(200)
+          .refine((v) => !v || !/^(javascript|data|vbscript):/i.test(v), "Invalid URL scheme")
+          .optional(),
         momo_number: z.string().trim().max(200).optional(),
         bank_details: z.string().trim().max(300).optional(),
       })

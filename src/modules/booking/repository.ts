@@ -181,7 +181,8 @@ export async function findBlockedDatesAdmin(tx: DbTx): Promise<BlockedDateRange[
             created_by,
             created_at::text as created_at
        from blocked_dates
-      order by lower(during) asc`
+      order by lower(during) asc
+      limit 500`
   );
   return res.rows;
 }

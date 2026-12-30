@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { dedupeRequest, hashDedupePayload } from "@/lib/dedupe";
 import { toProblemResponse } from "@/lib/errors";
 import { readJsonBody } from "@/lib/http";
+import { protectEndpoint } from "@/lib/rate-limit";
 import { withApiTelemetry } from "@/lib/telemetry";
 import { generateRequestId } from "@/lib/tokens";
 import { createTeamAdmin, listTeamAdmins, updateTeamAdmin } from "@/modules/admin/service";
@@ -25,6 +26,11 @@ export async function POST(req: NextRequest) {
   return withApiTelemetry("POST", "/api/admin/team", async () => {
     try {
       const admin = await requireAdmin("team");
+      protectEndpoint(req, {
+        keyPrefix: `admin-team-create:${admin.adminId}`,
+        maxRequests: 20,
+        windowMs: 60_000,
+      });
       const body = await readJsonBody(req);
       const created = await dedupeRequest(
         `admin-team-create:${admin.adminId}:${hashDedupePayload(body)}`,
@@ -42,6 +48,11 @@ export async function PATCH(req: NextRequest) {
   return withApiTelemetry("PATCH", "/api/admin/team", async () => {
     try {
       const admin = await requireAdmin("team");
+      protectEndpoint(req, {
+        keyPrefix: `admin-team-update:${admin.adminId}`,
+        maxRequests: 30,
+        windowMs: 60_000,
+      });
       const body = await readJsonBody(req);
       const updated = await dedupeRequest(
         `admin-team-update:${admin.adminId}:${hashDedupePayload(body)}`,

@@ -221,28 +221,51 @@ export async function importPixiesetGallery(
 
     let html: string;
     try {
-      const response = await fetch(safeUrl.toString(), {
-        method: "GET",
-        redirect: "follow",
-        signal: AbortSignal.timeout(12_000),
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-          Accept: "text/html,application/xhtml+xml",
-        },
-      });
+      const MAX_REDIRECTS = 3;
+      let currentUrl = safeUrl;
+      let response: Response | null = null;
 
-      if (!response.ok) {
+      for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+        const res = await fetch(currentUrl.toString(), {
+          method: "GET",
+          redirect: "manual",
+          signal: AbortSignal.timeout(12_000),
+          headers: {
+            "User-Agent":
+              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            Accept: "text/html,application/xhtml+xml",
+          },
+        });
+
+        if (res.status >= 300 && res.status < 400) {
+          const location = res.headers.get("location");
+          if (!location || hop === MAX_REDIRECTS) {
+            throw new ProblemError(
+              422,
+              "pixieset_redirect_blocked",
+              "Pixieset redirect limit exceeded",
+              "Paste the direct images.pixieset.com photo links below instead."
+            );
+          }
+          const resolved = new URL(location, currentUrl).toString();
+          // Validate EVERY redirect target BEFORE following to prevent redirect-based SSRF
+          currentUrl = validatePixiesetUrl(resolved);
+          continue;
+        }
+
+        response = res;
+        break;
+      }
+
+      if (!response || !response.ok) {
         throw new ProblemError(
           422,
           "pixieset_fetch_failed",
           "Pixieset blocked automated fetch",
-          `Pixieset returned HTTP ${response.status} (bot protection). Paste the direct images.pixieset.com photo links below instead.`
+          `Pixieset returned HTTP ${response?.status ?? 502} (bot protection). Paste the direct images.pixieset.com photo links below instead.`
         );
       }
 
-      // Re-verify final redirected URL stays strictly on *.pixieset.com
-      validatePixiesetUrl(response.url);
       html = await response.text();
     } catch (err) {
       if (err instanceof ProblemError) throw err;

@@ -155,6 +155,8 @@ export function BookingDetailClient({
     booking.gallery_expires_at ? toAccraDatetimeLocal(booking.gallery_expires_at) : ""
   );
   const [markCompleteWithGallery, setMarkCompleteWithGallery] = useState(false);
+  const [payAmountError, setPayAmountError] = useState<string | undefined>(undefined);
+  const [galleryUrlError, setGalleryUrlError] = useState<string | undefined>(undefined);
 
   const draftQuoteId = draftQuote?.id ?? null;
   const draftQuoteDepositMinor = draftQuote?.deposit_minor ?? null;
@@ -350,10 +352,11 @@ export function BookingDetailClient({
     e.preventDefault();
     setAlertError(null);
     setAlertSuccess(null);
+    setPayAmountError(undefined);
 
     const amountNum = Number(payAmountGhs);
     if (!Number.isFinite(amountNum) || amountNum < 1) {
-      setAlertError("Payment amount must be at least GHS 1.00.");
+      setPayAmountError("Payment amount must be at least GHS 1.00.");
       return;
     }
 
@@ -452,9 +455,10 @@ export function BookingDetailClient({
     e.preventDefault();
     setAlertError(null);
     setAlertSuccess(null);
+    setGalleryUrlError(undefined);
     const trimmedUrl = galleryUrl.trim();
     if (trimmedUrl && !/^https?:\/\//i.test(trimmedUrl)) {
-      setAlertError("Gallery URL must start with https:// or http://.");
+      setGalleryUrlError("Gallery URL must start with https:// or http://.");
       return;
     }
 
@@ -895,7 +899,7 @@ export function BookingDetailClient({
                 </select>
               </FormField>
 
-              <FormField id="pay-amount" label="Amount (GHS)" required>
+              <FormField id="pay-amount" label="Amount (GHS)" required error={payAmountError}>
                 <input
                   id="pay-amount"
                   type="number"
@@ -904,7 +908,10 @@ export function BookingDetailClient({
                   required
                   className={INPUT_CLASSES}
                   value={payAmountGhs}
-                  onChange={(e) => setPayAmountGhs(e.target.value)}
+                  onChange={(e) => {
+                    setPayAmountGhs(e.target.value);
+                    if (payAmountError) setPayAmountError(undefined);
+                  }}
                 />
               </FormField>
 
@@ -974,6 +981,7 @@ export function BookingDetailClient({
                 label="Private Gallery / Download URL"
                 helpText="Google Drive folder, Pixieset collection, Dropbox transfer, etc."
                 required
+                error={galleryUrlError}
               >
                 <input
                   id="gallery-url"
@@ -981,7 +989,10 @@ export function BookingDetailClient({
                   placeholder="https://drive.google.com/drive/folders/... or https://pixieset.com/..."
                   className={INPUT_CLASSES}
                   value={galleryUrl}
-                  onChange={(e) => setGalleryUrl(e.target.value)}
+                  onChange={(e) => {
+                    setGalleryUrl(e.target.value);
+                    if (galleryUrlError) setGalleryUrlError(undefined);
+                  }}
                 />
               </FormField>
 

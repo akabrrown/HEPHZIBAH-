@@ -506,7 +506,7 @@ export function PortfolioGalleryClient({
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleModeChange(m.id)}
-                className={`font-ui relative inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                className={`font-ui relative inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
                   active
                     ? "text-[var(--btn-action-text)]"
                     : "text-[var(--grey)] hover:text-[var(--white)]"
@@ -609,7 +609,7 @@ export function PortfolioGalleryClient({
                         href={externalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] items-center gap-1 text-[var(--cyan)] underline underline-offset-4"
+                        className="inline-flex min-h-[44px] items-center gap-1 text-[var(--cyan)] underline underline-offset-4"
                       >
                         Open in new tab
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

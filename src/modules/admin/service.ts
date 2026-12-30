@@ -407,11 +407,12 @@ export async function createTeamAdmin(
             user_metadata: { display_name: v.display_name },
           });
           if (updateErr) {
+            console.error(JSON.stringify({ level: "error", event: "supabase_auth_update_failed", message: updateErr.message }));
             throw new ProblemError(
               500,
               "auth_update_failed",
               "Unable to update existing auth account",
-              updateErr.message
+              "The authentication provider could not update this account. Please try again."
             );
           }
           userId = existingAuthUser.id;
@@ -424,11 +425,12 @@ export async function createTeamAdmin(
           );
         }
       } else {
+        console.error(JSON.stringify({ level: "error", event: "supabase_auth_create_failed", message: error?.message }));
         throw new ProblemError(
           500,
           "auth_create_failed",
           "Unable to create auth account",
-          error?.message ?? "Supabase Auth error."
+          "The authentication provider could not create this account. Please try again."
         );
       }
     } else {
