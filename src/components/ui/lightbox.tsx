@@ -6,20 +6,18 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   GalleryHorizontalEnd,
   Grid3X3,
   LayoutGrid,
   Maximize2,
-  Play,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LUXURY_EASE, LUXURY_SPRINGS } from "@/components/motion/luxury-motion";
+import { LiteVideoPlayer, VideoExternalLink } from "@/components/ui/lite-video-player";
 import {
-  getVideoEmbedUrl,
-  getVideoExternalUrl,
   resolveImageUrl,
+  resolveVideoPosterUrl,
 } from "@/lib/media";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { useImageLookahead } from "@/lib/use-image-lookahead";
@@ -415,7 +413,7 @@ export function PortfolioGalleryClient({
   const [viewMode, setViewMode] = useState<ViewMode>("editorial");
   const [visibleCount, setVisibleCount] = useState(EDITORIAL_PAGE_SIZE);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [playingVideos, setPlayingVideos] = useState<Record<string, boolean>>({});
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const lightboxRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
@@ -426,13 +424,16 @@ export function PortfolioGalleryClient({
       assets.map((a) =>
         a.type === "image"
           ? resolveImageUrl(a.cloudinary_public_id, { width: 1600 })
-          : resolveImageUrl(a.poster_public_id, { width: 1600 })
+          : a.video_provider && a.video_id
+            ? resolveVideoPosterUrl(a.poster_public_id, a.video_provider, a.video_id, { width: 1600 })
+            : resolveImageUrl(a.poster_public_id, { width: 1600 })
       ),
     [assets]
   );
   useImageLookahead(lightboxUrls, lightboxIndex);
 
   const handleModeChange = (mode: ViewMode) => {
+    setActiveVideoId(null);
     setViewMode(mode);
     setVisibleCount(mode === "contact" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE);
   };
@@ -591,60 +592,28 @@ export function PortfolioGalleryClient({
           >
             {visibleAssets.map((asset, idx) => {
               if (asset.type === "video_embed" && asset.video_provider && asset.video_id) {
-                const isPlaying = Boolean(playingVideos[asset.id]);
-                const posterUrl = resolveImageUrl(asset.poster_public_id, { width: 1600 });
-                const embedUrl = getVideoEmbedUrl(asset.video_provider, asset.video_id);
-                const externalUrl = getVideoExternalUrl(asset.video_provider, asset.video_id);
-
                 return (
                   <figure
                     key={asset.id}
                     className="overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-3 md:col-span-12"
                   >
-                    <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[var(--black)]">
-                      {isPlaying ? (
-                        <iframe
-                          src={embedUrl}
-                          title={asset.alt_text ?? title}
-                          className="h-full w-full border-0"
-                          allow="autoplay; fullscreen; picture-in-picture"
-                          allowFullScreen
-                        />
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setPlayingVideos((prev) => ({ ...prev, [asset.id]: true }))
-                          }
-                          aria-label={`Play video: ${asset.caption ?? title}`}
-                          className="group relative block h-full w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
-                        >
-                          <img
-                            src={posterUrl}
-                            alt={asset.alt_text ?? title}
-                            loading="lazy"
-                            className="h-full w-full object-cover"
-                          />
-                          <span className="absolute inset-0 flex items-center justify-center bg-black/40 transition-colors group-hover:bg-black/25">
-                            <span className="font-ui inline-flex min-h-[54px] items-center gap-2.5 rounded-full bg-[var(--cyan)] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--btn-action-text)]">
-                              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                              Play film
-                            </span>
-                          </span>
-                        </button>
-                      )}
-                    </div>
+                    <LiteVideoPlayer
+                      provider={asset.video_provider}
+                      videoId={asset.video_id}
+                      posterPublicId={asset.poster_public_id}
+                      title={asset.alt_text ?? title}
+                      caption={asset.caption}
+                      durationSeconds={asset.duration_seconds}
+                      isPlaying={activeVideoId === asset.id}
+                      onPlay={() => setActiveVideoId(asset.id)}
+                      onStop={() => setActiveVideoId((cur) => (cur === asset.id ? null : cur))}
+                    />
                     <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--grey)]">
                       <span>{asset.caption ?? asset.alt_text}</span>
-                      <a
-                        href={externalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[44px] items-center gap-1 text-[var(--cyan)] underline underline-offset-4"
-                      >
-                        Open in new tab
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
+                      <VideoExternalLink
+                        provider={asset.video_provider}
+                        videoId={asset.video_id}
+                      />
                     </figcaption>
                   </figure>
                 );
@@ -795,18 +764,34 @@ export function PortfolioGalleryClient({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.97 }}
                   transition={{ duration: 0.25, ease: LUXURY_EASE }}
-                  className="max-h-[78vh] max-w-5xl overflow-hidden rounded-xl"
+                  className={
+                    activeAsset.type === "video_embed" && activeAsset.video_provider && activeAsset.video_id
+                      ? "w-full max-w-5xl overflow-hidden rounded-xl"
+                      : "max-h-[78vh] max-w-5xl overflow-hidden rounded-xl"
+                  }
                 >
-                  <img
-                    src={resolveImageUrl(
-                      activeAsset.type === "video_embed"
-                        ? activeAsset.poster_public_id
-                        : activeAsset.cloudinary_public_id,
-                      { width: 1600 }
-                    )}
-                    alt={activeAsset.alt_text ?? title}
-                    className="max-h-[78vh] w-auto object-contain"
-                  />
+                  {activeAsset.type === "video_embed" &&
+                  activeAsset.video_provider &&
+                  activeAsset.video_id ? (
+                    <LiteVideoPlayer
+                      provider={activeAsset.video_provider}
+                      videoId={activeAsset.video_id}
+                      posterPublicId={activeAsset.poster_public_id}
+                      title={activeAsset.alt_text ?? title}
+                      caption={activeAsset.caption}
+                      durationSeconds={activeAsset.duration_seconds}
+                      isPlaying={activeVideoId === `lb:${activeAsset.id}`}
+                      onPlay={() => setActiveVideoId(`lb:${activeAsset.id}`)}
+                      onStop={() => setActiveVideoId(null)}
+                      autoUnloadOffscreen={false}
+                    />
+                  ) : (
+                    <img
+                      src={resolveImageUrl(activeAsset.cloudinary_public_id, { width: 1600 })}
+                      alt={activeAsset.alt_text ?? title}
+                      className="max-h-[78vh] w-auto object-contain"
+                    />
+                  )}
                 </motion.div>
               </AnimatePresence>
 

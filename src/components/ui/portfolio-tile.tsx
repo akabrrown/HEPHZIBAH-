@@ -1,14 +1,17 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { resolveImageUrl } from "@/lib/media";
+import { resolveImageUrl, resolveVideoPosterUrl } from "@/lib/media";
 import type { PortfolioItem } from "@/modules/portfolio/schema";
 import { RecDot, ShotCaption } from "./viewfinder";
 
 export function PortfolioTile({ item }: { item: PortfolioItem }) {
   const cover = item.cover_asset;
-  const imgPublicId =
-    cover?.type === "video_embed" ? cover.poster_public_id : cover?.cloudinary_public_id;
-  const imgUrl = resolveImageUrl(imgPublicId, { width: 900 });
+  const imgUrl =
+    cover?.type === "video_embed" && cover.video_provider && cover.video_id
+      ? resolveVideoPosterUrl(cover.poster_public_id, cover.video_provider, cover.video_id, {
+          width: 900,
+        })
+      : resolveImageUrl(cover?.cloudinary_public_id ?? cover?.poster_public_id, { width: 900 });
   const width = cover?.width ?? 1600;
   const height = cover?.height ?? 1067;
   const year = item.shot_on

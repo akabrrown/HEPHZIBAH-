@@ -37,6 +37,22 @@ export function resolveImageUrl(
   return `/media/${cleanId}.svg`;
 }
 
+export function resolveVideoPosterUrl(
+  posterPublicId: string | null | undefined,
+  provider: "youtube" | "vimeo",
+  videoId: string,
+  options?: { width?: number }
+): string {
+  const trimmed = posterPublicId?.trim();
+  if (trimmed) {
+    return resolveImageUrl(trimmed, options);
+  }
+  if (provider === "youtube" && videoId.trim()) {
+    return `https://i.ytimg.com/vi/${encodeURIComponent(videoId.trim())}/hqdefault.jpg`;
+  }
+  return "/media/videography-showreel-poster.svg";
+}
+
 export function getVideoEmbedUrl(
   provider: "youtube" | "vimeo",
   videoId: string
