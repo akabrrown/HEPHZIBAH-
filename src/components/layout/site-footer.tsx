@@ -190,13 +190,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
 <span>Powered by Codey Dev</span>
           </p>
           <div className="flex items-center gap-4">
-            <Link
-              href="/admin"
-              className="inline-flex min-h-[44px] items-center font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--grey)] transition-colors hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
-            >
-              Studio Desk, Admin
-            </Link>
-<p className="font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--muted-text)]">
+            <p className="font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--muted-text)]">
               GMT / ACCRA
             </p>
           </div>
