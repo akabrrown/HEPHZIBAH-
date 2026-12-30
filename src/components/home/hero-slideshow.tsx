@@ -3,9 +3,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LUXURY_EASE, LUXURY_SPRINGS } from "@/components/motion/luxury-motion";
 import { resolveImageUrl } from "@/lib/media";
+import { useImageLookahead } from "@/lib/use-image-lookahead";
 import type { HeroSlide } from "@/modules/hero-slides/schema";
 
 const FALLBACK_SLIDE: HeroSlide = {
@@ -24,6 +25,8 @@ const FALLBACK_SLIDE: HeroSlide = {
   updated_at: "",
 };
 
+const HERO_LOOKAHEAD_OFFSETS = [1, -1] as const;
+
 export interface HeroSlideshowProps {
   slides: HeroSlide[];
   defaultEyebrowLeft?: string;
@@ -41,7 +44,10 @@ export function HeroSlideshow({
   defaultSubcopy = "Photography, videography, and graphic design for weddings, events, and brands across Ghana.",
   compactPreview = false,
 }: HeroSlideshowProps) {
-  const effectiveSlides = slides.length > 0 ? slides : [FALLBACK_SLIDE];
+  const effectiveSlides = useMemo(
+    () => (slides.length > 0 ? slides : [FALLBACK_SLIDE]),
+    [slides]
+  );
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
@@ -49,6 +55,12 @@ export function HeroSlideshow({
   const totalSlides = effectiveSlides.length;
   const safeIndex = activeIndex % totalSlides;
   const activeSlide = effectiveSlides[safeIndex] ?? FALLBACK_SLIDE;
+
+  const slideUrls = useMemo(
+    () => effectiveSlides.map((s) => resolveImageUrl(s.image_public_id, { width: 1920 })),
+    [effectiveSlides]
+  );
+  useImageLookahead(slideUrls, totalSlides > 1 ? safeIndex : null, HERO_LOOKAHEAD_OFFSETS);
 
   const goNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % totalSlides);

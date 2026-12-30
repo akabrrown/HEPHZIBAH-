@@ -14,7 +14,7 @@ import {
   Play,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LUXURY_EASE, LUXURY_SPRINGS } from "@/components/motion/luxury-motion";
 import {
   getVideoEmbedUrl,
@@ -22,6 +22,7 @@ import {
   resolveImageUrl,
 } from "@/lib/media";
 import { useFocusTrap } from "@/lib/use-focus-trap";
+import { useImageLookahead } from "@/lib/use-image-lookahead";
 import type { MediaAsset } from "@/modules/portfolio/schema";
 
 type ViewMode = "editorial" | "runway" | "contact";
@@ -135,6 +136,18 @@ function RunwayLookbook({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [goNext, goPrev]);
+
+  // Predictive lookahead buffer: pre-decode N+1, N+2, N-1 runway frames
+  const runwayUrls = useMemo(
+    () =>
+      assets.map((a) =>
+        a.type === "image"
+          ? resolveImageUrl(a.cloudinary_public_id, { width: 1200 })
+          : resolveImageUrl(a.poster_public_id, { width: 1200 })
+      ),
+    [assets]
+  );
+  useImageLookahead(runwayUrls, activeIndex);
 
   // Keep filmstrip centered on active thumb
   useEffect(() => {
@@ -407,6 +420,17 @@ export function PortfolioGalleryClient({
   const lightboxRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
   useFocusTrap(lightboxRef, lightboxIndex !== null);
+
+  const lightboxUrls = useMemo(
+    () =>
+      assets.map((a) =>
+        a.type === "image"
+          ? resolveImageUrl(a.cloudinary_public_id, { width: 1600 })
+          : resolveImageUrl(a.poster_public_id, { width: 1600 })
+      ),
+    [assets]
+  );
+  useImageLookahead(lightboxUrls, lightboxIndex);
 
   const handleModeChange = (mode: ViewMode) => {
     setViewMode(mode);
