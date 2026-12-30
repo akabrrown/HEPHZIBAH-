@@ -1,23 +1,11 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, JetBrains_Mono, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import { JetBrains_Mono, Montserrat } from "next/font/google";
 import { MotionProvider, ScrollProgressBar } from "@/components/motion/luxury-motion";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
-
 const montserrat = Montserrat({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-montserrat",
   display: "swap",
 });
@@ -64,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${cormorant.variable} ${plusJakarta.variable} ${montserrat.variable} ${jetbrainsMono.variable}`}
+      className={`${montserrat.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script

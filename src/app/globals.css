@@ -45,9 +45,9 @@ html.dark {
   --glass-border: rgba(235, 226, 210, 0.14);
 
   /* Font Stacks */
-  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-ui: var(--font-montserrat), "Montserrat", var(--font-sans);
+  --font-serif: var(--font-montserrat), "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-montserrat), "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-ui: var(--font-montserrat), "Montserrat", system-ui, -apple-system, sans-serif;
   --font-code: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -141,6 +141,7 @@ html.light .light-logo {
   body {
     background-color: var(--black);
     color: var(--white);
+    font-family: var(--font-sans);
     min-height: 100vh;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
@@ -155,8 +156,8 @@ html.light .light-logo {
   }
 
   h1, h2, h3, h4, .font-display, .font-archivo {
-    font-family: var(--font-serif);
-    letter-spacing: -0.02em;
+    font-family: var(--font-sans);
+    letter-spacing: -0.025em;
   }
 
   .font-mono-meta {
