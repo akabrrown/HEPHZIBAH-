@@ -39,12 +39,16 @@ const DISCIPLINE_SPECS = {
 
 const DISCIPLINE_LOGOS = {
   photography: {
-    src: "/media/logo-hephzibah-photography.jpg",
+    src: "/media/logo-hephzibah-photography.webp",
     alt: "Hephzibah Photography official brand logo",
   },
   videography: {
     src: "/media/logo-hephzibah-videography.jpg",
     alt: "Hephzibah Videography official brand logo",
+  },
+  design: {
+    src: "/media/logo-hephzibah-design.jpg",
+    alt: "Hephzibah Graphic Design official brand logo",
   },
 } as const;
 
@@ -65,36 +69,18 @@ export default async function ServicesHubPage() {
         {(["photography", "videography", "design"] as const).map((kind) => {
           const kindServices = services.filter((s) => s.kind === kind);
           const Icon = DISCIPLINE_ICONS[kind];
-          const logo = kind === "design" ? null : DISCIPLINE_LOGOS[kind];
+          const logo = DISCIPLINE_LOGOS[kind];
           return (
             <StaggerItem key={kind}>
               <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[var(--cyan)]/50 hover:shadow-[var(--card-shadow)]">
-                <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--hairline)] bg-[#080808]">
-                  {logo ? (
-                    <Image
-                      src={logo.src}
-                      alt={logo.alt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-contain p-5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full select-none flex-col items-center justify-center p-5 text-center text-[#F7F4EE] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">
-                      <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full border border-[#D4AF6A]/35 bg-[#D4AF6A]/10 text-[#D4AF6A]">
-                        <Layers className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <p className="font-serif-display text-2xl leading-none tracking-tight text-[#F7F4EE]">
-                        Hephzibah
-                      </p>
-                      <div className="mt-1.5 flex items-center gap-2">
-                        <span className="h-[1px] w-6 bg-[#D4AF6A]" aria-hidden="true" />
-                        <span className="font-serif-display text-sm italic tracking-wide text-[#F7F4EE]/90">
-                          Graphic Design
-                        </span>
-                        <span className="h-[1px] w-6 bg-[#D4AF6A]" aria-hidden="true" />
-                      </div>
-                    </div>
-                  )}
+                <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--hairline)] bg-[#000000]">
+                  <Image
+                    src={logo.src}
+                    alt={logo.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-contain p-5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                  />
                 </div>
 
                 <div className="flex flex-1 flex-col p-6 sm:p-7">

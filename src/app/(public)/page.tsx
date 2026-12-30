@@ -28,7 +28,7 @@ const SERVICE_PANELS = [
     kind: "photography" as const,
     index: "01",
     title: "Photography",
-    logoSrc: "/media/logo-hephzibah-photography.jpg",
+    logoSrc: "/media/logo-hephzibah-photography.webp",
     logoAlt: "Hephzibah Photography official brand logo",
     tagline: "Weddings, traditional ceremonies, funerals, corporate gatherings, and portraits.",
     deliverables: [
@@ -56,8 +56,8 @@ const SERVICE_PANELS = [
     kind: "design" as const,
     index: "03",
     title: "Graphic Design",
-    logoSrc: null,
-    logoAlt: "Hephzibah Graphic Design studio emblem",
+    logoSrc: "/media/logo-hephzibah-design.jpg",
+    logoAlt: "Hephzibah Graphic Design official brand logo",
     tagline: "Brand marks, event programmes, flyers, and social campaign sets built to deadline.",
     deliverables: [
       "CMYK print-ready PDFs with bleed",
@@ -99,53 +99,44 @@ export default async function HomePage() {
     getPublicHeroSlides(),
   ]);
 
-  const photoMatch = ringFrames.find((f) => f.collection_kind === "photography");
-  const videoMatch = ringFrames.find((f) => f.collection_kind === "videography");
-  const designMatch = ringFrames.find((f) => f.collection_kind === "design");
-
   const customPhotoCover = settings.social?.discipline_cover_photography?.trim();
   const customVideoCover = settings.social?.discipline_cover_videography?.trim();
   const customDesignCover = settings.social?.discipline_cover_design?.trim();
 
+  const isBrandLogo = (src: string) => src.startsWith("/media/logo-hephzibah-");
+
   const photoBackdrop = customPhotoCover
     ? resolveImageUrl(customPhotoCover, { width: 1200 })
-    : photoMatch
-      ? resolveImageUrl(photoMatch.cloudinary_public_id, { width: 1200 })
-      : "/media/hero-wedding-landscape.jpg";
+    : "/media/logo-hephzibah-photography.webp";
 
   const videoBackdrop = customVideoCover
     ? resolveImageUrl(customVideoCover, { width: 1200 })
-    : videoMatch
-      ? resolveImageUrl(videoMatch.cloudinary_public_id, { width: 1200 })
-      : "/media/hephzibah-hero-bg.jpg";
+    : "/media/logo-hephzibah-videography.jpg";
 
   const designBackdrop = customDesignCover
     ? resolveImageUrl(customDesignCover, { width: 1200 })
-    : designMatch
-      ? resolveImageUrl(designMatch.cloudinary_public_id, { width: 1200 })
-      : null;
+    : "/media/logo-hephzibah-design.jpg";
 
-  const disciplinePanels: DisciplinePanelData[] = SERVICE_PANELS.map((panel) => ({
-    kind: panel.kind,
-    index: panel.index,
-    title: panel.title,
-    tagline: panel.tagline,
-    deliverables: panel.deliverables,
-    logoSrc: panel.logoSrc,
-    logoAlt: panel.logoAlt,
-    backdropSrc:
+  const disciplinePanels: DisciplinePanelData[] = SERVICE_PANELS.map((panel) => {
+    const backdropSrc =
       panel.kind === "photography"
         ? photoBackdrop
         : panel.kind === "videography"
           ? videoBackdrop
-          : designBackdrop,
-    backdropAlt:
-      panel.kind === "photography"
-        ? (photoMatch?.alt_text || "Hephzibah Photography wedding and event portrait")
-        : panel.kind === "videography"
-          ? (videoMatch?.alt_text || "Hephzibah Videography production crew and cinema gear")
-          : (designMatch?.alt_text || "Hephzibah Graphic Design brand identity and print showcase"),
-  }));
+          : designBackdrop;
+    return {
+      kind: panel.kind,
+      index: panel.index,
+      title: panel.title,
+      tagline: panel.tagline,
+      deliverables: panel.deliverables,
+      logoSrc: panel.logoSrc,
+      logoAlt: panel.logoAlt,
+      backdropSrc,
+      backdropFit: isBrandLogo(backdropSrc) ? "contain" : "cover",
+      backdropAlt: panel.logoAlt,
+    };
+  });
 
   return (
     <div>

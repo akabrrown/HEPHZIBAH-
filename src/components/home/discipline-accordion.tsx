@@ -16,6 +16,7 @@ export interface DisciplinePanelData {
   logoAlt: string;
   backdropSrc: string | null;
   backdropAlt: string;
+  backdropFit?: "cover" | "contain";
 }
 
 const KIND_ICONS: Record<ServiceKind, typeof Camera> = {
@@ -66,20 +67,34 @@ export function DisciplineAccordion({ panels }: { panels: DisciplinePanelData[] 
                     : "min-h-[124px] border-[var(--hairline)] hover:border-[#D4AF6A]/40 lg:min-h-0 lg:flex-[1]"
                 }`}
               >
-                {/* Full-bleed Photography / Film Backdrop or Architectural Design Stage */}
+                {/* Full-bleed Photography / Film Backdrop or Studio Emblem Stage */}
                 {panel.backdropSrc ? (
-                  <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                  <div
+                    className={`pointer-events-none absolute inset-0 overflow-hidden ${
+                      panel.backdropFit === "contain"
+                        ? "flex items-center justify-center bg-[#000000] px-6 pb-28 pt-14 sm:px-10 sm:pb-36"
+                        : ""
+                    }`}
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={panel.backdropSrc}
                       alt={panel.backdropAlt}
                       loading="lazy"
                       decoding="async"
-                      className={`h-full w-full object-cover object-top transition-[transform,opacity,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isActive
-                          ? "scale-100 opacity-85 brightness-90"
-                          : "scale-105 opacity-45 brightness-75 group-hover:opacity-60"
-                      }`}
+                      className={
+                        panel.backdropFit === "contain"
+                          ? `max-h-full max-w-full object-contain transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              isActive
+                                ? "scale-100 opacity-100"
+                                : "scale-95 opacity-75 group-hover:opacity-95"
+                            }`
+                          : `h-full w-full object-cover object-top transition-[transform,opacity,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              isActive
+                                ? "scale-100 opacity-85 brightness-90"
+                                : "scale-105 opacity-45 brightness-75 group-hover:opacity-60"
+                            }`
+                      }
                     />
                   </div>
                 ) : (
@@ -116,7 +131,7 @@ export function DisciplineAccordion({ panels }: { panels: DisciplinePanelData[] 
                     <span>{panel.index}</span>
                   </button>
 
-                  {isActive && panel.logoSrc && (
+                  {isActive && panel.logoSrc && panel.backdropFit !== "contain" && (
                     <div className="hidden overflow-hidden rounded-xl border border-white/15 bg-[#080808]/90 px-3 py-1.5 backdrop-blur-md sm:block">
                       <Image
                         src={panel.logoSrc}
