@@ -18,7 +18,7 @@ const cspDirectives = [
   `script-src-elem 'self' 'unsafe-inline'${vercelLiveScript}`,
   `style-src 'self' 'unsafe-inline'${vercelLiveScript}`,
   `style-src-elem 'self' 'unsafe-inline'${vercelLiveScript}`,
-  `img-src 'self' data: blob: https://res.cloudinary.com https://i.ytimg.com https://i.vimeocdn.com${vercelLiveImg}`,
+  `img-src 'self' data: blob: https://res.cloudinary.com https://images.pixieset.com https://i.ytimg.com https://i.vimeocdn.com${vercelLiveImg}`,
   `font-src 'self' data: https://fonts.gstatic.com${vercelLiveFont}`,
   `connect-src 'self' https://api.cloudinary.com${vercelLiveConnect}`,
   `frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com${vercelLiveFrame}`,
@@ -43,6 +43,7 @@ const nextConfig: NextConfig = {
     imageSizes: [64, 128, 256, 384],
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
+      { protocol: "https", hostname: "images.pixieset.com" },
       { protocol: "https", hostname: "i.ytimg.com" },
       { protocol: "https", hostname: "i.vimeocdn.com" },
     ],

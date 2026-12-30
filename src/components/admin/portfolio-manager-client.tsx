@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, Film, ImagePlus, Plus, Star, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, DownloadCloud, Film, ImagePlus, Plus, Star, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -71,6 +71,15 @@ export function PortfolioListClient({
   const [items, setItems] = useState(initialItems);
   const [filterKind, setFilterKind] = useState<string>("all");
   const [showCreate, setShowCreate] = useState(false);
+  const [showPixieset, setShowPixieset] = useState(false);
+  const [pixiesetUrl, setPixiesetUrl] = useState("");
+  const [pixiesetBulkUrls, setPixiesetBulkUrls] = useState("");
+  const [pixiesetTitle, setPixiesetTitle] = useState("");
+  const [pixiesetMax, setPixiesetMax] = useState(40);
+  const [pixiesetFeatured, setPixiesetFeatured] = useState(true);
+  const [pixiesetPublish, setPixiesetPublish] = useState(true);
+  const [importingPixieset, setImportingPixieset] = useState(false);
+  const [pixiesetSuccess, setPixiesetSuccess] = useState<string | null>(null);
 
   const [kind, setKind] = useState<ServiceKind>("photography");
   const [title, setTitle] = useState("");
@@ -156,6 +165,65 @@ export function PortfolioListClient({
     }
   }
 
+  async function handleImportPixieset(e: React.FormEvent) {
+    e.preventDefault();
+    const parsedBulk = pixiesetBulkUrls
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith("https://"));
+
+    if (!pixiesetUrl.trim() && parsedBulk.length === 0) {
+      setError("Paste a Pixieset gallery URL or direct image URLs (one per line).");
+      return;
+    }
+    setImportingPixieset(true);
+    setError(null);
+    setPixiesetSuccess(null);
+    try {
+      const res = await fetch("/api/admin/portfolio-items/import-pixieset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: pixiesetUrl.trim() || undefined,
+          image_urls: parsedBulk.length > 0 ? parsedBulk : undefined,
+          title: pixiesetTitle.trim() || undefined,
+          kind: "photography",
+          is_featured: pixiesetFeatured,
+          is_published: pixiesetPublish,
+          client_consent_verified: true,
+          max_photos: pixiesetMax,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        item?: PortfolioItem;
+        importedCount?: number;
+        detail?: string;
+      };
+      if (!res.ok) {
+        setError(readErrorMessage(data, "Could not import Pixieset gallery."));
+        return;
+      }
+      setPixiesetSuccess(
+        `Imported ${data.importedCount ?? 0} photos into "${data.item?.title ?? "gallery"}".`
+      );
+      setPixiesetUrl("");
+      setPixiesetBulkUrls("");
+      setPixiesetTitle("");
+      const listRes = await fetch("/api/admin/portfolio-items");
+      if (listRes.ok) {
+        const listJson = (await listRes.json().catch(() => ({}))) as { items?: PortfolioItem[] };
+        if (Array.isArray(listJson.items)) {
+          setItems(listJson.items);
+        }
+      }
+      router.refresh();
+    } catch {
+      setError("Network error while importing from Pixieset.");
+    } finally {
+      setImportingPixieset(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -163,19 +231,149 @@ export function PortfolioListClient({
           <ShotCaption parts={["CONTENT DESK", "PORTFOLIO ARCHIVE", `${items.length} ITEMS`]} />
           <h1 className="mt-2 font-display text-3xl font-extrabold">Portfolio manager</h1>
           <p className="mt-1 text-sm text-[var(--grey)]">
-            Create draft galleries, attach high-resolution stills or video embeds with alt text, and publish once client consent is recorded.
+            Create draft galleries, import collections from Pixieset, or attach high-resolution stills and video embeds.
           </p>
         </div>
-        <Button type="button" variant="primary" onClick={() => setShowCreate((v) => !v)}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>{showCreate ? "Close form" : "New portfolio draft"}</span>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setShowPixieset((v) => !v);
+              setShowCreate(false);
+              setError(null);
+            }}
+          >
+            <DownloadCloud className="h-4 w-4" aria-hidden="true" />
+            <span>{showPixieset ? "Close importer" : "Import from Pixieset"}</span>
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            onClick={() => {
+              setShowCreate((v) => !v);
+              setShowPixieset(false);
+              setError(null);
+            }}
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>{showCreate ? "Close form" : "New portfolio draft"}</span>
+          </Button>
+        </div>
       </div>
 
+      {pixiesetSuccess && (
+        <div
+          role="status"
+          className="rounded-xl border border-[var(--cyan)]/60 bg-[var(--ink-2)] p-3.5 text-sm text-[var(--cyan)]"
+        >
+          {pixiesetSuccess}
+        </div>
+      )}
+
       {error && (
-        <div role="alert" className="border border-[var(--red)] bg-[var(--ink-2)] p-3 text-sm text-[var(--red)]">
+        <div role="alert" className="rounded-xl border border-[var(--red)] bg-[var(--ink-2)] p-3.5 text-sm text-[var(--red)]">
           {error}
         </div>
+      )}
+
+      {showPixieset && (
+        <form
+          onSubmit={handleImportPixieset}
+          noValidate
+          className="space-y-4 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6"
+        >
+          <div>
+            <h2 className="font-serif-display text-2xl font-medium text-[var(--white)]">
+              Import gallery from Pixieset
+            </h2>
+            <p className="mt-1 text-xs text-[var(--grey)]">
+              Paste any public Pixieset collection link (for example https://hephzibahphotography.pixieset.com/faceofpusag/) to pull photos straight into your portfolio.
+            </p>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <FormField label="Pixieset gallery URL" id="pixieset-url" required>
+              <input
+                id="pixieset-url"
+                type="url"
+                required
+                className={INPUT_CLASSES}
+                value={pixiesetUrl}
+                onChange={(e) => setPixiesetUrl(e.target.value)}
+                placeholder="https://hephzibahphotography.pixieset.com/faceofpusag/"
+              />
+            </FormField>
+
+            <FormField label="Custom title (optional)" id="pixieset-title">
+              <input
+                id="pixieset-title"
+                type="text"
+                className={INPUT_CLASSES}
+                value={pixiesetTitle}
+                onChange={(e) => setPixiesetTitle(e.target.value)}
+                placeholder="Leave blank to use Pixieset title"
+              />
+            </FormField>
+
+            <FormField label="Maximum photos to pull" id="pixieset-max">
+              <select
+                id="pixieset-max"
+                className={SELECT_CLASSES}
+                value={pixiesetMax}
+                onChange={(e) => setPixiesetMax(Number(e.target.value))}
+              >
+                <option value={20}>Up to 20 photos</option>
+                <option value={40}>Up to 40 photos</option>
+                <option value={60}>Up to 60 photos</option>
+                <option value={80}>Up to 80 photos</option>
+              </select>
+            </FormField>
+
+            <div className="flex flex-col justify-center gap-2 pt-2">
+              <label className="flex min-h-[38px] cursor-pointer items-center gap-3 text-sm text-[var(--white)]">
+                <input
+                  type="checkbox"
+                  checked={pixiesetPublish}
+                  onChange={(e) => setPixiesetPublish(e.target.checked)}
+                  className="h-4 w-4 accent-[var(--cyan)]"
+                />
+                <span>Publish immediately to /portfolio</span>
+              </label>
+              <label className="flex min-h-[38px] cursor-pointer items-center gap-3 text-sm text-[var(--white)]">
+                <input
+                  type="checkbox"
+                  checked={pixiesetFeatured}
+                  onChange={(e) => setPixiesetFeatured(e.target.checked)}
+                  className="h-4 w-4 accent-[var(--cyan)]"
+                />
+                <span>Feature on homepage showcase</span>
+              </label>
+            </div>
+          </div>
+
+          <FormField
+            label="Direct image URLs (one per line, optional)"
+            id="pixieset-bulk-urls"
+            helpText="Paste direct https://images.pixieset.com/... or https://res.cloudinary.com/... URLs if Pixieset blocks automated gallery fetching."
+          >
+            <textarea
+              id="pixieset-bulk-urls"
+              rows={4}
+              className={`${TEXTAREA_CLASSES} font-mono-meta text-xs`}
+              value={pixiesetBulkUrls}
+              onChange={(e) => setPixiesetBulkUrls(e.target.value)}
+              placeholder={"https://images.pixieset.com/263376621/...-large.jpg\nhttps://images.pixieset.com/263376621/...-large.jpg"}
+            />
+          </FormField>
+
+          <div className="flex justify-end pt-2">
+            <Button type="submit" variant="primary" disabled={importingPixieset}>
+              <DownloadCloud className="h-4 w-4" aria-hidden="true" />
+              <span>{importingPixieset ? "Importing photos..." : "Pull photos into portfolio"}</span>
+            </Button>
+          </div>
+        </form>
       )}
 
       {showCreate && (

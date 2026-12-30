@@ -327,4 +327,46 @@ insert into faqs (id, question, answer, sort_order, is_published) values
   true
 )
 on conflict (id) do nothing;
+
+-- Seed Face of PUSAG photography collection (imported from https://hephzibahphotography.pixieset.com/faceofpusag/)
+insert into portfolio_items (
+  id, kind, slug, title, summary, location_text, shot_on,
+  status, is_featured, sort_order, client_consent_to_publish, consent_note, published_at
+) values (
+  'f1000000-0000-4000-8000-000000000001'::uuid,
+  'photography',
+  'face-of-pusag',
+  'Face of PUSAG',
+  'Official event and portrait coverage from Face of PUSAG by Hephzibah Photography.',
+  'Accra',
+  '2026-11-07',
+  'published',
+  true,
+  1,
+  true,
+  'Imported from https://hephzibahphotography.pixieset.com/faceofpusag/',
+  now()
+) on conflict (id) do nothing;
+
+insert into media_assets (
+  id, portfolio_item_id, type, position, is_cover, cloudinary_public_id, width, height, alt_text
+) values
+  ('f2000000-0000-4000-8000-000000000001'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 0, true, 'https://images.pixieset.com/263376621/4062c6077f77bd0ffc75b752946f7ce3-cover-large.jpg', 1600, 1067, 'Face of PUSAG cover portrait'),
+  ('f2000000-0000-4000-8000-000000000002'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 1, false, 'https://images.pixieset.com/263376621/a2e2a37692160fcf696945a4c1cc12d2-large.jpg', 1600, 1067, 'Face of PUSAG photo 2'),
+  ('f2000000-0000-4000-8000-000000000003'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 2, false, 'https://images.pixieset.com/263376621/3da9f093af89c76b23f81d19f58cf937-large.jpg', 1600, 1067, 'Face of PUSAG photo 3'),
+  ('f2000000-0000-4000-8000-000000000004'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 3, false, 'https://images.pixieset.com/263376621/25c41ab2c0e1de022ded46b34929b279-large.jpg', 1600, 1067, 'Face of PUSAG photo 4'),
+  ('f2000000-0000-4000-8000-000000000005'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 4, false, 'https://images.pixieset.com/263376621/4685bb4061eff9e36c0afb962fd443ca-large.jpg', 1600, 1067, 'Face of PUSAG photo 5'),
+  ('f2000000-0000-4000-8000-000000000006'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 5, false, 'https://images.pixieset.com/263376621/d2e6badcf2eafe6fba0c16ce6cc2f1fa-large.jpg', 1600, 1067, 'Face of PUSAG photo 6'),
+  ('f2000000-0000-4000-8000-000000000007'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 6, false, 'https://images.pixieset.com/263376621/66e197d33c16148a3879f64247e1a979-large.jpg', 1600, 1067, 'Face of PUSAG photo 7'),
+  ('f2000000-0000-4000-8000-000000000008'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 7, false, 'https://images.pixieset.com/263376621/57aa5b30e106f20213e380a1f2ac48b9-large.jpg', 1600, 1067, 'Face of PUSAG photo 8'),
+  ('f2000000-0000-4000-8000-000000000009'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 8, false, 'https://images.pixieset.com/263376621/2e8b82c2e559cbf2a12247a278c03616-large.jpg', 1600, 1067, 'Face of PUSAG photo 9'),
+  ('f2000000-0000-4000-8000-000000000010'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 9, false, 'https://images.pixieset.com/263376621/830c6881ddbfa049461329c1260ba4d0-large.jpg', 1600, 1067, 'Face of PUSAG photo 10'),
+  ('f2000000-0000-4000-8000-000000000011'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 10, false, 'https://images.pixieset.com/263376621/d98ebe348546065f3aa86b99d788e0fd-large.jpg', 1600, 1067, 'Face of PUSAG photo 11'),
+  ('f2000000-0000-4000-8000-000000000012'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 11, false, 'https://images.pixieset.com/263376621/ae125d7d3cb46025ea5cfb832b4c94c3-large.jpg', 1600, 1067, 'Face of PUSAG photo 12'),
+  ('f2000000-0000-4000-8000-000000000013'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 12, false, 'https://images.pixieset.com/263376621/574234cae06aa61f47c7f76d270091b4-large.jpg', 1600, 1067, 'Face of PUSAG photo 13'),
+  ('f2000000-0000-4000-8000-000000000014'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 13, false, 'https://images.pixieset.com/263376621/880c60ffd30c911314ffc62118adfd12-large.jpg', 1600, 1067, 'Face of PUSAG photo 14'),
+  ('f2000000-0000-4000-8000-000000000015'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 14, false, 'https://images.pixieset.com/263376621/8fcda53d90dc105d8ad61e34517c3678-large.jpg', 1600, 1067, 'Face of PUSAG photo 15'),
+  ('f2000000-0000-4000-8000-000000000016'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 15, false, 'https://images.pixieset.com/263376621/5110bfa8a300667b74d33a15f92987ae-large.jpg', 1600, 1067, 'Face of PUSAG photo 16'),
+  ('f2000000-0000-4000-8000-000000000017'::uuid, 'f1000000-0000-4000-8000-000000000001'::uuid, 'image', 16, false, 'https://images.pixieset.com/263376621/4041a5e2ca78aa599e0b3a7f2141f9ad-large.jpg', 1600, 1067, 'Face of PUSAG photo 17')
+on conflict (id) do nothing;
 `;
