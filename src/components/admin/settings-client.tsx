@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import {
 } from "@/components/ui/form-field";
 import { ShotCaption } from "@/components/ui/viewfinder";
 import { formatAccraDateTime } from "@/lib/dates";
+import { resolveImageUrl } from "@/lib/media";
 import type { SiteSettings } from "@/modules/catalog/schema";
 import {
   legalSlugValues,
@@ -60,6 +62,16 @@ export function SettingsClient({
   const [youtube, setYoutube] = useState(initialSettings.social?.youtube ?? "");
   const [momoNumber, setMomoNumber] = useState(initialSettings.social?.momo_number ?? "");
   const [bankDetails, setBankDetails] = useState(initialSettings.social?.bank_details ?? "");
+  const [coverPhoto, setCoverPhoto] = useState(
+    initialSettings.social?.discipline_cover_photography ?? ""
+  );
+  const [coverVideo, setCoverVideo] = useState(
+    initialSettings.social?.discipline_cover_videography ?? ""
+  );
+  const [coverDesign, setCoverDesign] = useState(
+    initialSettings.social?.discipline_cover_design ?? ""
+  );
+  const [uploadingCover, setUploadingCover] = useState<string | null>(null);
   const [minLeadDays, setMinLeadDays] = useState(String(initialSettings.min_lead_days));
   const [maxAdvanceDays, setMaxAdvanceDays] = useState(String(initialSettings.max_advance_days));
   const [quoteValidityDays, setQuoteValidityDays] = useState(
@@ -84,6 +96,41 @@ export function SettingsClient({
 
   const [banner, setBanner] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
+  async function handleUploadDisciplineCover(
+    kind: "photography" | "videography" | "design",
+    file: File,
+    inputEl: HTMLInputElement
+  ) {
+    setBanner(null);
+    setUploadingCover(kind);
+    try {
+      const formData = new FormData();
+      formData.append("kind", kind);
+      formData.append("file", file);
+      const res = await fetch("/api/admin/uploads/discipline-cover", {
+        method: "POST",
+        body: formData,
+      });
+      const data = (await res.json().catch(() => null)) as { imageRef?: string } | null;
+      if (!res.ok || !data?.imageRef) {
+        setBanner({ kind: "err", text: readErrorMessage(data, `Could not upload ${kind} cover.`) });
+        return;
+      }
+      if (kind === "photography") setCoverPhoto(data.imageRef);
+      if (kind === "videography") setCoverVideo(data.imageRef);
+      if (kind === "design") setCoverDesign(data.imageRef);
+      setBanner({
+        kind: "ok",
+        text: `Uploaded ${kind} cover image. Click "Save studio settings" below to publish it on the homepage.`,
+      });
+    } catch {
+      setBanner({ kind: "err", text: `Network error uploading ${kind} cover.` });
+    } finally {
+      setUploadingCover(null);
+      inputEl.value = "";
+    }
+  }
+
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
     setSavingSettings(true);
@@ -104,6 +151,9 @@ export function SettingsClient({
             youtube: youtube.trim() || undefined,
             momo_number: momoNumber.trim() || undefined,
             bank_details: bankDetails.trim() || undefined,
+            discipline_cover_photography: coverPhoto.trim() || undefined,
+            discipline_cover_videography: coverVideo.trim() || undefined,
+            discipline_cover_design: coverDesign.trim() || undefined,
           },
           min_lead_days: Number(minLeadDays),
           max_advance_days: Number(maxAdvanceDays),
@@ -375,7 +425,106 @@ export function SettingsClient({
           />
         </FormField>
 
-        <Button type="submit" variant="primary" disabled={savingSettings}>
+        {/* Homepage Discipline Covers ("What we cover" 3-panel accordion) */}
+        <div className="space-y-4 border-t border-[var(--hairline)] pt-6">
+          <div>
+            <h3 className="font-display text-base font-bold text-[var(--white)]">
+              Homepage discipline covers (&ldquo;What we cover&rdquo;)
+            </h3>
+            <p className="mt-1 text-xs text-[var(--grey)]">
+              Upload or paste a dedicated cover photo for Photography, Videography, and Graphic Design so each panel matches its service. Leave blank to auto-match from that discipline&apos;s portfolio.
+            </p>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {(
+              [
+                {
+                  kind: "photography" as const,
+                  label: "Photography cover",
+                  value: coverPhoto,
+                  setValue: setCoverPhoto,
+                },
+                {
+                  kind: "videography" as const,
+                  label: "Videography cover",
+                  value: coverVideo,
+                  setValue: setCoverVideo,
+                },
+                {
+                  kind: "design" as const,
+                  label: "Graphic Design cover",
+                  value: coverDesign,
+                  setValue: setCoverDesign,
+                },
+              ] as const
+            ).map((item) => {
+              const isUploading = uploadingCover === item.kind;
+              return (
+                <div
+                  key={item.kind}
+                  className="space-y-3 rounded-2xl bg-[var(--ink-3)]/45 p-4"
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#0B0A09]">
+                    {item.value.trim() ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={resolveImageUrl(item.value.trim(), { width: 640 })}
+                        alt={`${item.label} preview`}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center p-3 text-center text-xs text-[var(--muted-text)]">
+                        Auto-matched from {item.kind}
+                      </div>
+                    )}
+                  </div>
+
+                  <FormField label={item.label} id={`cover-${item.kind}`}>
+                    <input
+                      id={`cover-${item.kind}`}
+                      type="text"
+                      className={`${INPUT_CLASSES} font-mono-meta text-xs`}
+                      value={item.value}
+                      onChange={(e) => item.setValue(e.target.value)}
+                      placeholder="Upload or paste image URL"
+                    />
+                  </FormField>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--control-border)] bg-[var(--ink-2)] px-3 text-xs font-medium text-[var(--white)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)]">
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{isUploading ? "Uploading..." : "Upload"}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={Boolean(uploadingCover)}
+                        className="sr-only"
+                        onChange={(e) => {
+                          const el = e.currentTarget;
+                          const f = el.files?.[0];
+                          if (f) void handleUploadDisciplineCover(item.kind, f, el);
+                        }}
+                      />
+                    </label>
+                    {item.value.trim() && (
+                      <button
+                        type="button"
+                        aria-label={`Clear ${item.label}`}
+                        onClick={() => item.setValue("")}
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--hairline)] text-[var(--grey)] transition-colors hover:border-[var(--red)] hover:text-[var(--red)]"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <Button type="submit" variant="primary" disabled={savingSettings || Boolean(uploadingCover)}>
           {savingSettings ? "Saving settings..." : "Save studio settings"}
         </Button>
       </form>

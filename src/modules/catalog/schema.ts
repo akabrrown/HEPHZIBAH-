@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isSafeSlideImageRef } from "@/modules/hero-slides/schema";
 
 export const serviceKindValues = ["photography", "videography", "design"] as const;
 export type ServiceKind = (typeof serviceKindValues)[number];
@@ -59,6 +60,9 @@ export interface SiteSettings {
     youtube?: string;
     momo_number?: string;
     bank_details?: string;
+    discipline_cover_photography?: string;
+    discipline_cover_videography?: string;
+    discipline_cover_design?: string;
   };
   min_lead_days: number;
   max_advance_days: number;
@@ -132,6 +136,24 @@ export const siteSettingsPatchSchema = z
           .optional(),
         momo_number: z.string().trim().max(200).optional(),
         bank_details: z.string().trim().max(300).optional(),
+        discipline_cover_photography: z
+          .string()
+          .trim()
+          .max(500)
+          .refine((v) => !v || isSafeSlideImageRef(v), "Use an uploaded Cloudinary image, Pixieset URL, or /media/... path")
+          .optional(),
+        discipline_cover_videography: z
+          .string()
+          .trim()
+          .max(500)
+          .refine((v) => !v || isSafeSlideImageRef(v), "Use an uploaded Cloudinary image, Pixieset URL, or /media/... path")
+          .optional(),
+        discipline_cover_design: z
+          .string()
+          .trim()
+          .max(500)
+          .refine((v) => !v || isSafeSlideImageRef(v), "Use an uploaded Cloudinary image, Pixieset URL, or /media/... path")
+          .optional(),
       })
       .default({}),
     min_lead_days: z.number().int().min(0).max(90),

@@ -99,12 +99,31 @@ export default async function HomePage() {
     getPublicHeroSlides(),
   ]);
 
-  const photoBackdrop = ringFrames[0]
-    ? resolveImageUrl(ringFrames[0].cloudinary_public_id, { width: 1200 })
-    : "/media/hero-wedding-landscape.jpg";
-  const videoBackdrop = ringFrames[3]
-    ? resolveImageUrl(ringFrames[3].cloudinary_public_id, { width: 1200 })
-    : "/media/hephzibah-hero-bg.jpg";
+  const photoMatch = ringFrames.find((f) => f.collection_kind === "photography");
+  const videoMatch = ringFrames.find((f) => f.collection_kind === "videography");
+  const designMatch = ringFrames.find((f) => f.collection_kind === "design");
+
+  const customPhotoCover = settings.social?.discipline_cover_photography?.trim();
+  const customVideoCover = settings.social?.discipline_cover_videography?.trim();
+  const customDesignCover = settings.social?.discipline_cover_design?.trim();
+
+  const photoBackdrop = customPhotoCover
+    ? resolveImageUrl(customPhotoCover, { width: 1200 })
+    : photoMatch
+      ? resolveImageUrl(photoMatch.cloudinary_public_id, { width: 1200 })
+      : "/media/hero-wedding-landscape.jpg";
+
+  const videoBackdrop = customVideoCover
+    ? resolveImageUrl(customVideoCover, { width: 1200 })
+    : videoMatch
+      ? resolveImageUrl(videoMatch.cloudinary_public_id, { width: 1200 })
+      : "/media/hephzibah-hero-bg.jpg";
+
+  const designBackdrop = customDesignCover
+    ? resolveImageUrl(customDesignCover, { width: 1200 })
+    : designMatch
+      ? resolveImageUrl(designMatch.cloudinary_public_id, { width: 1200 })
+      : null;
 
   const disciplinePanels: DisciplinePanelData[] = SERVICE_PANELS.map((panel) => ({
     kind: panel.kind,
@@ -119,13 +138,13 @@ export default async function HomePage() {
         ? photoBackdrop
         : panel.kind === "videography"
           ? videoBackdrop
-          : null,
+          : designBackdrop,
     backdropAlt:
       panel.kind === "photography"
-        ? (ringFrames[0]?.alt_text || "Hephzibah Photography wedding and event portrait")
+        ? (photoMatch?.alt_text || "Hephzibah Photography wedding and event portrait")
         : panel.kind === "videography"
-          ? (ringFrames[3]?.alt_text || "Hephzibah Videography stage and film production")
-          : "Hephzibah Graphic Design studio showcase",
+          ? (videoMatch?.alt_text || "Hephzibah Videography production crew and cinema gear")
+          : (designMatch?.alt_text || "Hephzibah Graphic Design brand identity and print showcase"),
   }));
 
   return (
