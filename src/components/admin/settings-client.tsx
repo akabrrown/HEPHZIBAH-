@@ -119,9 +119,10 @@ export function SettingsClient({
       if (kind === "photography") setCoverPhoto(data.imageRef);
       if (kind === "videography") setCoverVideo(data.imageRef);
       if (kind === "design") setCoverDesign(data.imageRef);
+      router.refresh();
       setBanner({
         kind: "ok",
-        text: `Uploaded ${kind} cover image. Click "Save studio settings" below to publish it on the homepage.`,
+        text: `Uploaded and published ${kind} cover image to the homepage.`,
       });
     } catch {
       setBanner({ kind: "err", text: `Network error uploading ${kind} cover.` });

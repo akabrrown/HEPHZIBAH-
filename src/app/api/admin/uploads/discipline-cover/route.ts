@@ -1,8 +1,11 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { invalidateCache } from "@/lib/cache";
+import { withAdminRole } from "@/lib/db";
 import { getServerEnv } from "@/lib/env";
 import { ProblemError, toProblemResponse } from "@/lib/errors";
 import { protectEndpoint } from "@/lib/rate-limit";
@@ -40,7 +43,7 @@ export async function POST(req: NextRequest) {
         windowMs: 5 * 60_000,
       });
 
-      await requireAdmin("settings");
+      const admin = await requireAdmin("settings");
 
       const formData = await req.formData().catch(() => null);
       if (!formData) {
@@ -113,6 +116,24 @@ export async function POST(req: NextRequest) {
 
       if (!imageRef) {
         throw new ProblemError(502, "upload_failed", "Upload failed", "Could not store image. Try again or paste an image URL.");
+      }
+
+      // Immediately persist into site_settings.social so the homepage updates right away
+      const socialKey = `discipline_cover_${rawKind}`;
+      await withAdminRole(admin.adminId, admin.aal, async (tx) => {
+        await tx.query(
+          `update site_settings
+              set social = coalesce(social, '{}'::jsonb) || jsonb_build_object($1::text, $2::text)
+            where id = 1`,
+          [socialKey, imageRef]
+        );
+      });
+
+      invalidateCache("catalog");
+      try {
+        revalidatePath("/", "layout");
+      } catch {
+        // Ignore outside Next.js request lifecycle
       }
 
       return NextResponse.json({ imageRef }, { status: 201, headers: { "Cache-Control": "no-store" } });
