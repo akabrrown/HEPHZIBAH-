@@ -23,84 +23,196 @@ import { useFocusTrap } from "@/lib/use-focus-trap";
 import { useImageLookahead } from "@/lib/use-image-lookahead";
 import type { MediaAsset } from "@/modules/portfolio/schema";
 
-type ViewMode = "editorial" | "runway" | "contact";
+type ViewMode = "monograph" | "runway" | "archive";
 
 const EDITORIAL_PAGE_SIZE = 24;
 const CONTACT_PAGE_SIZE = 48;
 
 const VIEW_MODES: Array<{ id: ViewMode; label: string; icon: typeof LayoutGrid }> = [
-  { id: "editorial", label: "Editorial", icon: LayoutGrid },
+  { id: "monograph", label: "Monograph", icon: LayoutGrid },
   { id: "runway", label: "Runway", icon: GalleryHorizontalEnd },
-  { id: "contact", label: "Contact Sheet", icon: Grid3X3 },
+  { id: "archive", label: "Archive", icon: Grid3X3 },
 ];
 
+type SpreadEntry = {
+  asset: MediaAsset;
+  index: number;
+};
+
+type MonographSpread =
+  | { kind: "video"; entry: SpreadEntry }
+  | { kind: "cinema"; entries: [SpreadEntry] }
+  | { kind: "diptych-left"; entries: [SpreadEntry, SpreadEntry] }
+  | { kind: "diptych-right"; entries: [SpreadEntry, SpreadEntry] }
+  | { kind: "triptych"; entries: [SpreadEntry, SpreadEntry, SpreadEntry] };
+
 /**
- * EditorialFrame: Awwwards-style clip-path curtain reveal + subtle scale-out on scroll into view
+ * Partitions frames into balanced architectural monograph spreads
+ * (asymmetric diptychs, centered triptychs, and full-width cinema plates)
+ * so every screen size has zero orphan cells or awkward vertical gaps.
  */
-function EditorialFrame({
+function buildMonographSpreads(assets: MediaAsset[]): MonographSpread[] {
+  const spreads: MonographSpread[] = [];
+  let imageBuffer: SpreadEntry[] = [];
+  let cycle = 0;
+
+  const flushImages = () => {
+    let cursor = 0;
+    while (cursor < imageBuffer.length) {
+      const rem = imageBuffer.length - cursor;
+
+      if (rem === 1) {
+        spreads.push({ kind: "cinema", entries: [imageBuffer[cursor]!] });
+        cursor += 1;
+      } else if (rem === 2) {
+        const dir = cycle % 2 === 0 ? "diptych-left" : "diptych-right";
+        spreads.push({
+          kind: dir,
+          entries: [imageBuffer[cursor]!, imageBuffer[cursor + 1]!],
+        });
+        cursor += 2;
+        cycle += 1;
+      } else if (rem === 3) {
+        spreads.push({
+          kind: "triptych",
+          entries: [
+            imageBuffer[cursor]!,
+            imageBuffer[cursor + 1]!,
+            imageBuffer[cursor + 2]!,
+          ],
+        });
+        cursor += 3;
+        cycle += 1;
+      } else if (rem === 4) {
+        spreads.push({
+          kind: "diptych-left",
+          entries: [imageBuffer[cursor]!, imageBuffer[cursor + 1]!],
+        });
+        spreads.push({
+          kind: "diptych-right",
+          entries: [imageBuffer[cursor + 2]!, imageBuffer[cursor + 3]!],
+        });
+        cursor += 4;
+        cycle += 2;
+      } else {
+        const step = cycle % 4;
+        if (step === 0) {
+          spreads.push({
+            kind: "diptych-left",
+            entries: [imageBuffer[cursor]!, imageBuffer[cursor + 1]!],
+          });
+          cursor += 2;
+        } else if (step === 1) {
+          spreads.push({
+            kind: "triptych",
+            entries: [
+              imageBuffer[cursor]!,
+              imageBuffer[cursor + 1]!,
+              imageBuffer[cursor + 2]!,
+            ],
+          });
+          cursor += 3;
+        } else if (step === 2) {
+          spreads.push({
+            kind: "cinema",
+            entries: [imageBuffer[cursor]!],
+          });
+          cursor += 1;
+        } else {
+          spreads.push({
+            kind: "diptych-right",
+            entries: [imageBuffer[cursor]!, imageBuffer[cursor + 1]!],
+          });
+          cursor += 2;
+        }
+        cycle += 1;
+      }
+    }
+    imageBuffer = [];
+  };
+
+  assets.forEach((asset, index) => {
+    if (asset.type === "video_embed" && asset.video_provider && asset.video_id) {
+      flushImages();
+      spreads.push({ kind: "video", entry: { asset, index } });
+    } else {
+      imageBuffer.push({ asset, index });
+    }
+  });
+  flushImages();
+
+  return spreads;
+}
+
+/**
+ * MonographPlate: Museum-grade framed photograph with subtle scale reveal,
+ * portrait-safe framing, and clean outside-the-frame plate indexing.
+ */
+function MonographPlate({
   asset,
   idx,
   total,
   title,
-  spanClass,
   aspectClass,
-  offsetClass = "",
+  imageWidth = 1400,
+  className = "",
   onOpen,
 }: {
   asset: MediaAsset;
   idx: number;
   total: number;
   title: string;
-  spanClass: string;
   aspectClass: string;
-  offsetClass?: string;
+  imageWidth?: number;
+  className?: string;
   onOpen: (index: number) => void;
 }) {
-  const imageUrl = resolveImageUrl(asset.cloudinary_public_id, { width: 1600 });
+  const prefersReducedMotion = useReducedMotion();
+  const imageUrl = resolveImageUrl(asset.cloudinary_public_id, { width: imageWidth });
+  const plateNo = String(idx + 1).padStart(2, "0");
 
   return (
     <motion.figure
-      initial={{ opacity: 0, y: 28 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.72, ease: LUXURY_EASE }}
-      className={`${spanClass} ${offsetClass}`}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.65, ease: LUXURY_EASE }}
+      className={`group flex flex-col ${className}`}
     >
       <button
         type="button"
         onClick={() => onOpen(idx)}
-        aria-label={`Open photo ${idx + 1} of ${total} in full screen`}
-        className={`group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] text-left transition-[border-color,box-shadow] duration-300 hover:border-[var(--cyan)]/60 hover:shadow-[var(--card-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${aspectClass}`}
+        aria-label={`Open plate ${idx + 1} of ${total} in full screen`}
+        className={`relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--ink-2)] text-left transition-[border-color,box-shadow] duration-300 hover:border-[var(--cyan)]/60 hover:shadow-[var(--card-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] sm:rounded-2xl ${aspectClass}`}
       >
-        <motion.img
+        <img
           src={imageUrl}
-          alt={asset.alt_text ?? title}
+          alt={asset.alt_text ?? `${title} plate ${idx + 1}`}
           width={asset.width ?? 1600}
           height={asset.height ?? 1067}
           loading={idx < 4 ? "eager" : "lazy"}
           decoding="async"
-          initial={{ scale: 1.07 }}
-          whileInView={{ scale: 1 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 1.0, ease: LUXURY_EASE }}
-          className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+          className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
         />
 
-        {/* Subtle editorial gradient + floating HUD on hover */}
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        <span
           aria-hidden="true"
-        />
-
-        <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between gap-2 opacity-0 translate-y-2 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100">
-          <span className="rounded-full border border-white/20 bg-black/65 px-3 py-1 font-mono-meta text-[11px] tracking-[0.14em] text-[#F7F4EE] backdrop-blur-md">
-            {String(idx + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-          </span>
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF6A]/60 bg-black/70 text-[#D4AF6A] backdrop-blur-md">
-            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
-        </div>
+          className="pointer-events-none absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/65 text-[#F7F4EE] opacity-0 backdrop-blur-md transition-[opacity,transform] duration-300 group-hover:opacity-100"
+        >
+          <Maximize2 className="h-3.5 w-3.5" />
+        </span>
       </button>
+
+      <figcaption className="mt-2.5 flex items-center justify-between gap-3 px-0.5">
+        <span className="font-mono-meta text-[10px] uppercase tracking-[0.18em] text-[var(--muted-text)] transition-colors group-hover:text-[var(--cyan)]">
+          Plate {plateNo}
+        </span>
+        {asset.caption && (
+          <span className="truncate text-xs text-[var(--grey)]">
+            {asset.caption}
+          </span>
+        )}
+      </figcaption>
     </motion.figure>
   );
 }
@@ -228,7 +340,7 @@ function RunwayLookbook({
               <img
                 src={imgUrl}
                 alt={item.alt_text ?? `${title} look ${idx + 1}`}
-                className={`h-full w-full object-cover transition-[filter] duration-500 ${
+                className={`h-full w-full object-cover object-[50%_20%] transition-[filter] duration-500 ${
                   isCenter ? "blur-0" : "blur-[2px]"
                 }`}
               />
@@ -416,7 +528,7 @@ export function PortfolioGalleryClient({
 }) {
   const [loadedAssets, setLoadedAssets] = useState<MediaAsset[]>(initialAssets);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>("editorial");
+  const [viewMode, setViewMode] = useState<ViewMode>("monograph");
   const [visibleCount, setVisibleCount] = useState(EDITORIAL_PAGE_SIZE);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
@@ -441,7 +553,7 @@ export function PortfolioGalleryClient({
   useImageLookahead(lightboxUrls, lightboxIndex);
 
   const handleLoadMore = useCallback(async () => {
-    const step = viewMode === "contact" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE;
+    const step = viewMode === "archive" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE;
     if (visibleCount + step <= loadedAssets.length || !slug || loadedAssets.length >= effectiveTotal) {
       setVisibleCount((prev) => Math.min(loadedAssets.length, prev + step));
       return;
@@ -472,7 +584,7 @@ export function PortfolioGalleryClient({
   const handleModeChange = (mode: ViewMode) => {
     setActiveVideoId(null);
     setViewMode(mode);
-    setVisibleCount(mode === "contact" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE);
+    setVisibleCount(mode === "archive" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE);
   };
 
   useEffect(() => {
@@ -503,58 +615,13 @@ export function PortfolioGalleryClient({
   }, [lightboxIndex, loadedAssets.length]);
 
   const activeAsset = lightboxIndex !== null ? loadedAssets[lightboxIndex] : null;
-  const pageStep = viewMode === "contact" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE;
+  const pageStep = viewMode === "archive" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE;
   const visibleAssets = loadedAssets.slice(0, visibleCount);
   const remaining = Math.max(0, effectiveTotal - visibleAssets.length);
-
-  // Editorial magazine spread rhythm: repeats every 6 images (1 wide hero + 2 asymmetric duo + 3 triptych)
-  function getEditorialLayout(idx: number): {
-    spanClass: string;
-    aspectClass: string;
-    offsetClass: string;
-  } {
-    const slot = idx % 6;
-    if (slot === 0) {
-      return {
-        spanClass: "md:col-span-12",
-        aspectClass: "aspect-[16/10] sm:aspect-[16/9]",
-        offsetClass: "",
-      };
-    }
-    if (slot === 1) {
-      return {
-        spanClass: "md:col-span-7",
-        aspectClass: "aspect-[4/3]",
-        offsetClass: "",
-      };
-    }
-    if (slot === 2) {
-      return {
-        spanClass: "md:col-span-5",
-        aspectClass: "aspect-[4/5]",
-        offsetClass: "md:mt-12",
-      };
-    }
-    if (slot === 3) {
-      return {
-        spanClass: "md:col-span-4",
-        aspectClass: "aspect-[3/4]",
-        offsetClass: "",
-      };
-    }
-    if (slot === 4) {
-      return {
-        spanClass: "md:col-span-4",
-        aspectClass: "aspect-[3/4]",
-        offsetClass: "md:mt-10",
-      };
-    }
-    return {
-      spanClass: "md:col-span-4",
-      aspectClass: "aspect-[3/4]",
-      offsetClass: "md:mt-20",
-    };
-  }
+  const monographSpreads = useMemo(
+    () => buildMonographSpreads(visibleAssets),
+    [visibleAssets]
+  );
 
   return (
     <>
@@ -575,7 +642,7 @@ export function PortfolioGalleryClient({
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleModeChange(m.id)}
-                className={`font-ui relative inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                className={`font-ui relative inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] sm:gap-2 sm:px-4 sm:tracking-[0.14em] ${
                   active
                     ? "text-[var(--btn-action-text)]"
                     : "text-[var(--grey)] hover:text-[var(--white)]"
@@ -597,7 +664,7 @@ export function PortfolioGalleryClient({
 
         <p role="status" aria-live="polite" className="font-mono-meta text-xs uppercase tracking-[0.14em] text-[var(--grey)]">
           {viewMode === "runway"
-            ? `${loadedAssets.length} of ${effectiveTotal} Frames loaded, Drag or use arrow keys`
+            ? `${loadedAssets.length} of ${effectiveTotal} frames loaded, drag or use arrow keys`
             : `Showing ${visibleAssets.length} of ${effectiveTotal} ${effectiveTotal === 1 ? "frame" : "frames"}`}
         </p>
       </div>
@@ -618,21 +685,23 @@ export function PortfolioGalleryClient({
               onOpenLightbox={(idx) => setLightboxIndex(idx)}
             />
           </motion.div>
-        ) : viewMode === "editorial" ? (
+        ) : viewMode === "monograph" ? (
           <motion.div
-            key="editorial-view"
+            key="monograph-view"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: LUXURY_EASE }}
-            className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8"
+            className="space-y-8 sm:space-y-12 lg:space-y-16"
           >
-            {visibleAssets.map((asset, idx) => {
-              if (asset.type === "video_embed" && asset.video_provider && asset.video_id) {
+            {monographSpreads.map((spread, spreadIdx) => {
+              if (spread.kind === "video") {
+                const { asset } = spread.entry;
+                if (!asset.video_provider || !asset.video_id) return null;
                 return (
                   <figure
-                    key={asset.id}
-                    className="overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-3 md:col-span-12"
+                    key={`spread-video-${asset.id}`}
+                    className="overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-3 sm:p-4"
                   >
                     <LiteVideoPlayer
                       provider={asset.video_provider}
@@ -656,30 +725,135 @@ export function PortfolioGalleryClient({
                 );
               }
 
-              const layout = getEditorialLayout(idx);
+              if (spread.kind === "cinema") {
+                const [entry] = spread.entries;
+                return (
+                  <div
+                    key={`spread-cinema-${entry.asset.id}`}
+                    className="border-y border-[var(--hairline)]/60 py-5 sm:py-8"
+                  >
+                    <MonographPlate
+                      asset={entry.asset}
+                      idx={entry.index}
+                      total={effectiveTotal}
+                      title={title}
+                      aspectClass="aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/10]"
+                      imageWidth={1800}
+                      onOpen={(i) => setLightboxIndex(i)}
+                    />
+                  </div>
+                );
+              }
+
+              if (spread.kind === "diptych-left") {
+                const [left, right] = spread.entries;
+                return (
+                  <div
+                    key={`spread-dl-${left.asset.id}`}
+                    className="grid grid-cols-2 items-center gap-3 sm:gap-6 md:grid-cols-12 lg:gap-10"
+                  >
+                    <MonographPlate
+                      asset={left.asset}
+                      idx={left.index}
+                      total={effectiveTotal}
+                      title={title}
+                      aspectClass="aspect-[4/5] sm:aspect-[5/4]"
+                      className="col-span-1 md:col-span-7"
+                      onOpen={(i) => setLightboxIndex(i)}
+                    />
+                    <MonographPlate
+                      asset={right.asset}
+                      idx={right.index}
+                      total={effectiveTotal}
+                      title={title}
+                      aspectClass="aspect-[3/4]"
+                      imageWidth={1100}
+                      className="col-span-1 md:col-span-5 md:px-3 lg:px-6"
+                      onOpen={(i) => setLightboxIndex(i)}
+                    />
+                  </div>
+                );
+              }
+
+              if (spread.kind === "diptych-right") {
+                const [left, right] = spread.entries;
+                return (
+                  <div
+                    key={`spread-dr-${left.asset.id}`}
+                    className="grid grid-cols-2 items-center gap-3 sm:gap-6 md:grid-cols-12 lg:gap-10"
+                  >
+                    <MonographPlate
+                      asset={left.asset}
+                      idx={left.index}
+                      total={effectiveTotal}
+                      title={title}
+                      aspectClass="aspect-[3/4]"
+                      imageWidth={1100}
+                      className="col-span-1 md:col-span-5 md:px-3 lg:px-6"
+                      onOpen={(i) => setLightboxIndex(i)}
+                    />
+                    <MonographPlate
+                      asset={right.asset}
+                      idx={right.index}
+                      total={effectiveTotal}
+                      title={title}
+                      aspectClass="aspect-[4/5] sm:aspect-[5/4]"
+                      className="col-span-1 md:col-span-7"
+                      onOpen={(i) => setLightboxIndex(i)}
+                    />
+                  </div>
+                );
+              }
+
+              // Centered Architectural Triptych (3 plates: flanking portraits + focal centerpiece)
+              const [first, center, third] = spread.entries;
               return (
-                <EditorialFrame
-                  key={asset.id}
-                  asset={asset}
-                  idx={idx}
-                  total={effectiveTotal}
-                  title={title}
-                  spanClass={layout.spanClass}
-                  aspectClass={layout.aspectClass}
-                  offsetClass={layout.offsetClass}
-                  onOpen={(i) => setLightboxIndex(i)}
-                />
+                <div
+                  key={`spread-tri-${spreadIdx}-${first.asset.id}`}
+                  className="grid grid-cols-2 items-center gap-3 sm:gap-5 lg:grid-cols-[1fr_1.35fr_1fr] lg:gap-7"
+                >
+                  <MonographPlate
+                    asset={first.asset}
+                    idx={first.index}
+                    total={effectiveTotal}
+                    title={title}
+                    aspectClass="aspect-[4/5]"
+                    imageWidth={1000}
+                    className="col-span-1"
+                    onOpen={(i) => setLightboxIndex(i)}
+                  />
+                  <MonographPlate
+                    asset={center.asset}
+                    idx={center.index}
+                    total={effectiveTotal}
+                    title={title}
+                    aspectClass="aspect-[4/3] lg:aspect-[4/5]"
+                    imageWidth={1400}
+                    className="col-span-2 order-first lg:order-none lg:col-span-1"
+                    onOpen={(i) => setLightboxIndex(i)}
+                  />
+                  <MonographPlate
+                    asset={third.asset}
+                    idx={third.index}
+                    total={effectiveTotal}
+                    title={title}
+                    aspectClass="aspect-[4/5]"
+                    imageWidth={1000}
+                    className="col-span-1"
+                    onOpen={(i) => setLightboxIndex(i)}
+                  />
+                </div>
               );
             })}
           </motion.div>
         ) : (
           <motion.div
-            key="contact-view"
+            key="archive-view"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: LUXURY_EASE }}
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4"
+            className="columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4 xl:columns-5"
           >
             {visibleAssets.map((asset, idx) => {
               const imageUrl = resolveImageUrl(
@@ -687,24 +861,28 @@ export function PortfolioGalleryClient({
                 { width: 900 }
               );
               return (
-                <button
+                <figure
                   key={asset.id}
-                  type="button"
-                  onClick={() => setLightboxIndex(idx)}
-                  aria-label={`Open frame ${idx + 1} of ${effectiveTotal}`}
-                  className="group relative aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--ink-2)] transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                  className="mb-3 break-inside-avoid sm:mb-4"
                 >
-                  <img
-                    src={imageUrl}
-                    alt={asset.alt_text ?? `${title} frame ${idx + 1}`}
-                    loading={idx < 8 ? "eager" : "lazy"}
-                    decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-                  />
-                  <span className="absolute bottom-2 left-2 rounded-full bg-black/70 px-2 py-0.5 font-mono-meta text-[10px] text-[#F7F4EE] backdrop-blur-sm">
-                    {String(idx + 1).padStart(3, "0")}
-                  </span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIndex(idx)}
+                    aria-label={`Open frame ${idx + 1} of ${effectiveTotal}`}
+                    className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--ink-2)] transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                  >
+                    <img
+                      src={imageUrl}
+                      alt={asset.alt_text ?? `${title} frame ${idx + 1}`}
+                      loading={idx < 8 ? "eager" : "lazy"}
+                      decoding="async"
+                      className="block h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </button>
+                  <figcaption className="mt-1.5 flex items-center justify-between px-0.5 font-mono-meta text-[10px] tracking-[0.14em] text-[var(--muted-text)]">
+                    <span>#{String(idx + 1).padStart(3, "0")}</span>
+                  </figcaption>
+                </figure>
               );
             })}
           </motion.div>
