@@ -12,7 +12,7 @@ const serverEnvSchema = z.object({
   SESSION_SECRET: z.string().optional().default(""),
   TOKEN_HASH_PEPPER: z.string().optional().default(""),
   RESEND_API_KEY: z.string().optional().default(""),
-  EMAIL_FROM: z.string().optional().default("Hephzibah Media <desk@hephzibahmedia.com>"),
+  EMAIL_FROM: z.string().optional().default("Hephzibah Media <heph.photo@gmail.com>"),
   CLOUDINARY_API_KEY: z.string().optional().default(""),
   CLOUDINARY_API_SECRET: z.string().optional().default(""),
   CLOUDINARY_UPLOAD_PRESET: z.string().optional().default(""),

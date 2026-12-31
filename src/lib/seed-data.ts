@@ -56,9 +56,9 @@ insert into site_settings (
 ) values (
   1,
   'Hephzibah Media',
-  'desk@hephzibahmedia.com',
-  '+233240000000',
-  '+233302000000',
+  'heph.photo@gmail.com',
+  '+233500079823',
+  '+233593099903',
   'Ring Road Central, Accra, Ghana',
   '{"instagram":"https://www.instagram.com/hephzibahphotography_","tiktok":"https://www.tiktok.com/@hephzibah_photography?_r=1&_t=ZS-9BTfXSCc6bf","youtube":"https://youtube.com/@hephzibahmedia","momo_number":"","bank_details":""}'::jsonb,
   3,
@@ -94,7 +94,7 @@ Personal contact details on closed bookings (completed, declined, cancelled, or 
 We never publish photographs, films, or design work showing identifiable people or private family occasions without explicit written client consent. You may withdraw consent at any time by emailing us.
 
 ## 6. Your rights
-Under Act 843, you may ask to view, correct, or erase your personal data by emailing desk@hephzibahmedia.com.',
+Under Act 843, you may ask to view, correct, or erase your personal data by emailing heph.photo@gmail.com.',
   '2026-11-01T00:00:00Z',
   'Initial launch policy.'
 ),
