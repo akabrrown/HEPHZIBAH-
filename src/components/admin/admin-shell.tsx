@@ -23,6 +23,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LUXURY_EASE, LUXURY_SPRINGS } from "@/components/motion/luxury-motion";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { BackToTop } from "@/components/ui/back-to-top";
 import type { AdminScope } from "@/lib/auth";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 
@@ -289,6 +290,7 @@ export function AdminShell({
         <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
           {children}
         </main>
+        <BackToTop />
       </div>
     </div>
   );

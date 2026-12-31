@@ -1,6 +1,7 @@
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { WelcomeSplash } from "@/components/layout/welcome-splash";
+import { BackToTop } from "@/components/ui/back-to-top";
 import { getPublicSiteSettings } from "@/modules/catalog/service";
 
 export const revalidate = 3600;
@@ -54,6 +55,7 @@ export default async function PublicLayout({ children }: { children: React.React
         {children}
       </main>
       <SiteFooter settings={settings} />
+      <BackToTop />
     </div>
   );
 }
