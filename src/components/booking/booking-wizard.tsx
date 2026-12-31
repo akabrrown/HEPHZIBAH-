@@ -1,7 +1,17 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, ArrowLeft, ArrowRight, Check, MessageCircle, Plus, Trash2 } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  Check,
+  MapPin,
+  MessageCircle,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -23,6 +33,7 @@ import {
   getLatestSelectableDate,
   normalizeGhanaPhone,
 } from "@/lib/dates";
+import { resolveImageUrl } from "@/lib/media";
 import { formatGhsFromMinor } from "@/lib/money";
 import {
   serviceKindValues,
@@ -338,6 +349,21 @@ export function BookingWizard({
     return errs;
   }
 
+  function validateFieldOnBlur(field: keyof DraftState) {
+    const step = FIELD_TO_STEP[field];
+    if (!step) return;
+    const allErrs = validateStep(step);
+    setStepErrors((prev) => {
+      const next = { ...prev };
+      if (allErrs[field]) {
+        next[field] = allErrs[field];
+      } else {
+        delete next[field];
+      }
+      return next;
+    });
+  }
+
   function handleNext(fromStep: 1 | 2 | 3) {
     const errs = validateStep(fromStep);
     if (Object.keys(errs).length > 0) {
@@ -497,825 +523,1060 @@ export function BookingWizard({
     `Hello ${settings.business_name}, I tried booking ${selectedService?.name ?? draft.kind} (${draft.kind === "design" ? draft.deadline : draft.eventDate}). Name: ${draft.clientName}. Brief: ${draft.brief.slice(0, 200)}`
   );
 
+  const selectedOccasion = occasions.find((o) => o.id === draft.occasionId);
+
+  const disciplineCovers: Record<ServiceKind, string> = {
+    photography: settings.social?.discipline_cover_photography
+      ? resolveImageUrl(settings.social.discipline_cover_photography, { width: 800 })
+      : "/media/logo-hephzibah-photography.jpg",
+    videography: settings.social?.discipline_cover_videography
+      ? resolveImageUrl(settings.social.discipline_cover_videography, { width: 800 })
+      : "/media/logo-hephzibah-videography.jpg",
+    design: settings.social?.discipline_cover_design
+      ? resolveImageUrl(settings.social.discipline_cover_design, { width: 800 })
+      : "/media/logo-hephzibah-design.jpg",
+  };
+
+  const dossierPreviewImage =
+    draft.kind === "photography"
+      ? "/media/hero-wedding-landscape.jpg"
+      : disciplineCovers[draft.kind];
+
   const STEPS: Array<{ num: 1 | 2 | 3 | 4; label: string }> = [
     { num: 1, label: "Service" },
-    { num: 2, label: draft.kind === "design" ? "Deadline" : "When & where" },
-    { num: 3, label: "Details" },
+    { num: 2, label: draft.kind === "design" ? "Deadline" : "Date & place" },
+    { num: 3, label: "Brief" },
     { num: 4, label: "Contact" },
   ];
+
+  const timeOfDayLabels: Record<TimeOfDay, string> = {
+    morning: "Morning",
+    afternoon: "Afternoon",
+    evening: "Evening",
+    all_day: "All day",
+    unsure: "Not sure yet",
+  };
 
   return (
     <div className="space-y-8">
       <OfflineBanner />
 
-      {/* Luxury progress stepper */}
-      <nav
-        aria-label="Booking steps"
-        className="overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-5 shadow-[var(--card-shadow)] sm:p-6"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
-          <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
-            Step 0{draft.step} of 04
-          </p>
-          <p className="text-xs text-[var(--grey)]">
-            No payment is needed to send a request.
-          </p>
-        </div>
-
-        <div className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--hairline)]">
-          <motion.div
-            className="h-full bg-[var(--cyan)]"
-            initial={false}
-            animate={{ width: `${(draft.step / 4) * 100}%` }}
-            transition={{ duration: 0.4, ease: LUXURY_EASE }}
-          />
-        </div>
-
-        <ol className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          {STEPS.map((st) => {
-            const isCurrent = draft.step === st.num;
-            const isPast = draft.step > st.num;
-            return (
-              <li key={st.num}>
-                <button
-                  type="button"
-                  disabled={!isPast && !isCurrent}
-                  aria-current={isCurrent ? "step" : undefined}
-                  onClick={() => {
-                    if (isPast) {
-                      setStepErrors({});
-                      updateDraft("step", st.num);
-                    }
-                  }}
-                  className={`flex min-h-[46px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
-                    isCurrent
-                      ? "border-[var(--cyan)] bg-[var(--black)] text-[var(--white)] shadow-[0_8px_20px_-14px_rgba(212,175,106,0.5)]"
-                      : isPast
-                        ? "cursor-pointer border-[var(--hairline)] bg-[var(--black)]/70 text-[var(--cyan)] hover:border-[var(--cyan)]"
-                        : "cursor-not-allowed border-transparent bg-[var(--black)]/35 text-[var(--muted-text)]"
-                  }`}
-                >
-                  <span className="truncate">
-                    <span className="mr-1.5 font-mono-meta text-[10px] opacity-80">
-                      0{st.num}
-                    </span>
-                    {st.label}
-                  </span>
-                  {isPast && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      {/* Error summary if API or form failed */}
-      {(Object.keys(stepErrors).length > 0 || submitError) && (
-        <div
-          role="alert"
-          className="rounded-2xl border border-[var(--red)]/70 bg-[var(--ink-2)] p-5 text-sm"
-        >
-          <div className="flex items-start gap-2.5 text-[var(--red)] font-semibold">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-            <div>
-              <p>{submitError ? submitError.title : "Check the highlighted fields below"}</p>
-              {submitError && (
-                <p className="mt-1 font-normal text-[var(--white)]">{submitError.detail}</p>
-              )}
-            </div>
-          </div>
-          {submitError && (
-            <div className="mt-3 pt-3 border-t border-[var(--hairline)]">
-              <a
-                href={fallbackWhatsApp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 text-[var(--cyan)] underline underline-offset-4"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Send this request directly on WhatsApp instead
-              </a>
-            </div>
-          )}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} noValidate>
-        {/* Honeypot hidden from users & assistive tech */}
-        <div className="hidden" aria-hidden="true">
-          <label htmlFor="booking-website">Website</label>
-          <input
-            id="booking-website"
-            name="website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypot}
-            onChange={(e) => setHoneypot(e.target.value)}
-          />
-        </div>
-
-        {/* FRAME 1: SERVICE AND OCCASION */}
-        <AnimatePresence mode="wait">
-        {draft.step === 1 && (
-          <motion.div
-            key="frame-1"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.35, ease: LUXURY_EASE }}
-            className="space-y-7 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 shadow-[var(--card-shadow)] sm:p-9"
-          >
-            <div className="border-b border-[var(--hairline)] pb-4">
-              <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
-                Step 01, Discipline &amp; Occasion
-              </p>
-              <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
-                What do you need?
-              </h2>
-            </div>
-
-            <div>
-              <span className="block text-xs font-medium uppercase tracking-[0.12em] text-[var(--white)]/90">
-                Choose a discipline <span className="text-[var(--cyan)]">*</span>
-              </span>
-              <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                {(
-                  [
-                    { k: "photography", label: "Photography", sub: "Events, portraits, products" },
-                    { k: "videography", label: "Videography", sub: "Films, music & brand video" },
-                    { k: "design", label: "Graphic design", sub: "Logos, flyers, social sets" },
-                  ] as const
-                ).map((item) => {
-                  const selected = draft.kind === item.k;
-                  return (
+      <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+        {/* LEFT COLUMN: Open Editorial Form Canvas */}
+        <div className="min-w-0 space-y-8 lg:col-span-7">
+          {/* Minimalist Hairline Step Bar (no boxed card wrapper) */}
+          <nav aria-label="Booking steps" className="border-b border-[var(--hairline)]">
+            <ol className="grid grid-cols-4 gap-1 sm:gap-2">
+              {STEPS.map((st) => {
+                const isCurrent = draft.step === st.num;
+                const isPast = draft.step > st.num;
+                return (
+                  <li key={st.num}>
                     <button
-                      key={item.k}
                       type="button"
-                      aria-pressed={selected}
+                      disabled={!isPast && !isCurrent}
+                      aria-current={isCurrent ? "step" : undefined}
                       onClick={() => {
-                        const firstSvc = services.find((s) => s.kind === item.k);
-                        setDraft((prev) => ({
-                          ...prev,
-                          kind: item.k,
-                          serviceId: firstSvc?.id ?? "",
-                          packageId: "",
-                          occasionId: "",
-                          occasionOther: "",
-                        }));
-                        setStepErrors({});
+                        if (isPast) {
+                          setStepErrors({});
+                          updateDraft("step", st.num);
+                        }
                       }}
-                      className={`group relative min-h-[84px] cursor-pointer rounded-2xl border p-4 text-left transition-[border-color,background-color,transform] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
-                        selected
-                          ? "border-[var(--cyan)] bg-[var(--black)] shadow-[0_12px_28px_-18px_rgba(212,175,106,0.55)]"
-                          : "border-[var(--hairline)] bg-[var(--black)]/60 hover:border-[var(--control-border)]"
+                      className={`relative flex min-h-[48px] w-full items-center justify-between gap-1.5 border-b-2 px-1 pb-3 pt-1 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] sm:px-2 ${
+                        isCurrent
+                          ? "border-[var(--cyan)] text-[var(--white)]"
+                          : isPast
+                            ? "cursor-pointer border-transparent text-[var(--cyan)] hover:border-[var(--cyan)]/40"
+                            : "cursor-not-allowed border-transparent text-[var(--muted-text)]"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-serif-display text-2xl font-medium text-[var(--white)]">
-                          {item.label}
-                        </p>
-                        <span
-                          className={`h-2 w-2 rounded-full transition-colors ${
-                            selected ? "bg-[var(--cyan)]" : "bg-[var(--hairline)]"
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <p className="mt-1 text-xs text-[var(--grey)]">{item.sub}</p>
+                      <span className="flex min-w-0 items-baseline gap-1.5">
+                        <span className="font-mono-meta text-[10px] opacity-75">
+                          0{st.num}
+                        </span>
+                        <span className="truncate">{st.label}</span>
+                      </span>
+                      {isPast && (
+                        <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      )}
                     </button>
-                  );
-                })}
-              </div>
-            </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
 
-            <FormField
-              id="booking-service"
-              label="Specific service"
-              required
-              error={stepErrors.serviceId}
+          {/* Error summary if API or form failed */}
+          {(Object.keys(stepErrors).length > 0 || submitError) && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[var(--red)]/70 bg-[var(--ink-2)] p-4 text-sm sm:p-5"
             >
-              {filteredServices.length === 0 ? (
-                <p className="border border-[var(--hairline)] bg-[var(--black)] p-3 text-sm text-[var(--grey)]">
-                  No active services are listed under this category yet. Choose another category above or contact the studio desk directly.
-                </p>
-              ) : (
-                <select
-                  id="booking-service"
-                  aria-invalid={Boolean(stepErrors.serviceId) || undefined}
-                  aria-describedby={stepErrors.serviceId ? "booking-service-error" : undefined}
-                  className={SELECT_CLASSES}
-                  value={draft.serviceId}
-                  onChange={(e) => {
-                    const newId = e.target.value;
-                    setDraft((prev) => ({ ...prev, serviceId: newId, packageId: "" }));
-                  }}
-                >
-                  {filteredServices.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                      {s.starting_price_minor !== null
-                        ? ` (from ${formatGhsFromMinor(s.starting_price_minor)})`
-                        : ""}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </FormField>
-
-            <FormField
-              id="booking-occasion"
-              label="Occasion"
-              required={draft.kind !== "design"}
-              error={stepErrors.occasionId}
-              helpText={
-                draft.kind === "design"
-                  ? "Optional for design briefs."
-                  : "Helps us match crew size and dress guidance."
-              }
-            >
-              <select
-                id="booking-occasion"
-                aria-invalid={Boolean(stepErrors.occasionId) || undefined}
-                aria-describedby={stepErrors.occasionId ? "booking-occasion-error" : "booking-occasion-help"}
-                className={SELECT_CLASSES}
-                value={draft.occasionId}
-                onChange={(e) => updateDraft("occasionId", e.target.value)}
-              >
-                <option value="">Select an occasion</option>
-                {filteredOccasions.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}
-                  </option>
-                ))}
-                <option value="other">Other occasion</option>
-              </select>
-            </FormField>
-
-            {draft.occasionId === "other" && (
-              <FormField
-                id="booking-occasion-other"
-                label="Describe the occasion"
-                required
-                error={stepErrors.occasionOther}
-              >
-                <input
-                  id="booking-occasion-other"
-                  type="text"
-                  maxLength={80}
-                  aria-invalid={Boolean(stepErrors.occasionOther) || undefined}
-                  aria-describedby={stepErrors.occasionOther ? "booking-occasion-other-error" : undefined}
-                  className={INPUT_CLASSES}
-                  placeholder="e.g. Book launch or thanksgiving"
-                  value={draft.occasionOther}
-                  onChange={(e) => updateDraft("occasionOther", e.target.value)}
-                />
-              </FormField>
-            )}
-
-            <FormField
-              id="booking-package"
-              label="Package"
-              helpText="Pick a starting package or choose Not sure yet for a custom quote."
-            >
-              <select
-                id="booking-package"
-                className={SELECT_CLASSES}
-                value={draft.packageId}
-                onChange={(e) => updateDraft("packageId", e.target.value)}
-              >
-                <option value="">Not sure yet, prepare a custom quote</option>
-                {filteredPackages.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}, {formatGhsFromMinor(p.price_minor, p.currency)}
-                    {p.duration_hours ? ` (${p.duration_hours} hrs)` : ""}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-
-            <div className="flex justify-end pt-3">
-              <Button type="button" variant="primary" onClick={() => handleNext(1)}>
-                <span>Continue to {draft.kind === "design" ? "deadline" : "when & where"}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </div>
-          </motion.div>
-        )}
-
-        {/* FRAME 2: WHEN AND WHERE / DEADLINE */}
-        {draft.step === 2 && (
-          <motion.div
-            key="frame-2"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.35, ease: LUXURY_EASE }}
-            className="space-y-7 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 shadow-[var(--card-shadow)] sm:p-9"
-          >
-            <div className="border-b border-[var(--hairline)] pb-4">
-              <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
-                Step 02, {draft.kind === "design" ? "Target Deadline & Formats" : "When & Where"}
-              </p>
-              <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
-                {draft.kind === "design" ? "When do you need final files?" : "Reserve your preferred date"}
-              </h2>
-            </div>
-
-            {draft.kind === "design" ? (
-              <>
-                <FormField
-                  id="booking-deadline"
-                  label="Target deadline"
-                  required
-                  error={stepErrors.deadline}
-                >
-                  <DatePicker
-                    id="booking-deadline-picker"
-                    value={draft.deadline}
-                    onChange={(iso) => updateDraft("deadline", iso)}
-                    unavailableDates={[]}
-                    earliestDate={earliestDate}
-                    latestDate={latestDate}
-                    todayIso={todayIso}
-                    minLeadDays={settings.min_lead_days}
-                    whatsappE164={settings.whatsapp_e164}
-                    label="Design deadline (GMT)"
-                  />
-                </FormField>
-
+              <div className="flex items-start gap-2.5 font-semibold text-[var(--red)]">
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                 <div>
-                  <span className="block text-sm font-semibold text-[var(--white)]">
-                    Deliverable formats needed
-                  </span>
-                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                    {DESIGN_FORMATS.map((fmt) => {
-                      const checked = draft.deliverableFormats.includes(fmt);
-                      return (
-                        <label
-                          key={fmt}
-                          className="flex min-h-[44px] cursor-pointer items-center gap-3 border border-[var(--control-border)] bg-[var(--black)] px-3.5 py-2 text-sm text-[var(--white)]"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                updateDraft("deliverableFormats", [...draft.deliverableFormats, fmt]);
-                              } else {
-                                updateDraft(
-                                  "deliverableFormats",
-                                  draft.deliverableFormats.filter((x) => x !== fmt)
-                                );
-                              }
-                            }}
-                            className="h-4 w-4 accent-[var(--cyan)]"
-                          />
-                          <span>{fmt}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
+                  <p>{submitError ? submitError.title : "Check the highlighted fields below"}</p>
+                  {submitError && (
+                    <p className="mt-1 font-normal text-[var(--white)]">{submitError.detail}</p>
+                  )}
                 </div>
-              </>
-            ) : (
-              <>
-                <FormField
-                  id="booking-event-date"
-                  label="Event date"
-                  required
-                  error={stepErrors.eventDate}
-                >
-                  <DatePicker
-                    id="booking-event-date-picker"
-                    value={draft.eventDate}
-                    onChange={(iso) => updateDraft("eventDate", iso)}
-                    unavailableDates={unavailableDates}
-                    earliestDate={earliestDate}
-                    latestDate={latestDate}
-                    todayIso={todayIso}
-                    minLeadDays={settings.min_lead_days}
-                    whatsappE164={settings.whatsapp_e164}
-                    loading={availLoading}
-                    availabilityError={availError}
-                    label="Crew availability (Africa/Accra)"
-                  />
-                </FormField>
-
-                <FormField
-                  id="booking-time-of-day"
-                  label="Part of the day"
-                  required
-                  error={stepErrors.timeOfDay}
-                  helpText="We confirm exact start and end hours on your quote."
-                >
-                  <select
-                    id="booking-time-of-day"
-                    aria-invalid={Boolean(stepErrors.timeOfDay) || undefined}
-                    aria-describedby={stepErrors.timeOfDay ? "booking-time-of-day-error" : "booking-time-of-day-help"}
-                    className={SELECT_CLASSES}
-                    value={draft.timeOfDay}
-                    onChange={(e) => updateDraft("timeOfDay", e.target.value as TimeOfDay)}
+              </div>
+              {submitError && (
+                <div className="mt-3 border-t border-[var(--hairline)] pt-3">
+                  <a
+                    href={fallbackWhatsApp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-2 text-[var(--cyan)] underline underline-offset-4"
                   >
-                    {timeOfDayValues.map((tod) => (
-                      <option key={tod} value={tod}>
-                        {tod === "all_day"
-                          ? "All day"
-                          : tod === "unsure"
-                            ? "Not sure yet"
-                            : tod.charAt(0).toUpperCase() + tod.slice(1)}
-                      </option>
-                    ))}
-                  </select>
-                </FormField>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField
-                    id="booking-city"
-                    label="Town or city"
-                    required
-                    error={stepErrors.venueCity}
-                  >
-                    <input
-                      id="booking-city"
-                      type="text"
-                      maxLength={80}
-                      aria-invalid={Boolean(stepErrors.venueCity) || undefined}
-                      aria-describedby={stepErrors.venueCity ? "booking-city-error" : undefined}
-                      className={INPUT_CLASSES}
-                      placeholder="e.g. Accra, Kumasi, Takoradi"
-                      value={draft.venueCity}
-                      onChange={(e) => updateDraft("venueCity", e.target.value)}
-                    />
-                  </FormField>
-
-                  <FormField
-                    id="booking-guest-count"
-                    label="Estimated guests"
-                    error={stepErrors.guestCount}
-                  >
-                    <input
-                      id="booking-guest-count"
-                      type="number"
-                      min={1}
-                      max={20000}
-                      aria-invalid={Boolean(stepErrors.guestCount) || undefined}
-                      aria-describedby={stepErrors.guestCount ? "booking-guest-count-error" : undefined}
-                      className={INPUT_CLASSES}
-                      placeholder="e.g. 150"
-                      value={draft.guestCount}
-                      onChange={(e) => updateDraft("guestCount", e.target.value)}
-                    />
-                  </FormField>
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    Send this request directly on WhatsApp instead
+                  </a>
                 </div>
-
-                <FormField
-                  id="booking-venue"
-                  label="Venue or neighbourhood"
-                  error={stepErrors.venueText}
-                >
-                  <input
-                    id="booking-venue"
-                    type="text"
-                    maxLength={200}
-                    aria-invalid={Boolean(stepErrors.venueText) || undefined}
-                    aria-describedby={stepErrors.venueText ? "booking-venue-error" : undefined}
-                    className={INPUT_CLASSES}
-                    placeholder="e.g. Ridge Church or private home in East Legon"
-                    value={draft.venueText}
-                    onChange={(e) => updateDraft("venueText", e.target.value)}
-                  />
-                </FormField>
-              </>
-            )}
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => updateDraft("step", 1)}
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Back</span>
-              </Button>
-              <Button type="button" variant="primary" onClick={() => handleNext(2)}>
-                <span>Continue to details</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
+              )}
             </div>
-          </motion.div>
-        )}
+          )}
 
-        {/* FRAME 3: DETAILS */}
-        {draft.step === 3 && (
-          <motion.div
-            key="frame-3"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.35, ease: LUXURY_EASE }}
-            className="space-y-7 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 shadow-[var(--card-shadow)] sm:p-9"
-          >
-            <div className="border-b border-[var(--hairline)] pb-4">
-              <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
-                Step 03, Brief &amp; Visual References
-              </p>
-              <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
-                Tell us about your event or project
-              </h2>
-            </div>
-
-            <FormField
-              id="booking-brief"
-              label="Tell us about the job"
-              required
-              error={stepErrors.brief}
-              helpText={`${draft.brief.length} / 4000 characters (minimum 10).`}
-            >
-              <textarea
-                id="booking-brief"
-                rows={5}
-                maxLength={4000}
-                aria-invalid={Boolean(stepErrors.brief) || undefined}
-                aria-describedby={stepErrors.brief ? "booking-brief-error" : "booking-brief-help"}
-                className={TEXTAREA_CLASSES}
-                placeholder="Share the flow of the day, key moments you care about, or what your design piece needs to say."
-                value={draft.brief}
-                onChange={(e) => updateDraft("brief", e.target.value)}
+          <form onSubmit={handleSubmit} noValidate>
+            {/* Honeypot hidden from users & assistive tech */}
+            <div className="hidden" aria-hidden="true">
+              <label htmlFor="booking-website">Website</label>
+              <input
+                id="booking-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
               />
-            </FormField>
+            </div>
 
-            <div className="space-y-2">
-              <FormField
-                id="booking-reference-input"
-                label="Reference links"
-                error={linkError ?? stepErrors.referenceLinks}
-                helpText="Paste up to five web links (Instagram, Pinterest, Google Drive, YouTube) showing a look you like."
-              >
-                <div className="flex gap-2">
-                  <input
-                    id="booking-reference-input"
-                    type="url"
-                    aria-invalid={Boolean(linkError ?? stepErrors.referenceLinks) || undefined}
-                    aria-describedby={
-                      linkError || stepErrors.referenceLinks
-                        ? "booking-reference-input-error"
-                        : "booking-reference-input-help"
-                    }
-                    className={INPUT_CLASSES}
-                    placeholder="https://..."
-                    value={newLinkInput}
-                    onChange={(e) => setNewLinkInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleAddReferenceLink();
-                      }
-                    }}
-                  />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={handleAddReferenceLink}
-                    className="shrink-0"
-                  >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                    <span>Add</span>
-                  </Button>
-                </div>
-              </FormField>
+            <AnimatePresence mode="wait">
+              {/* FRAME 1: SERVICE AND OCCASION */}
+              {draft.step === 1 && (
+                <motion.div
+                  key="frame-1"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.3, ease: LUXURY_EASE }}
+                  className="space-y-8"
+                >
+                  <div>
+                    <h2 className="font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
+                      What are we creating?
+                    </h2>
+                    <p className="mt-1 text-sm text-[var(--grey)]">
+                      Pick a discipline and service to see matching packages.
+                    </p>
+                  </div>
 
-              {draft.referenceLinks.length > 0 && (
-                <ul className="space-y-2 pt-1">
-                  {draft.referenceLinks.map((url, idx) => (
-                    <li
-                      key={`${url}-${idx}`}
-                      className="flex items-center justify-between gap-2 border border-[var(--hairline)] bg-[var(--black)] px-3 py-2 text-xs"
+                  {/* Visual Discipline Cards */}
+                  <div>
+                    <span className="block text-xs font-medium uppercase tracking-[0.12em] text-[var(--white)]/90">
+                      Discipline <span className="text-[var(--cyan)]">*</span>
+                    </span>
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      {(
+                        [
+                          { k: "photography", label: "Photography", sub: "Weddings, events & portraits" },
+                          { k: "videography", label: "Videography", sub: "Films, reels & documentaries" },
+                          { k: "design", label: "Graphic design", sub: "Identities, flyers & print" },
+                        ] as const
+                      ).map((item) => {
+                        const selected = draft.kind === item.k;
+                        return (
+                          <button
+                            key={item.k}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => {
+                              const firstSvc = services.find((s) => s.kind === item.k);
+                              setDraft((prev) => ({
+                                ...prev,
+                                kind: item.k,
+                                serviceId: firstSvc?.id ?? "",
+                                packageId: "",
+                                occasionId: "",
+                                occasionOther: "",
+                              }));
+                              setStepErrors({});
+                            }}
+                            className={`group flex cursor-pointer flex-col overflow-hidden rounded-xl border text-left transition-[border-color,transform] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                              selected
+                                ? "border-[var(--cyan)] bg-[var(--ink-2)]"
+                                : "border-[var(--hairline)] bg-[var(--ink-2)]/50 hover:border-[var(--control-border)]"
+                            }`}
+                          >
+                            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0908]">
+                              <img
+                                src={disciplineCovers[item.k]}
+                                alt=""
+                                aria-hidden="true"
+                                className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-[1.04]"
+                              />
+                              {selected && (
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute right-2.5 top-2.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--cyan)] text-[var(--btn-action-text)]"
+                                >
+                                  <Check className="h-3.5 w-3.5" />
+                                </span>
+                              )}
+                            </div>
+                            <div className="p-3.5">
+                              <p className="font-serif-display text-lg font-medium text-[var(--white)]">
+                                {item.label}
+                              </p>
+                              <p className="mt-0.5 text-xs text-[var(--grey)]">{item.sub}</p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <FormField
+                      id="booking-service"
+                      label="Specific service"
+                      required
+                      error={stepErrors.serviceId}
                     >
-                      <span className="truncate font-mono-meta text-[var(--cyan)]">{url}</span>
+                      {filteredServices.length === 0 ? (
+                        <p className="rounded-lg border border-[var(--hairline)] bg-[var(--ink-2)] p-3 text-sm text-[var(--grey)]">
+                          No active services listed under this category yet.
+                        </p>
+                      ) : (
+                        <select
+                          id="booking-service"
+                          aria-invalid={Boolean(stepErrors.serviceId) || undefined}
+                          aria-describedby={stepErrors.serviceId ? "booking-service-error" : undefined}
+                          className={SELECT_CLASSES}
+                          value={draft.serviceId}
+                          onChange={(e) => {
+                            const newId = e.target.value;
+                            setDraft((prev) => ({ ...prev, serviceId: newId, packageId: "" }));
+                          }}
+                        >
+                          {filteredServices.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name}
+                              {s.starting_price_minor !== null
+                                ? ` (from ${formatGhsFromMinor(s.starting_price_minor)})`
+                                : ""}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </FormField>
+
+                    <FormField
+                      id="booking-occasion"
+                      label="Occasion"
+                      required={draft.kind !== "design"}
+                      error={stepErrors.occasionId}
+                      helpText={
+                        draft.kind === "design"
+                          ? "Optional for design briefs."
+                          : "Helps us plan crew size."
+                      }
+                    >
+                      <select
+                        id="booking-occasion"
+                        aria-invalid={Boolean(stepErrors.occasionId) || undefined}
+                        aria-describedby={
+                          stepErrors.occasionId ? "booking-occasion-error" : "booking-occasion-help"
+                        }
+                        className={SELECT_CLASSES}
+                        value={draft.occasionId}
+                        onChange={(e) => updateDraft("occasionId", e.target.value)}
+                      >
+                        <option value="">Select an occasion</option>
+                        {filteredOccasions.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {o.name}
+                          </option>
+                        ))}
+                        <option value="other">Other occasion</option>
+                      </select>
+                    </FormField>
+                  </div>
+
+                  {draft.occasionId === "other" && (
+                    <FormField
+                      id="booking-occasion-other"
+                      label="Describe the occasion"
+                      required
+                      error={stepErrors.occasionOther}
+                    >
+                      <input
+                        id="booking-occasion-other"
+                        type="text"
+                        maxLength={80}
+                        aria-invalid={Boolean(stepErrors.occasionOther) || undefined}
+                        aria-describedby={
+                          stepErrors.occasionOther ? "booking-occasion-other-error" : undefined
+                        }
+                        className={INPUT_CLASSES}
+                        placeholder="e.g. Book launch or thanksgiving"
+                        value={draft.occasionOther}
+                        onBlur={() => validateFieldOnBlur("occasionOther")}
+                        onChange={(e) => updateDraft("occasionOther", e.target.value)}
+                      />
+                    </FormField>
+                  )}
+
+                  {/* Interactive Package Selector */}
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="block text-xs font-medium uppercase tracking-[0.12em] text-[var(--white)]/90">
+                        Starting package
+                      </span>
+                      <span className="text-xs text-[var(--grey)]">Optional</span>
+                    </div>
+                    <div className="mt-3 space-y-2" role="radiogroup" aria-label="Starting package">
                       <button
                         type="button"
-                        aria-label={`Remove link ${idx + 1}`}
-                        onClick={() =>
-                          updateDraft(
-                            "referenceLinks",
-                            draft.referenceLinks.filter((_, i) => i !== idx)
-                          )
-                        }
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--grey)] hover:text-[var(--red)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--cyan)] cursor-pointer"
+                        role="radio"
+                        aria-checked={draft.packageId === ""}
+                        onClick={() => updateDraft("packageId", "")}
+                        className={`flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-4 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                          draft.packageId === ""
+                            ? "border-[var(--cyan)] bg-[var(--ink-2)]"
+                            : "border-[var(--hairline)] bg-transparent hover:border-[var(--control-border)]"
+                        }`}
                       >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        <div>
+                          <p className="text-sm font-medium text-[var(--white)]">
+                            Custom quote
+                          </p>
+                          <p className="text-xs text-[var(--grey)]">
+                            Not sure yet — tailor a quote to my brief
+                          </p>
+                        </div>
+                        <span className="font-mono-meta text-xs text-[var(--cyan)]">Custom</span>
                       </button>
-                    </li>
-                  ))}
-                </ul>
+
+                      {filteredPackages.map((p) => {
+                        const checked = draft.packageId === p.id;
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={checked}
+                            onClick={() => updateDraft("packageId", p.id)}
+                            className={`flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-4 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                              checked
+                                ? "border-[var(--cyan)] bg-[var(--ink-2)]"
+                                : "border-[var(--hairline)] bg-transparent hover:border-[var(--control-border)]"
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-[var(--white)]">{p.name}</p>
+                              {p.duration_hours && (
+                                <p className="text-xs text-[var(--grey)]">
+                                  {p.duration_hours} hours coverage
+                                </p>
+                              )}
+                            </div>
+                            <span className="shrink-0 font-mono-meta text-sm font-medium tabular-nums text-[var(--cyan)]">
+                              {formatGhsFromMinor(p.price_minor, p.currency)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end border-t border-[var(--hairline)] pt-6">
+                    <Button type="button" variant="primary" onClick={() => handleNext(1)}>
+                      <span>
+                        Continue to {draft.kind === "design" ? "deadline" : "when and where"}
+                      </span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </motion.div>
               )}
-            </div>
 
-            {settings.budget_bands.length > 0 && (
-              <FormField
-                id="booking-budget"
-                label="Approximate budget"
-                helpText="Helps us tailor package options; leave blank if unsure."
-              >
-                <select
-                  id="booking-budget"
-                  className={SELECT_CLASSES}
-                  value={draft.budgetBand}
-                  onChange={(e) => updateDraft("budgetBand", e.target.value)}
+              {/* FRAME 2: WHEN AND WHERE / DEADLINE */}
+              {draft.step === 2 && (
+                <motion.div
+                  key="frame-2"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.3, ease: LUXURY_EASE }}
+                  className="space-y-8"
                 >
-                  <option value="">Prefer not to say / Not sure yet</option>
-                  {settings.budget_bands.map((band) => (
-                    <option key={band} value={band}>
-                      {band}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-            )}
+                  <div>
+                    <h2 className="font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
+                      {draft.kind === "design"
+                        ? "When do you need final files?"
+                        : "Pick your date and location"}
+                    </h2>
+                    <p className="mt-1 text-sm text-[var(--grey)]">
+                      {draft.kind === "design"
+                        ? "Pick your target delivery date and the file formats you need."
+                        : "Booked studio dates are greyed out automatically."}
+                    </p>
+                  </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => updateDraft("step", 2)}
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Back</span>
-              </Button>
-              <Button type="button" variant="primary" onClick={() => handleNext(3)}>
-                <span>Continue to contact</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </div>
-          </motion.div>
-        )}
+                  {draft.kind === "design" ? (
+                    <>
+                      <FormField
+                        id="booking-deadline"
+                        label="Target deadline"
+                        required
+                        error={stepErrors.deadline}
+                      >
+                        <DatePicker
+                          id="booking-deadline-picker"
+                          value={draft.deadline}
+                          onChange={(iso) => updateDraft("deadline", iso)}
+                          unavailableDates={[]}
+                          earliestDate={earliestDate}
+                          latestDate={latestDate}
+                          todayIso={todayIso}
+                          minLeadDays={settings.min_lead_days}
+                          whatsappE164={settings.whatsapp_e164}
+                          label="Design deadline (GMT)"
+                        />
+                      </FormField>
 
-        {/* FRAME 4: CONTACT AND CONSENT */}
-        {draft.step === 4 && (
-          <motion.div
-            key="frame-4"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.35, ease: LUXURY_EASE }}
-            className="space-y-7 rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-6 shadow-[var(--card-shadow)] sm:p-9"
-          >
-            <div className="border-b border-[var(--hairline)] pb-4">
-              <p className="font-mono-meta text-[11px] uppercase tracking-[0.2em] text-[var(--cyan)]">
-                Step 04, Contact &amp; Confirmation
-              </p>
-              <h2 className="mt-1.5 font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
-                Where should we send your quote?
-              </h2>
-            </div>
+                      <div>
+                        <span className="block text-xs font-medium uppercase tracking-[0.12em] text-[var(--white)]/90">
+                          Deliverable formats needed
+                        </span>
+                        <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                          {DESIGN_FORMATS.map((fmt) => {
+                            const checked = draft.deliverableFormats.includes(fmt);
+                            return (
+                              <label
+                                key={fmt}
+                                className={`flex min-h-[46px] cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors ${
+                                  checked
+                                    ? "border-[var(--cyan)] bg-[var(--ink-2)] text-[var(--white)]"
+                                    : "border-[var(--hairline)] bg-transparent text-[var(--grey)] hover:border-[var(--control-border)] hover:text-[var(--white)]"
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={(e) => {
+                                    if (e.target.checked) {
+                                      updateDraft("deliverableFormats", [
+                                        ...draft.deliverableFormats,
+                                        fmt,
+                                      ]);
+                                    } else {
+                                      updateDraft(
+                                        "deliverableFormats",
+                                        draft.deliverableFormats.filter((x) => x !== fmt)
+                                      );
+                                    }
+                                  }}
+                                  className="h-4 w-4 accent-[var(--cyan)]"
+                                />
+                                <span>{fmt}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <FormField
+                        id="booking-event-date"
+                        label="Event date"
+                        required
+                        error={stepErrors.eventDate}
+                      >
+                        <DatePicker
+                          id="booking-event-date-picker"
+                          value={draft.eventDate}
+                          onChange={(iso) => updateDraft("eventDate", iso)}
+                          unavailableDates={unavailableDates}
+                          earliestDate={earliestDate}
+                          latestDate={latestDate}
+                          todayIso={todayIso}
+                          minLeadDays={settings.min_lead_days}
+                          whatsappE164={settings.whatsapp_e164}
+                          loading={availLoading}
+                          availabilityError={availError}
+                          label="Crew availability (Africa/Accra)"
+                        />
+                      </FormField>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                id="booking-client-name"
-                label="Full name"
-                required
-                error={stepErrors.clientName}
-              >
-                <input
-                  id="booking-client-name"
-                  type="text"
-                  autoComplete="name"
-                  maxLength={120}
-                  aria-invalid={Boolean(stepErrors.clientName) || undefined}
-                  aria-describedby={stepErrors.clientName ? "booking-client-name-error" : undefined}
-                  className={INPUT_CLASSES}
-                  placeholder="e.g. Kwame Boateng"
-                  value={draft.clientName}
-                  onChange={(e) => updateDraft("clientName", e.target.value)}
-                />
-              </FormField>
+                      {/* Tactile Part-of-Day Pill Selector */}
+                      <div>
+                        <span className="block text-xs font-medium uppercase tracking-[0.12em] text-[var(--white)]/90">
+                          Part of the day <span className="text-[var(--cyan)]">*</span>
+                        </span>
+                        <p className="mt-1 text-xs text-[var(--grey)]">
+                          We confirm exact start and end hours on your quote.
+                        </p>
+                        <div
+                          role="radiogroup"
+                          aria-label="Part of the day"
+                          className="mt-3 flex flex-wrap gap-2"
+                        >
+                          {timeOfDayValues.map((tod) => {
+                            const selected = draft.timeOfDay === tod;
+                            return (
+                              <button
+                                key={tod}
+                                type="button"
+                                role="radio"
+                                aria-checked={selected}
+                                onClick={() => updateDraft("timeOfDay", tod)}
+                                className={`min-h-[44px] cursor-pointer rounded-full border px-4 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                                  selected
+                                    ? "border-[var(--cyan)] bg-[var(--cyan)] text-[var(--btn-action-text)]"
+                                    : "border-[var(--hairline)] bg-transparent text-[var(--white)] hover:border-[var(--control-border)]"
+                                }`}
+                              >
+                                {timeOfDayLabels[tod]}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
 
-              <FormField
-                id="booking-client-phone"
-                label="WhatsApp / phone number"
-                required
-                error={stepErrors.clientPhone}
-                helpText="Ghana numbers accepted with or without +233."
-              >
-                <input
-                  id="booking-client-phone"
-                  type="tel"
-                  autoComplete="tel"
-                  aria-invalid={Boolean(stepErrors.clientPhone) || undefined}
-                  aria-describedby={
-                    stepErrors.clientPhone ? "booking-client-phone-error" : "booking-client-phone-help"
-                  }
-                  className={INPUT_CLASSES}
-                  placeholder="e.g. 024 000 0000"
-                  value={draft.clientPhone}
-                  onChange={(e) => updateDraft("clientPhone", e.target.value)}
-                />
-              </FormField>
-            </div>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <FormField
+                          id="booking-city"
+                          label="Town or city"
+                          required
+                          error={stepErrors.venueCity}
+                        >
+                          <input
+                            id="booking-city"
+                            type="text"
+                            maxLength={80}
+                            aria-invalid={Boolean(stepErrors.venueCity) || undefined}
+                            aria-describedby={stepErrors.venueCity ? "booking-city-error" : undefined}
+                            className={INPUT_CLASSES}
+                            placeholder="e.g. Accra, Kumasi, Takoradi"
+                            value={draft.venueCity}
+                            onBlur={() => validateFieldOnBlur("venueCity")}
+                            onChange={(e) => updateDraft("venueCity", e.target.value)}
+                          />
+                        </FormField>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                id="booking-client-email"
-                label="Email address"
-                required
-                error={stepErrors.clientEmail}
-                helpText="Your reference and private status link are sent here."
-              >
-                <input
-                  id="booking-client-email"
-                  type="email"
-                  autoComplete="email"
-                  aria-invalid={Boolean(stepErrors.clientEmail) || undefined}
-                  aria-describedby={
-                    stepErrors.clientEmail ? "booking-client-email-error" : "booking-client-email-help"
-                  }
-                  className={INPUT_CLASSES}
-                  placeholder="ama@gmail.com"
-                  value={draft.clientEmail}
-                  onChange={(e) => updateDraft("clientEmail", e.target.value)}
-                />
-              </FormField>
+                        <FormField
+                          id="booking-guest-count"
+                          label="Estimated guests"
+                          error={stepErrors.guestCount}
+                        >
+                          <input
+                            id="booking-guest-count"
+                            type="number"
+                            min={1}
+                            max={20000}
+                            aria-invalid={Boolean(stepErrors.guestCount) || undefined}
+                            aria-describedby={
+                              stepErrors.guestCount ? "booking-guest-count-error" : undefined
+                            }
+                            className={INPUT_CLASSES}
+                            placeholder="e.g. 150"
+                            value={draft.guestCount}
+                            onBlur={() => validateFieldOnBlur("guestCount")}
+                            onChange={(e) => updateDraft("guestCount", e.target.value)}
+                          />
+                        </FormField>
+                      </div>
 
-              <FormField
-                id="booking-preferred-contact"
-                label="Preferred way to reach you"
-                required
-              >
-                <select
-                  id="booking-preferred-contact"
-                  className={SELECT_CLASSES}
-                  value={draft.preferredContact}
-                  onChange={(e) =>
-                    updateDraft("preferredContact", e.target.value as ContactMethod)
-                  }
+                      <FormField
+                        id="booking-venue"
+                        label="Venue or neighbourhood"
+                        error={stepErrors.venueText}
+                      >
+                        <input
+                          id="booking-venue"
+                          type="text"
+                          maxLength={200}
+                          aria-invalid={Boolean(stepErrors.venueText) || undefined}
+                          aria-describedby={stepErrors.venueText ? "booking-venue-error" : undefined}
+                          className={INPUT_CLASSES}
+                          placeholder="e.g. Ridge Church or private home in East Legon"
+                          value={draft.venueText}
+                          onChange={(e) => updateDraft("venueText", e.target.value)}
+                        />
+                      </FormField>
+                    </>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-6">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => updateDraft("step", 1)}
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>Back</span>
+                    </Button>
+                    <Button type="button" variant="primary" onClick={() => handleNext(2)}>
+                      <span>Continue to details</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* FRAME 3: DETAILS */}
+              {draft.step === 3 && (
+                <motion.div
+                  key="frame-3"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.3, ease: LUXURY_EASE }}
+                  className="space-y-8"
                 >
-                  {contactMethodValues.map((m) => (
-                    <option key={m} value={m}>
-                      {m === "whatsapp" ? "WhatsApp" : m === "phone" ? "Phone call" : "Email"}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
+                  <div>
+                    <h2 className="font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
+                      Share the brief
+                    </h2>
+                    <p className="mt-1 text-sm text-[var(--grey)]">
+                      Key moments, mood references, and any special coverage notes.
+                    </p>
+                  </div>
+
+                  <FormField
+                    id="booking-brief"
+                    label="Tell us about the job"
+                    required
+                    error={stepErrors.brief}
+                    helpText={`${draft.brief.length} / 4000 characters (minimum 10).`}
+                  >
+                    <textarea
+                      id="booking-brief"
+                      rows={5}
+                      maxLength={4000}
+                      aria-invalid={Boolean(stepErrors.brief) || undefined}
+                      aria-describedby={stepErrors.brief ? "booking-brief-error" : "booking-brief-help"}
+                      className={TEXTAREA_CLASSES}
+                      placeholder="Share the flow of the day, key moments you care about, or what your design piece needs to say."
+                      value={draft.brief}
+                      onBlur={() => validateFieldOnBlur("brief")}
+                      onChange={(e) => updateDraft("brief", e.target.value)}
+                    />
+                  </FormField>
+
+                  <div className="space-y-2">
+                    <FormField
+                      id="booking-reference-input"
+                      label="Reference links"
+                      error={linkError ?? stepErrors.referenceLinks}
+                      helpText="Paste up to five links (Instagram, Pinterest, Google Drive, YouTube) showing a look you like."
+                    >
+                      <div className="flex gap-2">
+                        <input
+                          id="booking-reference-input"
+                          type="url"
+                          aria-invalid={Boolean(linkError ?? stepErrors.referenceLinks) || undefined}
+                          aria-describedby={
+                            linkError || stepErrors.referenceLinks
+                              ? "booking-reference-input-error"
+                              : "booking-reference-input-help"
+                          }
+                          className={INPUT_CLASSES}
+                          placeholder="https://..."
+                          value={newLinkInput}
+                          onChange={(e) => setNewLinkInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                              e.preventDefault();
+                              handleAddReferenceLink();
+                            }
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          onClick={handleAddReferenceLink}
+                          className="shrink-0"
+                        >
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                          <span>Add</span>
+                        </Button>
+                      </div>
+                    </FormField>
+
+                    {draft.referenceLinks.length > 0 && (
+                      <ul className="space-y-2 pt-1">
+                        {draft.referenceLinks.map((url, idx) => (
+                          <li
+                            key={`${url}-${idx}`}
+                            className="flex items-center justify-between gap-2 rounded-lg border border-[var(--hairline)] bg-[var(--ink-2)] px-3 py-1.5 text-xs"
+                          >
+                            <span className="truncate font-mono-meta text-[var(--cyan)]">{url}</span>
+                            <button
+                              type="button"
+                              aria-label={`Remove link ${idx + 1}`}
+                              onClick={() =>
+                                updateDraft(
+                                  "referenceLinks",
+                                  draft.referenceLinks.filter((_, i) => i !== idx)
+                                )
+                              }
+                              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center text-[var(--grey)] hover:text-[var(--red)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                            >
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  {settings.budget_bands.length > 0 && (
+                    <FormField
+                      id="booking-budget"
+                      label="Approximate budget"
+                      helpText="Helps us tailor package options; leave blank if unsure."
+                    >
+                      <select
+                        id="booking-budget"
+                        className={SELECT_CLASSES}
+                        value={draft.budgetBand}
+                        onChange={(e) => updateDraft("budgetBand", e.target.value)}
+                      >
+                        <option value="">Prefer not to say / Not sure yet</option>
+                        {settings.budget_bands.map((band) => (
+                          <option key={band} value={band}>
+                            {band}
+                          </option>
+                        ))}
+                      </select>
+                    </FormField>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-6">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => updateDraft("step", 2)}
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>Back</span>
+                    </Button>
+                    <Button type="button" variant="primary" onClick={() => handleNext(3)}>
+                      <span>Continue to contact</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* FRAME 4: CONTACT AND CONSENT */}
+              {draft.step === 4 && (
+                <motion.div
+                  key="frame-4"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.3, ease: LUXURY_EASE }}
+                  className="space-y-8"
+                >
+                  <div>
+                    <h2 className="font-serif-display text-2xl font-medium text-[var(--white)] sm:text-3xl">
+                      Where should we send your quote?
+                    </h2>
+                    <p className="mt-1 text-sm text-[var(--grey)]">
+                      You will receive a private status link and itemised quote within one working day.
+                    </p>
+                  </div>
+
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <FormField
+                      id="booking-client-name"
+                      label="Full name"
+                      required
+                      error={stepErrors.clientName}
+                    >
+                      <input
+                        id="booking-client-name"
+                        type="text"
+                        autoComplete="name"
+                        maxLength={120}
+                        aria-invalid={Boolean(stepErrors.clientName) || undefined}
+                        aria-describedby={
+                          stepErrors.clientName ? "booking-client-name-error" : undefined
+                        }
+                        className={INPUT_CLASSES}
+                        placeholder="e.g. Kwame Boateng"
+                        value={draft.clientName}
+                        onBlur={() => validateFieldOnBlur("clientName")}
+                        onChange={(e) => updateDraft("clientName", e.target.value)}
+                      />
+                    </FormField>
+
+                    <FormField
+                      id="booking-client-phone"
+                      label="WhatsApp / phone number"
+                      required
+                      error={stepErrors.clientPhone}
+                      helpText="Ghana numbers accepted with or without +233."
+                    >
+                      <input
+                        id="booking-client-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        aria-invalid={Boolean(stepErrors.clientPhone) || undefined}
+                        aria-describedby={
+                          stepErrors.clientPhone
+                            ? "booking-client-phone-error"
+                            : "booking-client-phone-help"
+                        }
+                        className={INPUT_CLASSES}
+                        placeholder="e.g. 024 000 0000"
+                        value={draft.clientPhone}
+                        onBlur={() => validateFieldOnBlur("clientPhone")}
+                        onChange={(e) => updateDraft("clientPhone", e.target.value)}
+                      />
+                    </FormField>
+                  </div>
+
+                  <FormField
+                    id="booking-client-email"
+                    label="Email address"
+                    required
+                    error={stepErrors.clientEmail}
+                    helpText="Your reference and private status link are sent here."
+                  >
+                    <input
+                      id="booking-client-email"
+                      type="email"
+                      autoComplete="email"
+                      aria-invalid={Boolean(stepErrors.clientEmail) || undefined}
+                      aria-describedby={
+                        stepErrors.clientEmail
+                          ? "booking-client-email-error"
+                          : "booking-client-email-help"
+                      }
+                      className={INPUT_CLASSES}
+                      placeholder="ama@gmail.com"
+                      value={draft.clientEmail}
+                      onBlur={() => validateFieldOnBlur("clientEmail")}
+                      onChange={(e) => updateDraft("clientEmail", e.target.value)}
+                    />
+                  </FormField>
+
+                  {/* Tactile Preferred Contact Selector */}
+                  <div>
+                    <span className="block text-xs font-medium uppercase tracking-[0.12em] text-[var(--white)]/90">
+                      Preferred way to reach you <span className="text-[var(--cyan)]">*</span>
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-label="Preferred way to reach you"
+                      className="mt-3 grid grid-cols-3 gap-2.5"
+                    >
+                      {contactMethodValues.map((m) => {
+                        const selected = draft.preferredContact === m;
+                        const label =
+                          m === "whatsapp" ? "WhatsApp" : m === "phone" ? "Phone call" : "Email";
+                        return (
+                          <button
+                            key={m}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => updateDraft("preferredContact", m)}
+                            className={`min-h-[46px] cursor-pointer rounded-xl border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] ${
+                              selected
+                                ? "border-[var(--cyan)] bg-[var(--cyan)] text-[var(--btn-action-text)]"
+                                : "border-[var(--hairline)] bg-transparent text-[var(--white)] hover:border-[var(--control-border)]"
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 border-t border-[var(--hairline)] pt-5">
+                    <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--white)]">
+                      <input
+                        id="booking-consent"
+                        type="checkbox"
+                        checked={draft.consentAccepted}
+                        aria-invalid={Boolean(stepErrors.consentAccepted) || undefined}
+                        aria-describedby={
+                          stepErrors.consentAccepted ? "booking-consent-error" : undefined
+                        }
+                        onChange={(e) => updateDraft("consentAccepted", e.target.checked)}
+                        className="mt-1 h-5 w-5 shrink-0 accent-[var(--cyan)]"
+                      />
+                      <span>
+                        I have read and accept the{" "}
+                        <Link
+                          href="/privacy"
+                          target="_blank"
+                          className="text-[var(--cyan)] underline underline-offset-4"
+                        >
+                          Privacy Policy (v{policyVersions.privacyVersion})
+                        </Link>{" "}
+                        and{" "}
+                        <Link
+                          href="/booking-policy"
+                          target="_blank"
+                          className="text-[var(--cyan)] underline underline-offset-4"
+                        >
+                          Booking Policy (v{policyVersions.bookingPolicyVersion})
+                        </Link>
+                        .
+                      </span>
+                    </label>
+                    {stepErrors.consentAccepted && (
+                      <p
+                        id="booking-consent-error"
+                        role="alert"
+                        className="flex items-center gap-1.5 text-xs font-medium text-[var(--red)]"
+                      >
+                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{stepErrors.consentAccepted}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-6">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => updateDraft("step", 3)}
+                      disabled={submitting}
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>Back</span>
+                    </Button>
+                    <Button type="submit" variant="primary" disabled={submitting}>
+                      {submitting ? "Sending request..." : "Send booking request"}
+                    </Button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </form>
+        </div>
+
+        {/* RIGHT COLUMN: Sticky Studio Concierge & Live Brief Dossier */}
+        <aside className="lg:sticky lg:top-28 lg:col-span-5">
+          <div className="overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0908]">
+              <img
+                src={dossierPreviewImage}
+                alt={`${settings.business_name} ${draft.kind}`}
+                className={`h-full w-full ${
+                  draft.kind === "photography" ? "object-cover object-[50%_20%]" : "object-contain p-5"
+                }`}
+              />
             </div>
 
-            <div className="border-t border-[var(--hairline)] pt-5 space-y-2">
-              <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--white)]">
-                <input
-                  id="booking-consent"
-                  type="checkbox"
-                  checked={draft.consentAccepted}
-                  aria-invalid={Boolean(stepErrors.consentAccepted) || undefined}
-                  aria-describedby={stepErrors.consentAccepted ? "booking-consent-error" : undefined}
-                  onChange={(e) => updateDraft("consentAccepted", e.target.checked)}
-                  className="mt-1 h-5 w-5 shrink-0 accent-[var(--cyan)]"
-                />
-                <span>
-                  I have read and accept the{" "}
-                  <Link
-                    href="/privacy"
-                    target="_blank"
-                    className="text-[var(--cyan)] underline underline-offset-4"
-                  >
-                    Privacy Policy (v{policyVersions.privacyVersion})
-                  </Link>{" "}
-                  and{" "}
-                  <Link
-                    href="/booking-policy"
-                    target="_blank"
-                    className="text-[var(--cyan)] underline underline-offset-4"
-                  >
-                    Booking Policy (v{policyVersions.bookingPolicyVersion})
-                  </Link>
-                  .
+            <div className="space-y-5 p-6">
+              <div className="flex items-baseline justify-between gap-2 border-b border-[var(--hairline)] pb-4">
+                <h3 className="font-serif-display text-xl font-medium text-[var(--white)]">
+                  Your booking brief
+                </h3>
+                <span className="font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[var(--cyan)]">
+                  Step 0{draft.step} / 04
                 </span>
-              </label>
-              {stepErrors.consentAccepted && (
-                <p id="booking-consent-error" role="alert" className="flex items-center gap-1.5 text-xs font-medium text-[var(--red)]">
-                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{stepErrors.consentAccepted}</span>
-                </p>
-              )}
-            </div>
+              </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => updateDraft("step", 3)}
-                disabled={submitting}
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Back</span>
-              </Button>
-              <Button type="submit" variant="primary" disabled={submitting}>
-                {submitting ? "Sending request..." : "Send booking request"}
-              </Button>
+              <dl className="space-y-3 text-sm">
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="text-[var(--grey)]">Discipline</dt>
+                  <dd className="font-medium capitalize text-[var(--white)]">{draft.kind}</dd>
+                </div>
+
+                {selectedService && (
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-[var(--grey)]">Service</dt>
+                    <dd className="text-right font-medium text-[var(--white)]">
+                      {selectedService.name}
+                    </dd>
+                  </div>
+                )}
+
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="text-[var(--grey)]">Package</dt>
+                  <dd className="text-right font-medium tabular-nums text-[var(--white)]">
+                    {selectedPackage
+                      ? `${selectedPackage.name} · ${formatGhsFromMinor(selectedPackage.price_minor, selectedPackage.currency)}`
+                      : "Custom quote"}
+                  </dd>
+                </div>
+
+                {(selectedOccasion || draft.occasionOther.trim()) && (
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-[var(--grey)]">Occasion</dt>
+                    <dd className="text-right text-[var(--white)]">
+                      {draft.occasionId === "other"
+                        ? draft.occasionOther.trim()
+                        : selectedOccasion?.name}
+                    </dd>
+                  </div>
+                )}
+
+                {(draft.kind === "design" ? draft.deadline : draft.eventDate) && (
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="flex items-center gap-1.5 text-[var(--grey)]">
+                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{draft.kind === "design" ? "Deadline" : "Date"}</span>
+                    </dt>
+                    <dd className="font-mono-meta text-xs text-[var(--white)]">
+                      {draft.kind === "design"
+                        ? draft.deadline
+                        : `${draft.eventDate} · ${timeOfDayLabels[draft.timeOfDay]}`}
+                    </dd>
+                  </div>
+                )}
+
+                {draft.kind !== "design" && draft.venueCity.trim() && (
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="flex items-center gap-1.5 text-[var(--grey)]">
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Location</span>
+                    </dt>
+                    <dd className="text-right text-[var(--white)]">
+                      {draft.venueText.trim()
+                        ? `${draft.venueText.trim()}, ${draft.venueCity.trim()}`
+                        : draft.venueCity.trim()}
+                    </dd>
+                  </div>
+                )}
+
+                {draft.budgetBand && (
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-[var(--grey)]">Budget</dt>
+                    <dd className="text-right text-[var(--white)]">{draft.budgetBand}</dd>
+                  </div>
+                )}
+              </dl>
+
+              <div className="border-t border-[var(--hairline)] pt-5 text-xs text-[var(--grey)]">
+                <p>No payment required today. Quotes arrive within one working day.</p>
+                <a
+                  href={fallbackWhatsApp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--black)] px-4 text-xs font-medium text-[var(--white)] transition-colors hover:border-[var(--cyan)] hover:text-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Prefer to talk first? Message on WhatsApp</span>
+                </a>
+              </div>
             </div>
-          </motion.div>
-        )}
-        </AnimatePresence>
-      </form>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

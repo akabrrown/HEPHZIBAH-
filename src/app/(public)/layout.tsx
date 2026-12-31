@@ -44,6 +44,11 @@ export default async function PublicLayout({ children }: { children: React.React
         whatsappE164={settings.whatsapp_e164}
         instagramUrl={settings.social?.instagram}
         tiktokUrl={settings.social?.tiktok}
+        disciplineCovers={{
+          photography: settings.social?.discipline_cover_photography,
+          videography: settings.social?.discipline_cover_videography,
+          design: settings.social?.discipline_cover_design,
+        }}
       />
       <main id="main-content" className="flex-1">
         {children}

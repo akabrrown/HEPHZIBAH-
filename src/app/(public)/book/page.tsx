@@ -49,11 +49,11 @@ export default async function BookPage() {
   );
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:py-20">
-      <header className="mb-10">
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <header className="mb-10 border-b border-[var(--hairline)] pb-8">
         <PageHeading
           title="Request a booking"
-          description="Complete the four short steps below. We check crew availability and send an itemised Ghana Cedi quote within one working day."
+          description="Share your date and brief below. We check crew availability and reply with an itemised Ghana Cedi quote within one working day."
         />
       </header>
 

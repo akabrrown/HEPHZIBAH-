@@ -88,7 +88,7 @@ export function HeroSlideshow({
 
   const stageHeightClass = compactPreview
     ? "min-h-[340px] sm:min-h-[400px] rounded-[24px] border border-white/10 shadow-[0_32px_80px_-32px_rgba(0,0,0,0.75)]"
-    : "min-h-[calc(100dvh-68px)] sm:min-h-[calc(100dvh-76px)] w-full";
+    : "min-h-[100dvh] w-full";
 
   const wrapperClass = "w-full";
 
@@ -148,12 +148,16 @@ export function HeroSlideshow({
               />
             </AnimatePresence>
 
-            <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/85" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/80" />
             <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           </div>
 
           {/* Top corner editorial metadata */}
-          <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 pt-6 sm:px-8 sm:pt-9 lg:px-10">
+          <div
+            className={`relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-10 ${
+              compactPreview ? "pt-6 sm:pt-9" : "pt-24 sm:pt-28"
+            }`}
+          >
             {leftEyebrow && (
               <p className="font-mono-meta text-[10px] uppercase tracking-[0.24em] text-[#F7F4EE]/85 sm:text-xs">
                 {leftEyebrow}

@@ -23,196 +23,227 @@ import { useFocusTrap } from "@/lib/use-focus-trap";
 import { useImageLookahead } from "@/lib/use-image-lookahead";
 import type { MediaAsset } from "@/modules/portfolio/schema";
 
-type ViewMode = "monograph" | "runway" | "archive";
+type ViewMode = "masonry" | "runway" | "justified";
 
 const EDITORIAL_PAGE_SIZE = 24;
 const CONTACT_PAGE_SIZE = 48;
 
 const VIEW_MODES: Array<{ id: ViewMode; label: string; icon: typeof LayoutGrid }> = [
-  { id: "monograph", label: "Monograph", icon: LayoutGrid },
+  { id: "masonry", label: "Masonry", icon: LayoutGrid },
   { id: "runway", label: "Runway", icon: GalleryHorizontalEnd },
-  { id: "archive", label: "Archive", icon: Grid3X3 },
+  { id: "justified", label: "Justified", icon: Grid3X3 },
 ];
 
 type SpreadEntry = {
   asset: MediaAsset;
   index: number;
+  ratio: number;
 };
 
-type MonographSpread =
+type MasonrySection =
   | { kind: "video"; entry: SpreadEntry }
-  | { kind: "cinema"; entries: [SpreadEntry] }
-  | { kind: "diptych-left"; entries: [SpreadEntry, SpreadEntry] }
-  | { kind: "diptych-right"; entries: [SpreadEntry, SpreadEntry] }
-  | { kind: "triptych"; entries: [SpreadEntry, SpreadEntry, SpreadEntry] };
+  | { kind: "columns"; columns: SpreadEntry[][] };
+
+function getAssetRatio(
+  asset: MediaAsset,
+  measuredRatios: Record<string, number>
+): number {
+  const measured = measuredRatios[asset.id];
+  if (measured && Number.isFinite(measured)) {
+    return Math.min(2.4, Math.max(0.55, measured));
+  }
+  if (asset.width && asset.height && asset.width > 0 && asset.height > 0) {
+    return Math.min(2.4, Math.max(0.55, asset.width / asset.height));
+  }
+  return 1.35;
+}
+
+// Curated staggered height cadences so even single-orientation shoots
+// display authentic varying-height editorial masonry across all columns.
+const PORTRAIT_MASONRY_RATIOS = [0.64, 1.02, 0.76, 0.88, 0.62, 1.08, 0.72, 0.94];
+const LANDSCAPE_MASONRY_RATIOS = [1.48, 0.88, 1.2, 1.62, 0.96, 1.32, 0.82, 1.42];
+
+function getMasonryDisplayRatio(naturalRatio: number, index: number): number {
+  const palette =
+    naturalRatio < 1.05 ? PORTRAIT_MASONRY_RATIOS : LANDSCAPE_MASONRY_RATIOS;
+  return palette[index % palette.length]!;
+}
 
 /**
- * Partitions frames into balanced architectural monograph spreads
- * (asymmetric diptychs, centered triptychs, and full-width cinema plates)
- * so every screen size has zero orphan cells or awkward vertical gaps.
+ * Shortest-column balanced Varying-Height Masonry builder:
+ * Assigns an orientation-aware staggered aspect ratio to each card so adjacent
+ * columns never line up horizontally, then packs left-to-right into whichever
+ * column is currently shortest so all columns finish evenly across all screens.
  */
-function buildMonographSpreads(assets: MediaAsset[]): MonographSpread[] {
-  const spreads: MonographSpread[] = [];
+function buildBalancedMasonrySections(
+  assets: MediaAsset[],
+  measuredRatios: Record<string, number>,
+  colCount: number
+): MasonrySection[] {
+  const safeCols = Math.max(1, Math.min(4, colCount));
+  const sections: MasonrySection[] = [];
   let imageBuffer: SpreadEntry[] = [];
-  let cycle = 0;
 
   const flushImages = () => {
-    let cursor = 0;
-    while (cursor < imageBuffer.length) {
-      const rem = imageBuffer.length - cursor;
+    if (imageBuffer.length === 0) return;
+    const cols: SpreadEntry[][] = Array.from({ length: safeCols }, () => []);
+    const heights = new Array<number>(safeCols).fill(0);
 
-      if (rem === 1) {
-        spreads.push({ kind: "cinema", entries: [imageBuffer[cursor]!] });
-        cursor += 1;
-      } else if (rem === 2) {
-        const dir = cycle % 2 === 0 ? "diptych-left" : "diptych-right";
-        spreads.push({
-          kind: dir,
-          entries: [imageBuffer[cursor]!, imageBuffer[cursor + 1]!],
-        });
-        cursor += 2;
-        cycle += 1;
-      } else if (rem === 3) {
-        spreads.push({
-          kind: "triptych",
-          entries: [
-            imageBuffer[cursor]!,
-            imageBuffer[cursor + 1]!,
-            imageBuffer[cursor + 2]!,
-          ],
-        });
-        cursor += 3;
-        cycle += 1;
-      } else if (rem === 4) {
-        spreads.push({
-          kind: "diptych-left",
-          entries: [imageBuffer[cursor]!, imageBuffer[cursor + 1]!],
-        });
-        spreads.push({
-          kind: "diptych-right",
-          entries: [imageBuffer[cursor + 2]!, imageBuffer[cursor + 3]!],
-        });
-        cursor += 4;
-        cycle += 2;
-      } else {
-        const step = cycle % 4;
-        if (step === 0) {
-          spreads.push({
-            kind: "diptych-left",
-            entries: [imageBuffer[cursor]!, imageBuffer[cursor + 1]!],
-          });
-          cursor += 2;
-        } else if (step === 1) {
-          spreads.push({
-            kind: "triptych",
-            entries: [
-              imageBuffer[cursor]!,
-              imageBuffer[cursor + 1]!,
-              imageBuffer[cursor + 2]!,
-            ],
-          });
-          cursor += 3;
-        } else if (step === 2) {
-          spreads.push({
-            kind: "cinema",
-            entries: [imageBuffer[cursor]!],
-          });
-          cursor += 1;
-        } else {
-          spreads.push({
-            kind: "diptych-right",
-            entries: [imageBuffer[cursor]!, imageBuffer[cursor + 1]!],
-          });
-          cursor += 2;
+    for (const entry of imageBuffer) {
+      let shortestIdx = 0;
+      for (let i = 1; i < safeCols; i++) {
+        if (heights[i]! < heights[shortestIdx]!) {
+          shortestIdx = i;
         }
-        cycle += 1;
       }
+      cols[shortestIdx]!.push(entry);
+      heights[shortestIdx]! += 1 / entry.ratio;
     }
+
+    sections.push({ kind: "columns", columns: cols });
     imageBuffer = [];
   };
 
   assets.forEach((asset, index) => {
+    const naturalRatio = getAssetRatio(asset, measuredRatios);
     if (asset.type === "video_embed" && asset.video_provider && asset.video_id) {
       flushImages();
-      spreads.push({ kind: "video", entry: { asset, index } });
+      sections.push({ kind: "video", entry: { asset, index, ratio: naturalRatio } });
     } else {
-      imageBuffer.push({ asset, index });
+      const displayRatio = getMasonryDisplayRatio(naturalRatio, index);
+      imageBuffer.push({ asset, index, ratio: displayRatio });
     }
   });
   flushImages();
 
-  return spreads;
+  return sections;
 }
 
 /**
- * MonographPlate: Museum-grade framed photograph with subtle scale reveal,
- * portrait-safe framing, and clean outside-the-frame plate indexing.
+ * Chronological Justified Row packer (Pixieset / Pic-Time / Flickr standard):
+ * Packs photos left-to-right in exact story order until each row hits a balanced
+ * aspect-ratio sum (~3.4), guaranteeing flush edges and 0% cropping.
+ */
+function buildJustifiedArchiveRows(
+  assets: MediaAsset[],
+  measuredRatios: Record<string, number>,
+  targetRowRatio = 3.4
+): SpreadEntry[][] {
+  const rows: SpreadEntry[][] = [];
+  let currentRow: SpreadEntry[] = [];
+  let currentSum = 0;
+
+  assets.forEach((asset, index) => {
+    const ratio = getAssetRatio(asset, measuredRatios);
+    const entry: SpreadEntry = { asset, index, ratio };
+
+    if (
+      currentRow.length > 0 &&
+      (currentSum + ratio > targetRowRatio + 0.65 || currentRow.length >= 4)
+    ) {
+      rows.push(currentRow);
+      currentRow = [entry];
+      currentSum = ratio;
+    } else {
+      currentRow.push(entry);
+      currentSum += ratio;
+    }
+  });
+
+  if (currentRow.length > 0) {
+    rows.push(currentRow);
+  }
+
+  return rows;
+}
+
+/**
+ * MonographPlate: Uncropped native-ratio gallery plate.
+ * When placed inside a flex row with `flex: "${ratio} 1 0%"`, every plate in the
+ * row renders at the exact same pixel height with zero cropped edges.
  */
 function MonographPlate({
   asset,
   idx,
   total,
   title,
-  aspectClass,
+  ratio,
   imageWidth = 1400,
+  showPlateLabel = true,
   className = "",
+  onMeasure,
   onOpen,
 }: {
   asset: MediaAsset;
   idx: number;
   total: number;
   title: string;
-  aspectClass: string;
+  ratio: number;
   imageWidth?: number;
+  showPlateLabel?: boolean;
   className?: string;
+  onMeasure: (assetId: string, naturalRatio: number) => void;
   onOpen: (index: number) => void;
 }) {
   const prefersReducedMotion = useReducedMotion();
-  const imageUrl = resolveImageUrl(asset.cloudinary_public_id, { width: imageWidth });
+  const imageUrl = resolveImageUrl(
+    asset.type === "video_embed" ? asset.poster_public_id : asset.cloudinary_public_id,
+    { width: imageWidth }
+  );
   const plateNo = String(idx + 1).padStart(2, "0");
 
   return (
     <motion.figure
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.65, ease: LUXURY_EASE }}
-      className={`group flex flex-col ${className}`}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.55, ease: LUXURY_EASE }}
+      style={{ flex: `${ratio} 1 0%` }}
+      className={`group flex min-w-0 flex-col ${className}`}
     >
       <button
         type="button"
         onClick={() => onOpen(idx)}
         aria-label={`Open plate ${idx + 1} of ${total} in full screen`}
-        className={`relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--ink-2)] text-left transition-[border-color,box-shadow] duration-300 hover:border-[var(--cyan)]/60 hover:shadow-[var(--card-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] sm:rounded-2xl ${aspectClass}`}
+        style={{ aspectRatio: String(ratio) }}
+        className="relative block w-full cursor-zoom-in overflow-hidden rounded-lg border border-[var(--hairline)] bg-[var(--ink-2)] text-left transition-[border-color,box-shadow] duration-300 hover:border-[var(--cyan)]/60 hover:shadow-[var(--card-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)] sm:rounded-xl"
       >
         <img
           src={imageUrl}
           alt={asset.alt_text ?? `${title} plate ${idx + 1}`}
           width={asset.width ?? 1600}
           height={asset.height ?? 1067}
-          loading={idx < 4 ? "eager" : "lazy"}
+          loading={idx < 6 ? "eager" : "lazy"}
           decoding="async"
-          className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
+          onLoad={(e) => {
+            const { naturalWidth, naturalHeight } = e.currentTarget;
+            if (naturalWidth > 0 && naturalHeight > 0) {
+              onMeasure(asset.id, naturalWidth / naturalHeight);
+            }
+          }}
+          className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
         />
 
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/65 text-[#F7F4EE] opacity-0 backdrop-blur-md transition-[opacity,transform] duration-300 group-hover:opacity-100"
+          className="pointer-events-none absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/65 text-[#F7F4EE] opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100 sm:right-3 sm:top-3 sm:h-9 sm:w-9"
         >
           <Maximize2 className="h-3.5 w-3.5" />
         </span>
       </button>
 
-      <figcaption className="mt-2.5 flex items-center justify-between gap-3 px-0.5">
-        <span className="font-mono-meta text-[10px] uppercase tracking-[0.18em] text-[var(--muted-text)] transition-colors group-hover:text-[var(--cyan)]">
-          Plate {plateNo}
-        </span>
-        {asset.caption && (
-          <span className="truncate text-xs text-[var(--grey)]">
-            {asset.caption}
+      {showPlateLabel && (
+        <figcaption className="mt-2 flex items-center justify-between gap-2 px-0.5">
+          <span className="font-mono-meta text-[10px] uppercase tracking-[0.16em] text-[var(--muted-text)] transition-colors group-hover:text-[var(--cyan)]">
+            {plateNo}
           </span>
-        )}
-      </figcaption>
+          {asset.caption && (
+            <span className="truncate text-xs text-[var(--grey)]">
+              {asset.caption}
+            </span>
+          )}
+        </figcaption>
+      )}
     </motion.figure>
   );
 }
@@ -527,9 +558,32 @@ export function PortfolioGalleryClient({
   totalCount?: number;
 }) {
   const [loadedAssets, setLoadedAssets] = useState<MediaAsset[]>(initialAssets);
+  const [measuredRatios, setMeasuredRatios] = useState<Record<string, number>>({});
   const [loadingMore, setLoadingMore] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>("monograph");
+  const [viewMode, setViewMode] = useState<ViewMode>("masonry");
   const [visibleCount, setVisibleCount] = useState(EDITORIAL_PAGE_SIZE);
+  const [masonryCols, setMasonryCols] = useState(3);
+
+  useEffect(() => {
+    const updateCols = () => {
+      const w = window.innerWidth;
+      if (w < 640) setMasonryCols(2);
+      else if (w < 1024) setMasonryCols(3);
+      else setMasonryCols(4);
+    };
+    updateCols();
+    window.addEventListener("resize", updateCols, { passive: true });
+    return () => window.removeEventListener("resize", updateCols);
+  }, []);
+
+  const handleMeasureRatio = useCallback((assetId: string, naturalRatio: number) => {
+    const clamped = Math.min(2.4, Math.max(0.55, Math.round(naturalRatio * 1000) / 1000));
+    setMeasuredRatios((prev) => {
+      const existing = prev[assetId];
+      if (existing !== undefined && Math.abs(existing - clamped) < 0.03) return prev;
+      return { ...prev, [assetId]: clamped };
+    });
+  }, []);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -553,7 +607,7 @@ export function PortfolioGalleryClient({
   useImageLookahead(lightboxUrls, lightboxIndex);
 
   const handleLoadMore = useCallback(async () => {
-    const step = viewMode === "archive" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE;
+    const step = viewMode === "justified" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE;
     if (visibleCount + step <= loadedAssets.length || !slug || loadedAssets.length >= effectiveTotal) {
       setVisibleCount((prev) => Math.min(loadedAssets.length, prev + step));
       return;
@@ -584,7 +638,7 @@ export function PortfolioGalleryClient({
   const handleModeChange = (mode: ViewMode) => {
     setActiveVideoId(null);
     setViewMode(mode);
-    setVisibleCount(mode === "archive" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE);
+    setVisibleCount(mode === "justified" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE);
   };
 
   useEffect(() => {
@@ -615,12 +669,16 @@ export function PortfolioGalleryClient({
   }, [lightboxIndex, loadedAssets.length]);
 
   const activeAsset = lightboxIndex !== null ? loadedAssets[lightboxIndex] : null;
-  const pageStep = viewMode === "archive" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE;
+  const pageStep = viewMode === "justified" ? CONTACT_PAGE_SIZE : EDITORIAL_PAGE_SIZE;
   const visibleAssets = loadedAssets.slice(0, visibleCount);
   const remaining = Math.max(0, effectiveTotal - visibleAssets.length);
-  const monographSpreads = useMemo(
-    () => buildMonographSpreads(visibleAssets),
-    [visibleAssets]
+  const masonrySections = useMemo(
+    () => buildBalancedMasonrySections(visibleAssets, measuredRatios, masonryCols),
+    [visibleAssets, measuredRatios, masonryCols]
+  );
+  const archiveRows = useMemo(
+    () => buildJustifiedArchiveRows(visibleAssets, measuredRatios),
+    [visibleAssets, measuredRatios]
   );
 
   return (
@@ -685,22 +743,22 @@ export function PortfolioGalleryClient({
               onOpenLightbox={(idx) => setLightboxIndex(idx)}
             />
           </motion.div>
-        ) : viewMode === "monograph" ? (
+        ) : viewMode === "masonry" ? (
           <motion.div
-            key="monograph-view"
+            key="masonry-view"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: LUXURY_EASE }}
-            className="space-y-8 sm:space-y-12 lg:space-y-16"
+            className="space-y-6 sm:space-y-8"
           >
-            {monographSpreads.map((spread, spreadIdx) => {
-              if (spread.kind === "video") {
-                const { asset } = spread.entry;
+            {masonrySections.map((section, sectionIdx) => {
+              if (section.kind === "video") {
+                const { asset } = section.entry;
                 if (!asset.video_provider || !asset.video_id) return null;
                 return (
                   <figure
-                    key={`spread-video-${asset.id}`}
+                    key={`masonry-video-${asset.id}`}
                     className="overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--ink-2)] p-3 sm:p-4"
                   >
                     <LiteVideoPlayer
@@ -725,123 +783,64 @@ export function PortfolioGalleryClient({
                 );
               }
 
-              if (spread.kind === "cinema") {
-                const [entry] = spread.entries;
-                return (
-                  <div
-                    key={`spread-cinema-${entry.asset.id}`}
-                    className="border-y border-[var(--hairline)]/60 py-5 sm:py-8"
-                  >
-                    <MonographPlate
-                      asset={entry.asset}
-                      idx={entry.index}
-                      total={effectiveTotal}
-                      title={title}
-                      aspectClass="aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/10]"
-                      imageWidth={1800}
-                      onOpen={(i) => setLightboxIndex(i)}
-                    />
-                  </div>
-                );
-              }
-
-              if (spread.kind === "diptych-left") {
-                const [left, right] = spread.entries;
-                return (
-                  <div
-                    key={`spread-dl-${left.asset.id}`}
-                    className="grid grid-cols-2 items-center gap-3 sm:gap-6 md:grid-cols-12 lg:gap-10"
-                  >
-                    <MonographPlate
-                      asset={left.asset}
-                      idx={left.index}
-                      total={effectiveTotal}
-                      title={title}
-                      aspectClass="aspect-[4/5] sm:aspect-[5/4]"
-                      className="col-span-1 md:col-span-7"
-                      onOpen={(i) => setLightboxIndex(i)}
-                    />
-                    <MonographPlate
-                      asset={right.asset}
-                      idx={right.index}
-                      total={effectiveTotal}
-                      title={title}
-                      aspectClass="aspect-[3/4]"
-                      imageWidth={1100}
-                      className="col-span-1 md:col-span-5 md:px-3 lg:px-6"
-                      onOpen={(i) => setLightboxIndex(i)}
-                    />
-                  </div>
-                );
-              }
-
-              if (spread.kind === "diptych-right") {
-                const [left, right] = spread.entries;
-                return (
-                  <div
-                    key={`spread-dr-${left.asset.id}`}
-                    className="grid grid-cols-2 items-center gap-3 sm:gap-6 md:grid-cols-12 lg:gap-10"
-                  >
-                    <MonographPlate
-                      asset={left.asset}
-                      idx={left.index}
-                      total={effectiveTotal}
-                      title={title}
-                      aspectClass="aspect-[3/4]"
-                      imageWidth={1100}
-                      className="col-span-1 md:col-span-5 md:px-3 lg:px-6"
-                      onOpen={(i) => setLightboxIndex(i)}
-                    />
-                    <MonographPlate
-                      asset={right.asset}
-                      idx={right.index}
-                      total={effectiveTotal}
-                      title={title}
-                      aspectClass="aspect-[4/5] sm:aspect-[5/4]"
-                      className="col-span-1 md:col-span-7"
-                      onOpen={(i) => setLightboxIndex(i)}
-                    />
-                  </div>
-                );
-              }
-
-              // Centered Architectural Triptych (3 plates: flanking portraits + focal centerpiece)
-              const [first, center, third] = spread.entries;
               return (
                 <div
-                  key={`spread-tri-${spreadIdx}-${first.asset.id}`}
-                  className="grid grid-cols-2 items-center gap-3 sm:gap-5 lg:grid-cols-[1fr_1.35fr_1fr] lg:gap-7"
+                  key={`masonry-cols-${sectionIdx}`}
+                  className="flex items-start gap-3 sm:gap-4"
                 >
-                  <MonographPlate
-                    asset={first.asset}
-                    idx={first.index}
-                    total={effectiveTotal}
-                    title={title}
-                    aspectClass="aspect-[4/5]"
-                    imageWidth={1000}
-                    className="col-span-1"
-                    onOpen={(i) => setLightboxIndex(i)}
-                  />
-                  <MonographPlate
-                    asset={center.asset}
-                    idx={center.index}
-                    total={effectiveTotal}
-                    title={title}
-                    aspectClass="aspect-[4/3] lg:aspect-[4/5]"
-                    imageWidth={1400}
-                    className="col-span-2 order-first lg:order-none lg:col-span-1"
-                    onOpen={(i) => setLightboxIndex(i)}
-                  />
-                  <MonographPlate
-                    asset={third.asset}
-                    idx={third.index}
-                    total={effectiveTotal}
-                    title={title}
-                    aspectClass="aspect-[4/5]"
-                    imageWidth={1000}
-                    className="col-span-1"
-                    onOpen={(i) => setLightboxIndex(i)}
-                  />
+                  {section.columns.map((col, colIdx) => (
+                    <div
+                      key={`col-${colIdx}`}
+                      className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4"
+                    >
+                      {col.map((entry) => {
+                        const imageUrl = resolveImageUrl(entry.asset.cloudinary_public_id, {
+                          width: 1100,
+                        });
+                        return (
+                          <figure key={entry.asset.id} className="group">
+                            <button
+                              type="button"
+                              onClick={() => setLightboxIndex(entry.index)}
+                              aria-label={`Open photo ${entry.index + 1} of ${effectiveTotal} in full screen`}
+                              style={{ aspectRatio: String(entry.ratio) }}
+                              className="relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--ink-2)] text-left transition-[border-color,box-shadow] duration-300 hover:border-[var(--cyan)]/60 hover:shadow-[var(--card-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+                            >
+                              <img
+                                src={imageUrl}
+                                alt={entry.asset.alt_text ?? `${title} photo ${entry.index + 1}`}
+                                width={entry.asset.width ?? 1200}
+                                height={entry.asset.height ?? 1600}
+                                loading={entry.index < 8 ? "eager" : "lazy"}
+                                decoding="async"
+                                onLoad={(e) => {
+                                  const { naturalWidth, naturalHeight } = e.currentTarget;
+                                  if (naturalWidth > 0 && naturalHeight > 0) {
+                                    handleMeasureRatio(
+                                      entry.asset.id,
+                                      naturalWidth / naturalHeight
+                                    );
+                                  }
+                                }}
+                                className="h-full w-full object-cover object-[50%_20%] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/65 text-[#F7F4EE] opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100"
+                              >
+                                <Maximize2 className="h-3.5 w-3.5" />
+                              </span>
+                            </button>
+                            {entry.asset.caption && (
+                              <figcaption className="mt-1.5 truncate px-0.5 text-xs text-[var(--grey)]">
+                                {entry.asset.caption}
+                              </figcaption>
+                            )}
+                          </figure>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
               );
             })}
@@ -853,36 +852,142 @@ export function PortfolioGalleryClient({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: LUXURY_EASE }}
-            className="columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4 xl:columns-5"
+            className="space-y-2.5 sm:space-y-3.5"
           >
-            {visibleAssets.map((asset, idx) => {
-              const imageUrl = resolveImageUrl(
-                asset.type === "video_embed" ? asset.poster_public_id : asset.cloudinary_public_id,
-                { width: 900 }
-              );
-              return (
-                <figure
-                  key={asset.id}
-                  className="mb-3 break-inside-avoid sm:mb-4"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setLightboxIndex(idx)}
-                    aria-label={`Open frame ${idx + 1} of ${effectiveTotal}`}
-                    className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--ink-2)] transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--cyan)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cyan)]"
+            {archiveRows.map((row, rowIdx) => {
+              const rowKey = `archive-row-${rowIdx}-${row[0]?.asset.id ?? rowIdx}`;
+
+              if (row.length === 1) {
+                const only = row[0]!;
+                return (
+                  <div
+                    key={rowKey}
+                    className={only.ratio < 1.1 ? "w-1/2 sm:w-1/3 lg:w-1/4" : "w-full sm:w-2/3 lg:w-1/2"}
                   >
-                    <img
-                      src={imageUrl}
-                      alt={asset.alt_text ?? `${title} frame ${idx + 1}`}
-                      loading={idx < 8 ? "eager" : "lazy"}
-                      decoding="async"
-                      className="block h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    <MonographPlate
+                      asset={only.asset}
+                      idx={only.index}
+                      total={effectiveTotal}
+                      title={title}
+                      ratio={only.ratio}
+                      imageWidth={900}
+                      showPlateLabel={false}
+                      onMeasure={handleMeasureRatio}
+                      onOpen={(i) => setLightboxIndex(i)}
                     />
-                  </button>
-                  <figcaption className="mt-1.5 flex items-center justify-between px-0.5 font-mono-meta text-[10px] tracking-[0.14em] text-[var(--muted-text)]">
-                    <span>#{String(idx + 1).padStart(3, "0")}</span>
-                  </figcaption>
-                </figure>
+                  </div>
+                );
+              }
+
+              if (row.length === 2) {
+                return (
+                  <div key={rowKey} className="flex w-full items-start gap-2.5 sm:gap-3.5">
+                    {row.map((entry) => (
+                      <MonographPlate
+                        key={entry.asset.id}
+                        asset={entry.asset}
+                        idx={entry.index}
+                        total={effectiveTotal}
+                        title={title}
+                        ratio={entry.ratio}
+                        imageWidth={900}
+                        showPlateLabel={false}
+                        onMeasure={handleMeasureRatio}
+                        onOpen={(i) => setLightboxIndex(i)}
+                      />
+                    ))}
+                  </div>
+                );
+              }
+
+              if (row.length === 3) {
+                const [a, b, c] = row;
+                return (
+                  <div
+                    key={rowKey}
+                    className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-3.5"
+                  >
+                    <MonographPlate
+                      asset={a!.asset}
+                      idx={a!.index}
+                      total={effectiveTotal}
+                      title={title}
+                      ratio={a!.ratio}
+                      imageWidth={900}
+                      showPlateLabel={false}
+                      onMeasure={handleMeasureRatio}
+                      onOpen={(i) => setLightboxIndex(i)}
+                    />
+                    <div className="flex w-full items-start gap-2.5 sm:contents">
+                      <MonographPlate
+                        asset={b!.asset}
+                        idx={b!.index}
+                        total={effectiveTotal}
+                        title={title}
+                        ratio={b!.ratio}
+                        imageWidth={900}
+                        showPlateLabel={false}
+                        onMeasure={handleMeasureRatio}
+                        onOpen={(i) => setLightboxIndex(i)}
+                      />
+                      <MonographPlate
+                        asset={c!.asset}
+                        idx={c!.index}
+                        total={effectiveTotal}
+                        title={title}
+                        ratio={c!.ratio}
+                        imageWidth={900}
+                        showPlateLabel={false}
+                        onMeasure={handleMeasureRatio}
+                        onOpen={(i) => setLightboxIndex(i)}
+                      />
+                    </div>
+                  </div>
+                );
+              }
+
+              // 4+ photos: 2-up justified pairs on mobile, single 4-up justified row on sm+
+              const mid = Math.ceil(row.length / 2);
+              const firstHalf = row.slice(0, mid);
+              const secondHalf = row.slice(mid);
+              return (
+                <div
+                  key={rowKey}
+                  className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-3.5"
+                >
+                  <div className="flex w-full items-start gap-2.5 sm:contents">
+                    {firstHalf.map((entry) => (
+                      <MonographPlate
+                        key={entry.asset.id}
+                        asset={entry.asset}
+                        idx={entry.index}
+                        total={effectiveTotal}
+                        title={title}
+                        ratio={entry.ratio}
+                        imageWidth={900}
+                        showPlateLabel={false}
+                        onMeasure={handleMeasureRatio}
+                        onOpen={(i) => setLightboxIndex(i)}
+                      />
+                    ))}
+                  </div>
+                  <div className="flex w-full items-start gap-2.5 sm:contents">
+                    {secondHalf.map((entry) => (
+                      <MonographPlate
+                        key={entry.asset.id}
+                        asset={entry.asset}
+                        idx={entry.index}
+                        total={effectiveTotal}
+                        title={title}
+                        ratio={entry.ratio}
+                        imageWidth={900}
+                        showPlateLabel={false}
+                        onMeasure={handleMeasureRatio}
+                        onOpen={(i) => setLightboxIndex(i)}
+                      />
+                    ))}
+                  </div>
+                </div>
               );
             })}
           </motion.div>
